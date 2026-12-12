@@ -1,0 +1,51 @@
+# Decisions (ADR rút gọn)
+
+<!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
+
+## ADR-008 — Chỉ hỗ trợ nền tảng có RSS sẵn trong v1  (2026-12-12)
+- Bối cảnh: Facebook, Instagram, X, Threads, Telegram không có RSS công khai.
+- Quyết định: v1 chỉ hỗ trợ Reddit, YouTube, Mastodon, Bluesky, Medium, Substack, WordPress, Blogger, Tumblr, GitHub, Hacker News, DEV. Không hiện số like/upvote.
+- Phương án đã loại: tự deploy RSSHub — thêm một dịch vụ phải vận hành, dễ bị nền tảng chặn.
+- Hệ quả: quy tắc đổi URL nền tảng → URL RSS nằm trong `core/feed/platforms.ts`.
+
+## ADR-007 — i18n tự viết, không dùng thư viện  (2026-12-12)
+- Bối cảnh: chỉ 2 ngôn ngữ (vi mặc định, en), chuỗi đơn giản.
+- Quyết định: từ điển TypeScript có kiểu (`vi.ts` là chuẩn, `en.ts` phải đủ khoá) + signal ngôn ngữ + `Intl` cho ngày giờ/số.
+- Phương án đã loại: i18next / lingui — nặng hơn mức cần.
+- Hệ quả: thiếu khoá bị typecheck báo lỗi.
+
+## ADR-006 — Tài khoản không bắt buộc, PocketBase trên Coolify  (2026-12-12)
+- Bối cảnh: cần đồng bộ nhiều thiết bị nhưng app phải dùng được không cần tài khoản.
+- Quyết định: PocketBase (email + mật khẩu, Google OAuth2). Đồng bộ nguồn, thư mục, trạng thái đọc, bài lưu, vị trí nghe, cài đặt; không đồng bộ nội dung bài. Xác minh email và quên mật khẩu để sau khi có dịch vụ gửi mail.
+- Phương án đã loại: Firebase/Supabase cloud — phụ thuộc bên thứ ba; tự viết backend — tốn công.
+- Hệ quả: cần backup volume PocketBase; API rule phải được test.
+
+## ADR-005 — Local-first, đồng bộ bằng outbox + last-write-wins  (2026-12-12)
+- Bối cảnh: phải chạy offline; dữ liệu đồng bộ ít xung đột (cờ đọc/lưu, cấu hình).
+- Quyết định: IndexedDB là nguồn sự thật; mọi thay đổi vào `outbox`, đẩy khi online; pull theo cursor + realtime. Xung đột: `clientUpdatedAt` lớn hơn thắng. Xoá là soft delete. "Đánh dấu tất cả đã đọc" lưu dạng watermark theo nguồn. ID bài = hash(feedUrl + guid) để mọi máy trùng nhau.
+- Phương án đã loại: CRDT — phức tạp không cần thiết cho dữ liệu dạng cờ.
+- Hệ quả: hai máy sửa cùng lúc thì bản sửa sau thắng (chấp nhận được).
+
+## ADR-004 — CORS proxy tự host, gọi trực tiếp trước  (2026-12-12)
+- Bối cảnh: nhiều feed không bật CORS nên trình duyệt không đọc được.
+- Quyết định: thử fetch trực tiếp; lỗi thì gọi proxy Node trên Coolify và nhớ lựa chọn theo nguồn. Proxy chặn SSRF, giới hạn kích thước/thời gian/loại nội dung, kiểm tra Origin, rate limit.
+- Phương án đã loại: proxy công cộng (allorigins…) — không ổn định, lộ dữ liệu; tải feed hoàn toàn ở server — mất tính local-first.
+- Hệ quả: thêm một dịch vụ nhỏ cần deploy và giám sát.
+
+## ADR-003 — Parse feed bằng DOMParser, làm sạch bằng DOMPurify  (2026-12-12)
+- Bối cảnh: cần đọc RSS 2.0, Atom, JSON Feed, OPML trong trình duyệt; nội dung feed không tin cậy.
+- Quyết định: dùng `DOMParser` có sẵn (không thêm thư viện parse); `dompurify` để làm sạch HTML trước khi lưu và hiển thị.
+- Phương án đã loại: rss-parser / fast-xml-parser — thêm dung lượng, phần lớn viết cho Node.
+- Hệ quả: parser chạy ở main thread; nếu chậm với feed lớn sẽ chuyển sang Web Worker.
+
+## ADR-002 — Vite + Preact + TypeScript + signals  (2026-12-12)
+- Bối cảnh: PWA cần nhẹ, khởi động nhanh trên điện thoại.
+- Quyết định: Preact (API giống React, ~4 KB), `@preact/signals` cho state, `preact-iso` cho router và lazy route, `vite-plugin-pwa` cho service worker.
+- Phương án đã loại: React (nặng hơn), SvelteKit/Next (cần server hoặc thêm khái niệm không cần).
+- Hệ quả: một số thư viện React cần `preact/compat`; hạn chế dùng.
+
+## ADR-001 — Tên Rivo, màu teal, 3 chủ đề đọc  (2026-12-12)
+- Bối cảnh: cần tên dễ đọc cả tiếng Việt và tiếng Anh; màu dễ chịu khi đọc lâu.
+- Quyết định: tên Rivo (từ "river"); chủ đạo teal `#0F766E`; chủ đề Sáng, Sepia, Tối; 8 màu chủ đạo đạt tương phản ≥ 4.5:1.
+- Phương án đã loại: xanh dương mặc định (phổ biến, ít nhận diện).
+- Hệ quả: tokens màu nằm trong `core/ui/tokens.ts`, đổi màu chủ đạo bằng CSS variables.
