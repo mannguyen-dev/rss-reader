@@ -135,7 +135,7 @@ Lỗi riêng của proxy có header `X-Rivo-Error` (`origin`, `bad-url`, `blocke
 - **Phong cách:** gọn, nhiều khoảng trắng, ưu tiên đọc; card bo tròn; thanh điều hướng 4 tab dưới (mobile), rail (tablet), sidebar 3 cột (desktop). Cài đặt luôn là bánh răng cuối thanh điều hướng.
 - **Màu:** chủ đạo teal `#0F766E` (dark `#5EEAD4`); 8 màu chủ đạo cho người dùng chọn: Teal, Lam `#1D4ED8`, Chàm `#4338CA`, Tím `#7E22CE`, Hồng `#BE185D`, Cam đất `#A7400F`, Lục `#15703A`, Than chì `#374151` — đều ≥ 4.5:1 trên nền Sáng, Sepia và Tối.
 - **Chủ đề đọc:** Sáng `#FBFAF7`/`#1F2328`, Sepia `#F4ECD8`/`#3B3024`, Tối `#15171A`/`#D7DADF`, Tự động theo hệ thống.
-- **Font:** Inter cho giao diện; Source Serif 4 cho nội dung bài (chọn được Sans); tự host font (S6). Hiện dùng font hệ thống làm dự phòng.
+- **Font:** Inter cho giao diện; Source Serif 4 cho nội dung bài (chọn được Sans); tự host qua `@fontsource-variable` (ADR-013), precache bộ latin/latin-ext/vietnamese, font hệ thống làm dự phòng.
 - **Tokens:** radius 10/12/14/22 px, spacing bội số 4 px, vùng chạm ≥ 44 px.
 - **Trạng thái:** loading (skeleton), trống, offline, lỗi nguồn, đã đọc hết — theo mock UI.
 - **Bài đã đọc / chưa đọc:** chưa đọc = chấm teal + tiêu đề 700; đã đọc = vòng tròn rỗng, tiêu đề 500, ảnh mờ 70%.
