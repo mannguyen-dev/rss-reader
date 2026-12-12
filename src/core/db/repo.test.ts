@@ -171,3 +171,18 @@ describe('listStream / libraryStats', () => {
     });
   });
 });
+
+describe('getStreamItem', () => {
+  it('trả bài + trạng thái, tính đã đọc theo watermark; không có thì undefined', async () => {
+    await repo.saveFeed(db, feed());
+    await repo.putArticles(db, [article({ id: 'a1', publishedAt: 100 })]);
+    expect(await repo.getStreamItem(db, 'zz')).toBeUndefined();
+    expect((await repo.getStreamItem(db, 'a1'))?.read).toBe(false);
+    await repo.markFeedRead(db, 'f1', 200);
+    expect((await repo.getStreamItem(db, 'a1'))?.read).toBe(true);
+    await repo.setSaved(db, 'a1', true);
+    const it = await repo.getStreamItem(db, 'a1');
+    expect(it?.state?.saved).toBe(true);
+    expect(it?.article.id).toBe('a1');
+  });
+});

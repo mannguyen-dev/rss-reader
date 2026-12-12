@@ -32,6 +32,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Chỉ precache font cho tiếng Việt/Anh; bộ ký tự khác tải khi cần (ADR-013).
+        globIgnores: ['**/*-{cyrillic,cyrillic-ext,greek,greek-ext}-*.woff2'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true
       }

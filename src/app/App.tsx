@@ -6,6 +6,7 @@ import { FeedsPage } from '../features/feeds/FeedsPage';
 import { AddFeedPage } from '../features/feeds/AddFeedSheet';
 import { FeedDetailPage } from '../features/feeds/FeedSheet';
 import { WelcomePage } from '../features/onboarding/WelcomePage';
+import { ReaderPage } from '../features/reader/ReaderPage';
 import { SavedPage } from '../features/saved/SavedPage';
 import { SearchPage } from '../features/search/SearchPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
@@ -17,6 +18,7 @@ export function App() {
         <Router>
           <Route path="/" component={ArticlesPage} />
           <Route path="/s/:stream/:id?" component={ArticlesPage} />
+          <Route path="/a/:id" component={ReaderPage} />
           <Route path="/feeds" component={FeedsPage} />
           <Route path="/feeds/add" component={AddFeedPage} />
           <Route path="/feeds/:id" component={FeedDetailPage} />

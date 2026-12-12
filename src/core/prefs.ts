@@ -6,18 +6,35 @@ export type Lang = 'vi' | 'en';
 export type ThemeChoice = 'light' | 'sepia' | 'dark' | 'auto';
 export type AccentId = 'teal' | 'blue' | 'indigo' | 'purple' | 'pink' | 'orange' | 'green' | 'graphite';
 
+/** Chủ đề riêng cho màn đọc; 'auto' = theo chủ đề app. */
+export type ReaderTheme = 'auto' | 'light' | 'sepia' | 'dark';
+export type ReaderFont = 'serif' | 'sans';
+
 export interface Prefs {
   lang: Lang;
   theme: ThemeChoice;
   accent: AccentId;
+  readerTheme: ReaderTheme;
+  readerFont: ReaderFont;
+  /** Cỡ chữ nội dung bài, px. */
+  fontSize: number;
 }
+
+export const FONT_SIZE_MIN = 15;
+export const FONT_SIZE_MAX = 22;
 
 const KEY = 'rivo.prefs';
 const LANGS: readonly Lang[] = ['vi', 'en'];
 const THEMES: readonly ThemeChoice[] = ['light', 'sepia', 'dark', 'auto'];
+const READER_THEMES: readonly ReaderTheme[] = ['auto', 'light', 'sepia', 'dark'];
+const READER_FONTS: readonly ReaderFont[] = ['serif', 'sans'];
 const ACCENT_IDS: readonly AccentId[] = ['teal', 'blue', 'indigo', 'purple', 'pink', 'orange', 'green', 'graphite'];
 
-export const DEFAULT_PREFS: Prefs = { lang: 'vi', theme: 'auto', accent: 'teal' };
+export const DEFAULT_PREFS: Prefs = { lang: 'vi', theme: 'auto', accent: 'teal', readerTheme: 'auto', readerFont: 'serif', fontSize: 17 };
+
+function pick<T>(list: readonly T[], v: unknown, fallback: T): T {
+  return list.includes(v as T) ? (v as T) : fallback;
+}
 
 /** Đọc và kiểm tra dữ liệu đã lưu; giá trị lạ thì dùng mặc định. */
 export function parsePrefs(raw: string | null): Prefs {
@@ -25,9 +42,15 @@ export function parsePrefs(raw: string | null): Prefs {
   try {
     const v = JSON.parse(raw) as Partial<Record<keyof Prefs, unknown>>;
     return {
-      lang: LANGS.includes(v.lang as Lang) ? (v.lang as Lang) : DEFAULT_PREFS.lang,
-      theme: THEMES.includes(v.theme as ThemeChoice) ? (v.theme as ThemeChoice) : DEFAULT_PREFS.theme,
-      accent: ACCENT_IDS.includes(v.accent as AccentId) ? (v.accent as AccentId) : DEFAULT_PREFS.accent
+      lang: pick(LANGS, v.lang, DEFAULT_PREFS.lang),
+      theme: pick(THEMES, v.theme, DEFAULT_PREFS.theme),
+      accent: pick(ACCENT_IDS, v.accent, DEFAULT_PREFS.accent),
+      readerTheme: pick(READER_THEMES, v.readerTheme, DEFAULT_PREFS.readerTheme),
+      readerFont: pick(READER_FONTS, v.readerFont, DEFAULT_PREFS.readerFont),
+      fontSize:
+        typeof v.fontSize === 'number' && Number.isInteger(v.fontSize) && v.fontSize >= FONT_SIZE_MIN && v.fontSize <= FONT_SIZE_MAX
+          ? v.fontSize
+          : DEFAULT_PREFS.fontSize
     };
   } catch {
     return { ...DEFAULT_PREFS };

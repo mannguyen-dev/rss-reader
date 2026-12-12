@@ -3,6 +3,8 @@ import { registerSW } from 'virtual:pwa-register';
 import { App } from './app/App';
 import { startTheme } from './core/ui/theme';
 import { boot } from './app/boot';
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/source-serif-4/wght.css';
 import './core/ui/global.css';
 
 startTheme();

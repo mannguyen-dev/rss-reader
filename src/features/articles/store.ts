@@ -14,6 +14,8 @@ export const loading = signal(false);
 export const hasMore = signal(false);
 
 let current: { key: string; def: StreamDef; filter: StreamFilter } | undefined;
+/** Dòng tin đang mở gần nhất: để màn đọc biết bài trước/tiếp và quay lại đúng chỗ. */
+export const currentStream = signal<{ def: StreamDef; filter: StreamFilter } | undefined>(undefined);
 let seq = 0;
 
 function query(def: StreamDef, filter: StreamFilter, extra: Partial<repo.StreamQuery> = {}): repo.StreamQuery {
@@ -30,6 +32,7 @@ export async function loadStream(def: StreamDef, filter: StreamFilter): Promise<
   const key = `${def.id}|${filter}|${def.feedIds?.join(',') ?? ''}`;
   const same = current?.key === key;
   current = { key, def, filter };
+  currentStream.value = { def, filter };
   const limit = same ? Math.max(PAGE, items.value.length) : PAGE;
   const mine = ++seq;
   if (!same) loading.value = true;

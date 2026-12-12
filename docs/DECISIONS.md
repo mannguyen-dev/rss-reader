@@ -2,6 +2,12 @@
 
 <!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
 
+## ADR-013 — Tự host font Inter + Source Serif 4 qua @fontsource-variable  (2026-12-12)
+- Bối cảnh: thiết kế dùng Inter (giao diện) và Source Serif 4 (nội dung bài). CSP `font-src 'self'` không cho tải Google Fonts, và app phải đọc được offline.
+- Quyết định: `@fontsource-variable/inter` 5.3 và `@fontsource-variable/source-serif-4` 5.3 (OFL-1.1). Font được Vite đóng gói cùng app; service worker chỉ precache bộ ký tự latin, latin-ext, vietnamese (~300 KB), bộ cyrillic/greek tải khi cần theo `unicode-range`.
+- Phương án đã loại: Google Fonts (vi phạm CSP, lộ IP người đọc cho bên thứ ba, không offline); tự tải file woff2 vào repo (khó cập nhật).
+- Hệ quả: thêm ~300 KB vào precache lần cài đầu. Font hệ thống vẫn là dự phòng.
+
 ## ADR-012 — Cho phép script Cloudflare Web Analytics trong CSP  (2026-12-12)
 - Bối cảnh: Cloudflare tự chèn `beacon.min.js` vào domain; CSP `script-src 'self'` chặn nên báo lỗi console.
 - Quyết định (người dùng chọn): thêm `https://static.cloudflareinsights.com` vào `script-src`. Beacon gửi về `cloudflareinsights.com` đã nằm trong `connect-src https:`.

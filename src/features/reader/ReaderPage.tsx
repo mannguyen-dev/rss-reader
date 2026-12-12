@@ -1,0 +1,238 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLocation, useRoute } from 'preact-iso';
+import { t } from '../../core/i18n';
+import { formatDate } from '../../core/i18n/format';
+import { prefs } from '../../core/prefs';
+import { Icon } from '../../core/ui/Icon';
+import { EmptyState } from '../../core/ui/parts';
+import { SafeHtml } from '../../core/ui/SafeHtml';
+import { showToast } from '../../core/ui/toast';
+import { feedById } from '../feeds/store';
+import { FeedAvatar } from '../feeds/parts';
+import { ArticleCard } from '../articles/ArticleCard';
+import { currentStream, hasMore, items } from '../articles/store';
+import { DisplaySheet, readerVars } from './DisplaySheet';
+import { ensureList, neighbours, nextId, openArticle, readMinutes, reading, savePosition, setRead, toggleSaved } from './store';
+
+function listHref(): string {
+  const cur = currentStream.value;
+  if (!cur) return '/';
+  return cur.filter === cur.def.defaultFilter ? cur.def.href : `${cur.def.href}?filter=${cur.filter}`;
+}
+
+function scrollRatio(): number {
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  return max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 1;
+}
+
+function isTyping(e: KeyboardEvent): boolean {
+  const el = e.target as HTMLElement | null;
+  return !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
+}
+
+/** Cột danh sách bên trái trên desktop (≥1200 px). */
+function ListPane({ id }: { id: string }) {
+  return (
+    <aside class="list-pane" aria-label={t('nav.articles')}>
+      <div class="article-list">
+        {items.value.map((it) => (
+          <ArticleCard key={it.article.id} item={it} feed={feedById.value.get(it.article.feedId)} active={it.article.id === id} />
+        ))}
+      </div>
+    </aside>
+  );
+}
+
+async function share(title: string, url: string) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, url });
+    } catch {
+      // Người dùng huỷ chia sẻ: không cần báo.
+    }
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast(t('reader.copied'));
+  } catch {
+    showToast(url);
+  }
+}
+
+export function ReaderPage() {
+  const { params } = useRoute();
+  const { route } = useLocation();
+  const id = params.id ?? '';
+  const [display, setDisplay] = useState(false);
+  const [ratio, setRatio] = useState(0);
+  const [minutes, setMinutes] = useState(1);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const restored = useRef<string>('');
+
+  useEffect(() => {
+    restored.current = '';
+    window.scrollTo(0, 0);
+    setRatio(0);
+    void openArticle(id);
+    void ensureList();
+    return () => void savePosition(id, scrollRatio());
+  }, [id]);
+
+  const item = reading.value;
+  const article = item?.article;
+  const ready = article?.id === id;
+
+  // Khôi phục vị trí đọc lần trước, sau khi nội dung đã vẽ.
+  useEffect(() => {
+    if (!ready || restored.current === id) return;
+    restored.current = id;
+    setMinutes(readMinutes(bodyRef.current?.textContent ?? ''));
+    const pos = item?.state?.position ?? 0;
+    if (pos > 0.02 && pos < 0.98) {
+      requestAnimationFrame(() => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        window.scrollTo(0, pos * max);
+      });
+    }
+  }, [ready, id]);
+
+  useEffect(() => {
+    const onScroll = () => setRatio(scrollRatio());
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const nb = neighbours(id);
+  const goNext = async () => {
+    const n = await nextId(id);
+    if (n) route(`/a/${n}`);
+  };
+  const goPrev = () => nb.prev && route(`/a/${nb.prev}`);
+  const saved = !!item?.state?.saved;
+  const onSave = async () => {
+    const s = await toggleSaved();
+    showToast(s ? t('article.saved') : t('article.unsaved'));
+  };
+  const onRead = async () => {
+    const read = !item?.read;
+    await setRead(read);
+    showToast(read ? t('article.markedRead') : t('article.markedUnread'));
+  };
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (isTyping(e) || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+      if (e.key === 'j') void goNext();
+      else if (e.key === 'k') goPrev();
+      else if (e.key === 's') void onSave();
+      else if (e.key === 'm') void onRead();
+      else if (e.key === 'o' && article?.url) window.open(article.url, '_blank', 'noopener,noreferrer');
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const p = prefs.value;
+  const feed = article ? feedById.value.get(article.feedId) : undefined;
+  const pct = Math.round(ratio * 100);
+  const left = Math.max(0, Math.round(minutes * (1 - ratio)));
+  const hasBody = !!article?.contentHtml && article.contentHtml.replace(/<[^>]+>/g, '').trim().length > (article.summary?.length ?? 0) * 0.8;
+  const hero = article?.thumbUrl && !(article.contentHtml ?? '').includes('<img') ? article.thumbUrl : undefined;
+
+  return (
+    <div class="reader-layout">
+      <ListPane id={id} />
+      <div class="reader" style={readerVars(p.readerTheme, p.accent)} data-font={p.readerFont}>
+        <header class="reader-bar">
+          <a class="btn-icon" href={listHref()} aria-label={t('reader.back')}>
+            <Icon name="back" />
+          </a>
+          <span class="reader-hint">{t('reader.shortcuts')}</span>
+          <span class="reader-spacer" />
+          {ready && (
+            <>
+              <button type="button" class="btn-icon" aria-label={item?.read ? t('article.markUnread') : t('article.markRead')} aria-pressed={!item?.read} onClick={() => void onRead()}>
+                <Icon name={item?.read ? 'unread' : 'check'} />
+              </button>
+              <button type="button" class="reader-aa" aria-label={t('reader.display')} aria-haspopup="dialog" onClick={() => setDisplay(true)}>
+                {t('reader.displayShort', { name: t(`reader.theme.${p.readerTheme}`) })}
+              </button>
+              <button type="button" class={`btn-icon${saved ? ' is-on' : ''}`} aria-label={saved ? t('article.unsave') : t('article.save')} aria-pressed={saved} onClick={() => void onSave()}>
+                <Icon name="saved" />
+              </button>
+              {article?.url && (
+                <button type="button" class="btn-icon" aria-label={t('reader.share')} onClick={() => void share(article.title, article.url!)}>
+                  <Icon name="share" />
+                </button>
+              )}
+            </>
+          )}
+        </header>
+        <div class="reader-progress" role="progressbar" aria-label={t('reader.progressLabel')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+          <div style={{ width: `${pct}%` }} />
+        </div>
+
+        {item === null ? (
+          <EmptyState icon="alert" title={t('reader.notFound')} text={t('reader.notFoundText')}>
+            <a class="btn btn-primary" href={listHref()}>
+              {t('reader.back')}
+            </a>
+          </EmptyState>
+        ) : !ready || !article ? (
+          <p class="list-status">{t('common.loading')}</p>
+        ) : (
+          <article class="reader-article" style={{ fontSize: `${p.fontSize}px` }}>
+            <div class="reader-meta">
+              {feed && <FeedAvatar feed={feed} size={20} />}
+              {feed && <a href={`/s/feed/${feed.id}`}>{feed.title}</a>}
+              <span>
+                · {formatDate(article.publishedAt)} · {t('reader.minutes', { n: minutes })}
+              </span>
+            </div>
+            <h1 class="reader-title">{article.title}</h1>
+            {article.author && <p class="reader-author">{t('reader.by', { name: article.author })}</p>}
+            {hero && <img class="reader-hero" src={hero} alt="" referrerpolicy="no-referrer" />}
+            <div ref={bodyRef}>
+              {hasBody ? (
+                <SafeHtml class="reader-body" html={article.contentHtml} {...(article.url ? { base: article.url } : {})} />
+              ) : (
+                <div class="reader-body">
+                  {article.summary && <p>{article.summary}</p>}
+                  <p class="notice">{t('reader.summaryOnly')}</p>
+                </div>
+              )}
+            </div>
+          </article>
+        )}
+
+        {ready && article && (
+          <footer class="reader-foot">
+            <span class="reader-status">
+              {t('reader.progress', { p: pct, m: left })}
+              {nb.index >= 0 && ` · ${t('reader.position', { i: nb.index + 1, n: nb.total })}`}
+            </span>
+            <div class="reader-nav">
+              <button type="button" class="btn-icon" aria-label={t('reader.prev')} disabled={!nb.prev} onClick={goPrev}>
+                <Icon name="back" />
+              </button>
+              {article.url && (
+                <a class="btn btn-outline" href={article.url} target="_blank" rel="noopener noreferrer">
+                  {t('reader.open')}
+                  <Icon name="external" size={16} />
+                </a>
+              )}
+              <button type="button" class="btn btn-primary" disabled={nb.index < 0 || (!nb.next && !hasMore.value)} onClick={() => void goNext()}>
+                {t('reader.next')}
+                <Icon name="chevron" size={18} />
+              </button>
+            </div>
+          </footer>
+        )}
+      </div>
+      {display && <DisplaySheet onClose={() => setDisplay(false)} />}
+    </div>
+  );
+}

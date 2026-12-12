@@ -1,6 +1,7 @@
 /* Màu lấy từ biến CSS do theme.ts ghi lên <html>. Không hard-code màu trong component. */
 :root {
-  --font-ui: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-ui: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --radius-s: 10px;
   --radius-m: 12px;
   --radius-l: 14px;
@@ -1480,4 +1481,316 @@ select.input {
 }
 .sheet-actions .btn {
   flex: 1;
+}
+
+/* ---------- Màn đọc (S6) ---------- */
+.shell:has(.reader-layout) .bottom-nav {
+  display: none;
+}
+.shell:has(.reader-layout) .content {
+  padding: 0;
+}
+.list-pane {
+  display: none;
+}
+.reader {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--read-bg);
+  color: var(--read-text);
+}
+.reader-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px;
+  padding-top: max(6px, env(safe-area-inset-top));
+  background: var(--read-bg);
+  border-bottom: 1px solid var(--line);
+}
+.reader-bar .btn-icon {
+  color: var(--text);
+}
+.reader-bar .btn-icon.is-on {
+  color: var(--accent);
+}
+.reader-bar .btn-icon.is-on svg path {
+  fill: currentColor;
+}
+.reader-spacer {
+  flex-grow: 1;
+}
+.reader-hint {
+  display: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.reader-aa {
+  min-height: var(--tap);
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.reader-progress {
+  position: sticky;
+  top: calc(57px + env(safe-area-inset-top));
+  z-index: 5;
+  height: 3px;
+  background: var(--line);
+}
+.reader-progress div {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.1s linear;
+}
+.reader-article {
+  flex-grow: 1;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+  font-family: var(--font-serif);
+  line-height: 1.7;
+}
+.reader[data-font='sans'] .reader-article,
+.display-preview[data-font='sans'],
+.segmented button[data-font='sans'] {
+  font-family: var(--font-ui);
+}
+.display-preview[data-font='serif'],
+.segmented button[data-font='serif'] {
+  font-family: var(--font-serif);
+}
+.reader-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--muted);
+}
+.reader-meta a {
+  min-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--text);
+}
+.reader-title {
+  margin: 12px 0 8px;
+  font-family: var(--font-ui);
+  font-size: 1.6em;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.reader-author {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--muted);
+}
+.reader-hero {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  margin-top: 16px;
+  border-radius: var(--radius-l);
+  background: var(--surface-2);
+}
+.reader-body {
+  margin-top: 20px;
+  overflow-wrap: anywhere;
+}
+.reader-body a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.reader-body img,
+.reader-body video,
+.reader-body iframe {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-m);
+}
+.reader-body iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+.reader-body figure {
+  margin: 1.2em 0;
+}
+.reader-body figcaption {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--muted);
+}
+.reader-body blockquote {
+  margin: 1.2em 0;
+  padding-left: 16px;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+.reader-body pre {
+  overflow-x: auto;
+  padding: 12px;
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+  font-size: 0.85em;
+}
+.reader-body code {
+  font-size: 0.9em;
+}
+.reader-body table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+.reader-body td,
+.reader-body th {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+}
+.reader-body h1,
+.reader-body h2,
+.reader-body h3 {
+  font-family: var(--font-ui);
+  line-height: 1.3;
+  color: var(--text);
+}
+.reader-body .notice {
+  font-family: var(--font-ui);
+  font-size: 14px;
+}
+.reader-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  background: var(--read-bg);
+  border-top: 1px solid var(--line);
+}
+.reader-status {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+.reader-nav {
+  display: flex;
+  gap: 8px;
+}
+.reader-nav .btn {
+  flex: 1;
+  min-height: var(--tap);
+  padding: 0 12px;
+}
+.reader-nav .btn-outline {
+  color: var(--text);
+}
+.reader-nav .btn-icon {
+  border: 1px solid var(--line);
+}
+.display-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 16px;
+}
+.display-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.display-group .segmented {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.display-group .segmented button {
+  min-height: var(--tap);
+}
+.display-size {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.display-size input {
+  flex-grow: 1;
+  accent-color: var(--accent);
+  min-height: var(--tap);
+}
+.display-size .btn {
+  width: var(--tap);
+  padding: 0;
+}
+.display-preview {
+  margin: 0;
+  padding: 14px;
+  border-radius: var(--radius-m);
+  background: var(--read-bg);
+  color: var(--read-text);
+  line-height: 1.6;
+}
+@media (min-width: 1200px) {
+  .reader-layout {
+    display: grid;
+    grid-template-columns: minmax(360px, 420px) minmax(0, 1fr);
+  }
+  .shell:has(.reader-layout) .content {
+    padding: 0;
+  }
+  .list-pane {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    padding: 16px 12px;
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .list-pane .article-list {
+    padding: 0;
+  }
+  .list-pane .card-thumb {
+    width: 56px;
+    height: 56px;
+  }
+  .list-pane .card-excerpt {
+    -webkit-line-clamp: 1;
+  }
+  .card-wrap[aria-current='true'] .card {
+    border-color: var(--accent);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  .reader-hint {
+    display: inline;
+    padding-left: 8px;
+  }
+  .reader-foot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 24px;
+  }
+  .reader-nav .btn {
+    flex: none;
+  }
 }

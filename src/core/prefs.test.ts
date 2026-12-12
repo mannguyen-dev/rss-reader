@@ -8,7 +8,10 @@ describe('parsePrefs', () => {
   });
 
   it('giữ giá trị hợp lệ, thay giá trị lạ bằng mặc định', () => {
-    expect(parsePrefs(JSON.stringify({ lang: 'en', theme: 'sepia', accent: 'pink' }))).toEqual({ lang: 'en', theme: 'sepia', accent: 'pink' });
+    expect(parsePrefs(JSON.stringify({ lang: 'en', theme: 'sepia', accent: 'pink' }))).toEqual({ ...DEFAULT_PREFS, lang: 'en', theme: 'sepia', accent: 'pink' });
+    expect(parsePrefs(JSON.stringify({ readerTheme: 'dark', readerFont: 'sans', fontSize: 20 }))).toEqual({ ...DEFAULT_PREFS, readerTheme: 'dark', readerFont: 'sans', fontSize: 20 });
     expect(parsePrefs(JSON.stringify({ lang: 'fr', theme: 'neon', accent: '<script>' }))).toEqual(DEFAULT_PREFS);
+    expect(parsePrefs(JSON.stringify({ readerTheme: 'x', readerFont: 1, fontSize: 99 }))).toEqual(DEFAULT_PREFS);
+    expect(parsePrefs(JSON.stringify({ fontSize: 16.5 }))).toEqual(DEFAULT_PREFS);
   });
 });

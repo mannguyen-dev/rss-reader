@@ -268,6 +268,14 @@ export interface StreamItem {
   read: boolean;
 }
 
+/** Một bài kèm trạng thái đọc/lưu (cho màn đọc). */
+export async function getStreamItem(db: Db, id: string): Promise<StreamItem | undefined> {
+  const article = await db.get('articles', id);
+  if (!article) return undefined;
+  const [state, wm] = await Promise.all([db.get('states', id), getWatermark(db, article.feedId)]);
+  return { article, ...(state ? { state } : {}), read: isRead(article, state, wm) };
+}
+
 /** Bài của một dòng tin, mới nhất trước, kèm trạng thái đọc. Bài đã ẩn chỉ hiện trong bộ lọc Đã lưu. */
 export async function listStream(db: Db, q: StreamQuery = {}): Promise<StreamItem[]> {
   const limit = q.limit ?? 30;
