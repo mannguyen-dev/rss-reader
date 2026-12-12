@@ -29,6 +29,8 @@ export function applyTheme(root: HTMLElement, theme: ResolvedTheme, accentId: Ac
     '--line': c.line,
     '--read-bg': c.readBg,
     '--read-text': c.readText,
+    '--danger': c.danger,
+    '--danger-bg': c.dangerBg,
     '--accent': accent,
     '--on-accent': onAccent(theme)
   };

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openRivoDb, type Db } from '../db/db';
 import * as repo from '../db/repo';
 import { fetchDoc, FeedFetchError } from './fetcher';
-import { addFeedFromInput, addFeedUrl, nextRetryAt, refreshAll, refreshFeed, type FeedDeps } from './service';
+import { addFeedFromInput, addFeedUrl, changeFeedUrl, importOpml, nextRetryAt, rediscover, refreshAll, refreshFeed, type FeedDeps } from './service';
 import { ATOM_YOUTUBE, HTML_PAGE, RSS_PODCAST } from './fixtures';
 
 type Route = { status?: number; body?: string; type?: string; headers?: Record<string, string> } | 'cors';
@@ -154,5 +154,33 @@ describe('làm mới', () => {
     const f = fakeFetch({ 'https://a.com/f': { body: RSS_PODCAST }, 'https://b.com/f': { body: RSS_PODCAST } });
     expect((await refreshAll(deps(f.impl, 1_000_001))).map((r) => r.feedId)).toEqual(['a']);
     expect((await refreshAll(deps(f.impl, 1_000_001), { force: true })).map((r) => r.feedId).sort()).toEqual(['a', 'b']);
+  });
+});
+
+describe('OPML, dò lại, đổi URL', () => {
+  it('importOpml tạo thư mục một lần, bỏ nguồn đã có', async () => {
+    const f = fakeFetch({ 'https://a.com/f': { body: RSS_PODCAST } });
+    await addFeedUrl(deps(f.impl), 'https://a.com/f');
+    const r = await importOpml(deps(f.impl), [
+      { url: 'https://a.com/f', title: 'A' },
+      { url: 'https://b.com/f', title: 'B', folder: 'Tin' },
+      { url: 'https://c.com/f', title: 'C', folder: 'tin' }
+    ]);
+    expect(r).toEqual({ added: 2, skipped: 1 });
+    const folders = await repo.listFolders(db);
+    expect(folders.map((x) => x.name)).toEqual(['Tin']);
+    expect((await repo.listFeeds(db)).filter((x) => x.folderId === folders[0]!.id)).toHaveLength(2);
+  });
+
+  it('rediscover tìm địa chỉ feed khác trên trang chủ; changeFeedUrl tải lại', async () => {
+    const f = fakeFetch({
+      'https://blog.example.com/': { body: HTML_PAGE, type: 'text/html' },
+      'https://blog.example.com/atom.xml': { body: RSS_PODCAST }
+    });
+    const feed = { id: 'x', url: 'https://blog.example.com/feed.xml', siteUrl: 'https://blog.example.com/', title: 'B', kind: 'rss' as const, errorCount: 3, viaProxy: false, updatedAt: 0 };
+    await repo.saveFeed(db, feed);
+    expect((await rediscover(deps(f.impl), feed))?.url).toBe('https://blog.example.com/atom.xml');
+    expect(await changeFeedUrl(deps(f.impl), feed, 'https://blog.example.com/atom.xml')).toMatchObject({ newArticles: 2 });
+    expect((await repo.listFeeds(db))[0]).toMatchObject({ url: 'https://blog.example.com/atom.xml', errorCount: 0 });
   });
 });

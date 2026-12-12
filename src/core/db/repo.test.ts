@@ -138,3 +138,15 @@ describe('trạng thái đọc', () => {
     expect(repo.isRead({ publishedAt: 600 }, await repo.setRead(db, 'b', true), wm)).toBe(true);
   });
 });
+
+describe('unreadCounts', () => {
+  it('đếm theo nguồn, bỏ bài đã đọc, đã ẩn, trước mốc', async () => {
+    await repo.putArticles(db, [
+      article({ id: 'a', publishedAt: 1 }), article({ id: 'b', publishedAt: 2 }), article({ id: 'c', publishedAt: 3 }),
+      article({ id: 'd', publishedAt: 4 }), article({ id: 'e', feedId: 'f2', publishedAt: 5 })
+    ]);
+    await repo.setRead(db, 'c', true);
+    await repo.markFeedRead(db, 'f1', 2);
+    expect(await repo.unreadCounts(db)).toEqual({ f1: 2, f2: 1 });
+  });
+});

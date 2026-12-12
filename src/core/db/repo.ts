@@ -249,6 +249,23 @@ export function isRead(article: Pick<Article, 'publishedAt'>, state?: ItemState,
   return !(state && state.updatedAt > wm.updatedAt);
 }
 
+/** Số bài chưa đọc theo nguồn (bỏ bài đã ẩn). */
+export async function unreadCounts(db: Db): Promise<Record<string, number>> {
+  const tx = db.transaction(['articles', 'states', 'watermarks']);
+  const [articles, states, wms] = await Promise.all([
+    tx.objectStore('articles').getAll(), tx.objectStore('states').getAll(), tx.objectStore('watermarks').getAll()
+  ]);
+  const stateById = new Map(states.map((s) => [s.articleId, s]));
+  const wmByFeed = new Map(wms.map((w) => [w.feedId, w]));
+  const out: Record<string, number> = {};
+  for (const a of articles) {
+    const st = stateById.get(a.id);
+    if (st?.hidden || isRead(a, st, wmByFeed.get(a.feedId))) continue;
+    out[a.feedId] = (out[a.feedId] ?? 0) + 1;
+  }
+  return out;
+}
+
 // ---------- Cài đặt ----------
 
 export async function getSetting<T>(db: Db, key: string): Promise<T | undefined> {

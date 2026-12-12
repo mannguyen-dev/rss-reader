@@ -3,7 +3,7 @@
 // - Chỉ nhận request từ Origin trong PROXY_ALLOWED_ORIGINS, có rate limit theo IP.
 // - Chặn SSRF: chỉ http/https cổng 80/443; phân giải DNS rồi chặn IP nội bộ, và kết nối đúng IP đã kiểm tra
 //   (không phân giải lại → không bị DNS rebinding); kiểm tra lại sau mỗi redirect.
-// - Giới hạn 5 MB, 10 giây, chỉ nhận loại nội dung của feed/trang web; không chuyển tiếp cookie.
+// - Giới hạn 25 MB (feed podcast thường 10–20 MB), 20 giây, chỉ nhận loại nội dung của feed/trang web; không chuyển tiếp cookie.
 // - Không log URL đầy đủ (quyền riêng tư: danh sách nguồn của người dùng).
 import http from 'node:http';
 import https from 'node:https';
@@ -11,7 +11,7 @@ import dns from 'node:dns';
 import net from 'node:net';
 import { fileURLToPath } from 'node:url';
 
-export const MAX_BYTES = 5 * 1024 * 1024;
+export const MAX_BYTES = 25 * 1024 * 1024;
 const MAX_REDIRECTS = 5;
 const CONTENT_TYPES = /xml|rss|atom|json|html|text\/plain/i;
 const USER_AGENT = 'RivoFeedProxy/0.1 (+https://github.com/mannguyen-dev/rss-reader)';
@@ -187,7 +187,7 @@ export function createProxy(opts) {
   const lookup = makeSafeLookup(allowPrivate, opts.resolver);
   lookup.blockLiteral = (ip) => !allowPrivate && isPrivateIp(ip);
   const rateOk = createRateLimiter(opts.rateLimit ?? 60);
-  const timeoutMs = opts.timeoutMs ?? 10_000;
+  const timeoutMs = opts.timeoutMs ?? 20_000;
   const log = opts.log ?? (() => {});
 
   return http.createServer(async (req, res) => {

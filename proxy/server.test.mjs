@@ -133,7 +133,7 @@ describe('proxy HTTP', () => {
     assert.equal((await via('/to-file')).headers.get('x-rivo-error'), 'bad-url');
   });
 
-  test('chặn loại nội dung lạ, quá 5 MB, quá thời gian', async () => {
+  test('chặn loại nội dung lạ, quá giới hạn dung lượng, quá thời gian', async () => {
     assert.equal((await via('/image')).headers.get('x-rivo-error'), 'type');
     const big = await via('/big');
     assert.equal(big.status, 413);

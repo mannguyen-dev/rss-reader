@@ -3,6 +3,7 @@ import { useLocation } from 'preact-iso';
 import { t } from '../core/i18n';
 import { Icon, Logo } from '../core/ui/Icon';
 import { MOBILE_NAV, STREAMS, activeMobileTab, activeStream } from './nav';
+import { Toaster } from './Toaster';
 
 function Sidebar({ path }: { path: string }) {
   const active = activeStream(path);
@@ -91,12 +92,22 @@ function BottomNav({ path }: { path: string }) {
 
 export function AppShell({ children }: { children: ComponentChildren }) {
   const { path } = useLocation();
+  // Màn chào mừng chiếm toàn màn hình, không có điều hướng.
+  if (path === '/welcome') {
+    return (
+      <div class="shell shell-bare">
+        <main class="content">{children}</main>
+        <Toaster />
+      </div>
+    );
+  }
   return (
     <div class="shell">
       <Sidebar path={path} />
       <Rail path={path} />
       <main class="content">{children}</main>
       <BottomNav path={path} />
+      <Toaster />
     </div>
   );
 }

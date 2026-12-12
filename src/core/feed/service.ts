@@ -7,6 +7,7 @@ import { toArticles } from './normalize';
 import { FeedParseError, looksLikeHtml, parseFeed, type ParsedFeed } from './parse';
 import { detectPlatform, matchPlatform, normalizeUserUrl, type PlatformMatch } from './platforms';
 import { htmlToText } from './sanitize';
+import type { OpmlEntry } from './opml';
 
 // Luồng thêm nguồn và làm mới nguồn. UI (S4, S5) gọi các hàm này qua store của feature.
 
@@ -150,4 +151,52 @@ export async function refreshAll(deps: FeedDeps, opts: { force?: boolean; concur
   };
   await Promise.all(Array.from({ length: Math.min(opts.concurrency ?? 4, feeds.length) }, worker));
   return results;
+}
+
+/**
+ * Nhập OPML: tạo thư mục theo tên (dùng lại thư mục trùng tên) và lưu nguồn chưa có.
+ * Chưa tải feed ở đây; gọi refreshAll sau đó để lấy bài.
+ */
+export async function importOpml(deps: FeedDeps, entries: OpmlEntry[]): Promise<{ added: number; skipped: number }> {
+  const now = (deps.now ?? Date.now)();
+  const folders = new Map((await repo.listFolders(deps.db)).map((f) => [f.name.toLowerCase(), f.id]));
+  let added = 0;
+  for (const e of entries) {
+    if (await repo.findFeedByUrl(deps.db, e.url)) continue;
+    let folderId: string | undefined;
+    if (e.folder) {
+      folderId = folders.get(e.folder.toLowerCase());
+      if (!folderId) {
+        folderId = (await repo.saveFolder(deps.db, { name: e.folder })).id;
+        folders.set(e.folder.toLowerCase(), folderId);
+      }
+    }
+    const platform = detectPlatform(e.url);
+    await repo.saveFeed(deps.db, {
+      id: crypto.randomUUID(), url: e.url, title: e.title, kind: 'rss', errorCount: 0, viaProxy: false, updatedAt: now,
+      ...(platform ? { platform } : {}), ...(folderId ? { folderId } : {})
+    });
+    added++;
+  }
+  return { added, skipped: entries.length - added };
+}
+
+/** Nguồn lỗi 404/410: dò lại trang chủ xem có địa chỉ feed mới không. */
+export async function rediscover(deps: FeedDeps, feed: Feed): Promise<FeedLink | undefined> {
+  const page = feed.siteUrl ?? new URL(feed.url).origin + '/';
+  try {
+    const doc = await fetchDoc(page, { viaProxy: feed.viaProxy, proxyUrl: deps.proxyUrl, fetchImpl: deps.fetchImpl });
+    return discoverFeedLinks(doc.body, doc.finalUrl).find((l) => l.url !== feed.url);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Đổi địa chỉ nguồn (người dùng sửa URL hoặc dùng địa chỉ dò được) rồi tải lại ngay. */
+export async function changeFeedUrl(deps: FeedDeps, feed: Feed, rawUrl: string): Promise<RefreshResult | { feedId: string; error: 'invalid-url' }> {
+  const norm = normalizeUserUrl(rawUrl);
+  if (!norm.ok) return { feedId: feed.id, error: 'invalid-url' };
+  const platform = detectPlatform(norm.url);
+  const next = await repo.saveFeed(deps.db, { ...feed, url: norm.url, errorCount: 0, ...(platform ? { platform } : {}) });
+  return refreshFeed(deps, next);
 }

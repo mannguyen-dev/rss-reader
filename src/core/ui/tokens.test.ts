@@ -17,6 +17,7 @@ describe('design tokens — tương phản WCAG AA', () => {
       expect(contrast(c.muted, bg)).toBeGreaterThanOrEqual(AA);
     }
     expect(contrast(c.readText, c.readBg)).toBeGreaterThanOrEqual(7);
+    for (const bg of [c.surface, c.dangerBg, c.bg]) expect(contrast(c.danger, bg), `lỗi trên ${bg}`).toBeGreaterThanOrEqual(AA);
   });
 
   it.each(themes)('mọi màu chủ đạo đạt AA trên chủ đề %s, kể cả chữ trên nút', (name) => {

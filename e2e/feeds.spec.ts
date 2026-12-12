@@ -1,0 +1,102 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Feed giả qua page.route; chặn service worker để route bắt được request (SW sẽ nuốt request trước).
+test.use({ serviceWorkers: 'block' });
+
+const RSS = (title: string, n = 3) => `<?xml version="1.0"?><rss version="2.0"><channel><title>${title}</title><link>https://blog.example.com/</link>
+${Array.from({ length: n }, (_, i) => `<item><title>Bài ${i + 1}</title><link>https://blog.example.com/${i + 1}</link><guid>${title}-${i + 1}</guid>
+<pubDate>${new Date(Date.UTC(2026, 10, 10 - i)).toUTCString()}</pubDate><description>&lt;p&gt;Tóm tắt ${i + 1}&lt;/p&gt;</description></item>`).join('')}
+</channel></rss>`;
+
+const HTML = `<!doctype html><html><head><title>Blog</title>
+<link rel="alternate" type="application/rss+xml" title="Bài viết" href="/feed.xml">
+<link rel="alternate" type="application/atom+xml" title="Bình luận" href="/comments.xml"></head><body></body></html>`;
+
+async function mockSites(page: Page) {
+  const cors = { 'access-control-allow-origin': '*' };
+  await page.route('https://blog.example.com/', (r) => r.fulfill({ body: HTML, contentType: 'text/html', headers: cors }));
+  await page.route('https://blog.example.com/feed.xml', (r) => r.fulfill({ body: RSS('Blog Công nghệ'), contentType: 'application/rss+xml', headers: cors }));
+  await page.route('https://blog.example.com/comments.xml', (r) => r.fulfill({ body: RSS('Bình luận', 1), contentType: 'application/rss+xml', headers: cors }));
+  await page.route('https://broken.example.com/**', (r) => r.fulfill({ status: 404, body: 'nope', headers: cors }));
+}
+
+async function skipWelcome(page: Page) {
+  await page.goto('/welcome');
+  await page.getByRole('button', { name: 'Bỏ qua, tự thêm sau' }).click();
+  await expect(page).toHaveURL(/\/$/);
+}
+
+test('thêm nguồn từ trang web có nhiều feed, chọn feed, vào thư mục mới', async ({ page }) => {
+  await mockSites(page);
+  await skipWelcome(page);
+  await page.goto('/feeds/add');
+  const sheet = page.getByRole('dialog', { name: 'Thêm nguồn tin' });
+  await sheet.getByLabel('URL trang web hoặc URL RSS').fill('blog.example.com');
+  await sheet.getByRole('button', { name: 'Tìm' }).click();
+  await expect(sheet.getByText('Tìm thấy 2 feed')).toBeVisible();
+  await expect(sheet.getByRole('radio', { name: /Bài viết/ })).toHaveAttribute('aria-checked', 'true');
+
+  await sheet.getByLabel('Thư mục').selectOption('__new__');
+  await sheet.getByLabel('Tên thư mục mới').fill('Công nghệ');
+  await sheet.getByRole('button', { name: 'Thêm nguồn tin' }).click();
+
+  await expect(page).toHaveURL(/\/feeds$/);
+  await expect(page.getByRole('status')).toContainText('Đã thêm “Blog Công nghệ” · 3 bài');
+  await expect(page.getByRole('button', { name: /Công nghệ/ })).toBeVisible();
+  await expect(page.getByText('1 nguồn · 1 thư mục · 3 bài chưa đọc')).toBeVisible();
+});
+
+test('URL không hợp lệ và nền tảng chưa hỗ trợ báo lỗi rõ ràng', async ({ page }) => {
+  await skipWelcome(page);
+  await page.goto('/feeds/add');
+  const sheet = page.getByRole('dialog');
+  const input = sheet.getByLabel('URL trang web hoặc URL RSS');
+  await input.fill('https://x.com/someone');
+  await sheet.getByRole('button', { name: 'Tìm' }).click();
+  await expect(sheet.getByRole('alert')).toContainText('X (Twitter) chưa có RSS công khai');
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('nguồn lỗi: huy hiệu "Lỗi tải", bảng lỗi, xoá nguồn', async ({ page }) => {
+  await mockSites(page);
+  await skipWelcome(page);
+  // Thêm một nguồn chạy được rồi đổi URL sang địa chỉ hỏng để tạo lỗi.
+  await page.goto('/feeds/add');
+  await page.getByLabel('URL trang web hoặc URL RSS').fill('https://blog.example.com/feed.xml');
+  await page.getByRole('button', { name: 'Tìm' }).click();
+  await expect(page).toHaveURL(/\/feeds$/);
+
+  await page.getByRole('link', { name: /Blog Công nghệ/ }).click();
+  const sheet = page.getByRole('dialog', { name: 'Tùy chọn nguồn tin' });
+  await sheet.getByRole('button', { name: 'Sửa URL' }).click();
+  await sheet.getByLabel('Địa chỉ feed').fill('https://broken.example.com/feed');
+  await sheet.getByRole('button', { name: 'Lưu' }).click();
+  await expect(page.getByText('Lỗi tải')).toBeVisible();
+
+  await page.getByRole('link', { name: /Blog Công nghệ/ }).click();
+  const err = page.getByRole('dialog', { name: 'Không tải được nguồn tin' });
+  await expect(err.getByText('404 · Không tìm thấy feed')).toBeVisible();
+  page.once('dialog', (d) => d.accept());
+  await err.getByRole('button', { name: 'Xoá' }).click();
+  await expect(page.getByRole('heading', { name: 'Chưa có nguồn tin nào' })).toBeVisible();
+});
+
+test('xuất OPML rồi nhập lại; màn chào mừng chọn gợi ý', async ({ page }) => {
+  await mockSites(page);
+  await page.route('https://news.ycombinator.com/rss', (r) => r.fulfill({ body: RSS('Hacker News', 2), contentType: 'application/rss+xml', headers: { 'access-control-allow-origin': '*' } }));
+  await page.goto('/welcome');
+  await page.getByRole('checkbox', { name: /Hacker News/ }).click();
+  await page.getByRole('button', { name: 'Bắt đầu đọc · 1 nguồn' }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  await page.goto('/feeds');
+  await expect(page.getByRole('link', { name: /Hacker News/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Nhập hoặc xuất OPML' }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Xuất file OPML' }).click();
+  const file = await (await download).path();
+
+  await page.getByRole('button', { name: 'Nhập hoặc xuất OPML' }).click();
+  await page.getByLabel('Nhập file OPML').setInputFiles(file);
+  await expect(page.getByRole('status')).toContainText('Đã nhập 0 nguồn (1 đã có)');
+});

@@ -4,8 +4,8 @@ import type { FeedErrorCode } from '../db/schema';
 // Không tự gửi If-None-Match: header đó khiến trình duyệt gửi preflight CORS mà nhiều máy chủ feed không trả lời.
 // Thay vào đó dùng cache: 'no-cache' để trình duyệt tự gửi request có điều kiện bằng HTTP cache của nó.
 
-export const MAX_BYTES = 5 * 1024 * 1024;
-const TIMEOUT_MS = 15_000;
+export const MAX_BYTES = 25 * 1024 * 1024;
+const TIMEOUT_MS = 30_000;
 
 export class FeedFetchError extends Error {
   constructor(readonly code: FeedErrorCode, readonly status?: number) {

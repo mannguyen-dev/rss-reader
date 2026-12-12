@@ -11,12 +11,14 @@ export interface ThemeColors {
   line: string;
   readBg: string; // nền nội dung bài (chủ đề đọc)
   readText: string;
+  danger: string; // chữ/viền báo lỗi, xoá
+  dangerBg: string; // nền ô báo lỗi
 }
 
 export const THEMES: Record<ResolvedTheme, ThemeColors> = {
-  light: { bg: '#f5f4f0', surface: '#ffffff', surface2: '#f0f1f3', text: '#111827', muted: '#4b5563', line: '#e5e7eb', readBg: '#fbfaf7', readText: '#1f2328' },
-  sepia: { bg: '#f4ecd8', surface: '#fbf6ea', surface2: '#ece2c8', text: '#2f261c', muted: '#5f4f3b', line: '#e3d6b8', readBg: '#f4ecd8', readText: '#3b3024' },
-  dark: { bg: '#15171a', surface: '#1b1e23', surface2: '#101215', text: '#e6e8eb', muted: '#a3aab4', line: '#2a2e34', readBg: '#15171a', readText: '#d7dade' }
+  light: { bg: '#f5f4f0', surface: '#ffffff', surface2: '#f0f1f3', text: '#111827', muted: '#4b5563', line: '#e5e7eb', readBg: '#fbfaf7', readText: '#1f2328', danger: '#b42318', dangerBg: '#fdecea' },
+  sepia: { bg: '#f4ecd8', surface: '#fbf6ea', surface2: '#ece2c8', text: '#2f261c', muted: '#5f4f3b', line: '#e3d6b8', readBg: '#f4ecd8', readText: '#3b3024', danger: '#9f1f14', dangerBg: '#f6dccb' },
+  dark: { bg: '#15171a', surface: '#1b1e23', surface2: '#101215', text: '#e6e8eb', muted: '#a3aab4', line: '#2a2e34', readBg: '#15171a', readText: '#d7dade', danger: '#fca5a5', dangerBg: '#3b1d1d' }
 };
 
 export interface Accent {

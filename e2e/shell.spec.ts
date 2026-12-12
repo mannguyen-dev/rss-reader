@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-test('mở app thấy trạng thái trống và điều hướng tới Cài đặt', async ({ page, isMobile }) => {
+test('lần đầu mở app vào màn chào mừng, bỏ qua thì thấy trạng thái trống và điều hướng tới Cài đặt', async ({ page, isMobile }) => {
   await page.goto('/');
+  await expect(page).toHaveURL(/\/welcome$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Mọi nguồn tin, một dòng đọc' })).toBeVisible();
+  await page.getByRole('button', { name: 'Bỏ qua, tự thêm sau' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Tất cả bài' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Chưa có nguồn tin nào' })).toBeVisible();
 
@@ -30,7 +33,7 @@ test('đổi ngôn ngữ, chủ đề, màu chủ đạo và giữ sau khi tải
 });
 
 test('bố cục đúng theo kích thước màn hình', async ({ page, isMobile }) => {
-  await page.goto('/');
+  await page.goto('/feeds');
   const bottom = page.locator('.bottom-nav');
   const sidebar = page.locator('.sidebar');
   if (isMobile) {
@@ -71,7 +74,7 @@ test('không có lỗi console (kể cả vi phạm CSP) khi duyệt các màn',
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
-  for (const path of ['/', '/feeds', '/saved', '/search', '/settings', '/khong-co']) {
+  for (const path of ['/', '/welcome', '/feeds', '/feeds/add', '/saved', '/search', '/settings', '/khong-co']) {
     await page.goto(path);
     await expect(page.locator('main')).toBeVisible();
   }

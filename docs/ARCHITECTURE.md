@@ -112,7 +112,7 @@ Mọi bản ghi có `updated` (server) và `clientUpdatedAt`; xung đột: `clie
 ## API
 | Method | Path | Auth | Mô tả |
 |---|---|---|---|
-| GET | `proxy/fetch?url=<https-url>` | Không (giới hạn bằng Origin + rate limit) | Lấy feed hộ khi bị CORS. Chỉ http/https, chặn IP nội bộ, tối đa 5 MB, timeout 10 giây, chỉ trả XML/RSS/Atom/JSON/HTML, chuyển tiếp ETag/Last-Modified |
+| GET | `proxy/fetch?url=<https-url>` | Không (giới hạn bằng Origin + rate limit) | Lấy feed hộ khi bị CORS. Chỉ http/https, chặn IP nội bộ, tối đa 25 MB (feed podcast thường 10–20 MB), timeout 20 giây, chỉ trả XML/RSS/Atom/JSON/HTML, chuyển tiếp ETag/Last-Modified |
 | GET | `proxy/health` | Không | Health check cho Coolify |
 
 Lỗi riêng của proxy có header `X-Rivo-Error` (`origin`, `bad-url`, `blocked`, `rate`, `timeout`, `too-large`, `type`, `upstream`); lỗi của máy chủ feed giữ nguyên status, không có header này. Env: `PROXY_ALLOWED_ORIGINS`, `PROXY_PORT` (8080), `PROXY_RATE_LIMIT` (60/phút/IP), `TRUST_PROXY`.
