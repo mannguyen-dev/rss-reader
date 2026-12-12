@@ -4,7 +4,7 @@ import type { LibraryStats, StreamFilter } from '../../core/db/repo';
 
 // Dòng tin: cách chọn tập nguồn/bài cho danh sách. Dùng chung cho trang bài, sidebar và bảng chọn dòng tin.
 
-export type StreamId = 'all' | 'unread' | 'media' | 'social' | `folder:${string}` | `feed:${string}`;
+export type StreamId = 'all' | 'unread' | 'saved' | 'search' | 'media' | 'social' | `folder:${string}` | `feed:${string}`;
 
 /** Nền tảng có bài dạng "bài đăng mạng xã hội", gom vào dòng Mạng xã hội. */
 export const SOCIAL_PLATFORMS: ReadonlySet<Platform> = new Set(['reddit', 'mastodon', 'bluesky', 'tumblr', 'hackernews']);
@@ -20,6 +20,9 @@ export interface StreamDef {
   defaultFilter: StreamFilter;
   href: string;
 }
+
+/** Dòng "Đã lưu" (trang /saved). */
+export const SAVED_STREAM: StreamDef = { id: 'saved', titleKey: 'nav.saved', defaultFilter: 'saved', href: '/saved' };
 
 /** Từ tham số URL /s/:stream/:id → định nghĩa dòng tin. Nguồn/thư mục không tồn tại → undefined. */
 export function resolveStream(stream: string | undefined, id: string | undefined, feeds: Feed[], folders: Folder[]): StreamDef | undefined {

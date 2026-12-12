@@ -25,7 +25,7 @@ async function withFeed(page: Page) {
 
 test('mở bài: nội dung sạch, tự đánh dấu đọc, bài tiếp, quay lại', async ({ page }) => {
   await withFeed(page);
-  await page.locator('.card-wrap').first().locator('a.card').click();
+  await page.locator('.card-wrap').first().locator('a.a-card').click();
   await expect(page).toHaveURL(/\/a\/[0-9a-f]{32}$/);
   const article = page.locator('.reader-article');
   await expect(article.getByRole('heading', { level: 1 })).toHaveText('Bài 1');
@@ -46,7 +46,7 @@ test('mở bài: nội dung sạch, tự đánh dấu đọc, bài tiếp, quay 
 
 test('tuỳ chọn hiển thị: chủ đề Sepia + cỡ chữ được nhớ; phím tắt s lưu bài', async ({ page }) => {
   await withFeed(page);
-  await page.locator('.card-wrap').first().locator('a.card').click();
+  await page.locator('.card-wrap').first().locator('a.a-card').click();
   await page.getByRole('button', { name: 'Tuỳ chọn hiển thị' }).click();
   const sheet = page.getByRole('dialog', { name: 'Tuỳ chọn hiển thị' });
   await sheet.getByRole('radio', { name: 'Sepia' }).click();

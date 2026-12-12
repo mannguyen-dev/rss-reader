@@ -12,6 +12,7 @@ import { FeedAvatar } from '../feeds/parts';
 import { ArticleCard } from '../articles/ArticleCard';
 import { currentStream, hasMore, items } from '../articles/store';
 import { DisplaySheet, readerVars } from './DisplaySheet';
+import { noteArticleRead } from '../install/install';
 import { ensureList, neighbours, nextId, openArticle, readMinutes, reading, savePosition, setRead, toggleSaved } from './store';
 
 function listHref(): string {
@@ -76,6 +77,7 @@ export function ReaderPage() {
     setRatio(0);
     void openArticle(id);
     void ensureList();
+    noteArticleRead();
     return () => void savePosition(id, scrollRatio());
   }, [id]);
 

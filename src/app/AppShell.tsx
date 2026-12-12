@@ -4,6 +4,7 @@ import { t } from '../core/i18n';
 import { Icon, Logo } from '../core/ui/Icon';
 import { MOBILE_NAV, STREAMS, activeMobileTab, activeStream } from './nav';
 import { Toaster } from './Toaster';
+import { InstallSheet } from '../features/install/InstallSheet';
 import { feeds, folders, stats } from '../features/feeds/store';
 import { resolveStream, streamUnread } from '../features/articles/streams';
 
@@ -134,6 +135,7 @@ export function AppShell({ children }: { children: ComponentChildren }) {
       <main class="content">{children}</main>
       <BottomNav path={path} />
       <Toaster />
+      <InstallSheet />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { computed, signal } from '@preact/signals';
+import { online } from '../../core/net';
 import { PROXY_URL } from '../../core/config';
 import { getDb } from '../../core/db/db';
 import * as repo from '../../core/db/repo';
@@ -33,6 +34,8 @@ export async function reloadLibrary(): Promise<void> {
   feeds.value = f;
   folders.value = d;
   stats.value = st;
+  // Sau khi mở lại app: lấy lần tải thành công gần nhất làm mốc "Cập nhật …".
+  lastRefreshAt.value ??= Math.max(0, ...f.map((x) => x.lastOkAt ?? 0)) || undefined;
   libraryReady.value = true;
 }
 
@@ -96,7 +99,8 @@ export async function suggestNewUrl(feed: Feed) {
 
 /** Làm mới mọi nguồn. Trả về số bài mới. Bỏ qua nếu đang làm mới. */
 export async function refreshAllFeeds(force = false): Promise<number | undefined> {
-  if (refreshing.value) return undefined;
+  // Offline: không tải để khỏi ghi lỗi "mất mạng" cho mọi nguồn.
+  if (refreshing.value || !online.value) return undefined;
   refreshing.value = true;
   try {
     const results = await service.refreshAll(await deps(), { force });

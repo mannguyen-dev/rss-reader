@@ -3,6 +3,8 @@ import { useLocation, useRoute } from 'preact-iso';
 import { t } from '../../core/i18n';
 import { relativeTime } from '../../core/i18n/format';
 import type { StreamFilter } from '../../core/db/repo';
+import { online } from '../../core/net';
+import { maybeOffer } from '../install/install';
 import { Icon } from '../../core/ui/Icon';
 import { EmptyState } from '../../core/ui/parts';
 import { showToast } from '../../core/ui/toast';
@@ -68,10 +70,14 @@ function refreshNow() {
   void refreshAllFeeds(true);
 }
 
+function clock(ts: number): string {
+  return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(ts);
+}
+
 function CaughtUp({ def }: { def: StreamDef }) {
   const n = def.feedIds?.length ?? feeds.value.length;
   const next = (lastRefreshAt.value ?? Date.now()) + REFRESH_EVERY;
-  const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(next);
+  const time = clock(next);
   return (
     <EmptyState icon="check" title={t('caught.title')} text={t('caught.text', { n, time })}>
       <a class="btn btn-primary" href={filterHref(def, 'all')}>
@@ -107,6 +113,21 @@ export function ArticlesPage() {
 
   const pull = usePullToRefresh(refreshNow);
 
+  // Quay về danh sách sau vài bài đã đọc: lúc phù hợp để mời cài app.
+  useEffect(() => maybeOffer(), []);
+
+  // Phím "/" mở tìm kiếm (desktop).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || el?.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      route('/search');
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   if (!libraryReady.value) return <p class="list-status">{t('common.loading')}</p>;
   if (!def) {
     return <EmptyState icon="alert" title={t('list.notFound')} text="" />;
@@ -125,7 +146,16 @@ export function ArticlesPage() {
       <header class="page-header list-header">
         <div class="page-title">
           <span class="page-sub">
-            {t('list.unreadCount', { n: unreadN })} · {t('sync.local')}
+            {online.value ? (
+              <>
+                {t('list.unreadCount', { n: unreadN })} · {t('sync.local')}
+              </>
+            ) : (
+              <>
+                <span class="offline-dot" aria-hidden="true" />
+                {lastRefreshAt.value ? t('offline.sub', { time: clock(lastRefreshAt.value) }) : t('offline.short')}
+              </>
+            )}
           </span>
           <h1>
             <button type="button" class="stream-title" aria-haspopup="dialog" aria-label={t('list.pickStream', { title: name })} onClick={() => setPicker(true)}>
@@ -135,7 +165,7 @@ export function ArticlesPage() {
           </h1>
         </div>
         <div class="page-actions">
-          <a class="btn-icon" href="/search" aria-label={t('nav.search')}>
+          <a class="btn-icon" href="/search" aria-label={t('nav.search')} title={t('search.shortcut')}>
             <Icon name="search" />
           </a>
           <button type="button" class="btn-icon mark-all-icon" aria-label={t('list.markAll')} title={t('list.markAll')} disabled={!unreadN} onClick={() => void markAll()}>
@@ -166,6 +196,15 @@ export function ArticlesPage() {
               {t('list.markAll')}
             </button>
           </div>
+          {!online.value && (
+            <div class="offline-banner" role="status">
+              <Icon name="alert" size={20} />
+              <span>
+                <strong>{t('offline.title')}</strong>
+                {t('offline.text')}
+              </span>
+            </div>
+          )}
           <div class="pull" style={{ height: `${pull}px` }} aria-hidden="true">
             {pull > 0 && (pull >= PULL_AT ? t('list.release') : t('list.pull'))}
           </div>
@@ -176,7 +215,7 @@ export function ArticlesPage() {
               </>
             ) : (
               <>
-                <span class="touch-only">{t('list.pull')} · </span>
+                {online.value && <span class="touch-only">{t('list.pull')} · </span>}
                 {lastRefreshAt.value ? t('list.updated', { time: relativeTime(lastRefreshAt.value) }) : ''}
               </>
             )}

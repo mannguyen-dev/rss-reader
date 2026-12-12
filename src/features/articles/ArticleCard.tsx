@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { t } from '../../core/i18n';
 import { relativeTime } from '../../core/i18n/format';
@@ -36,7 +37,7 @@ function hide(item: StreamItem): void {
  * Thẻ bài. Trên màn cảm ứng: vuốt phải = đã đọc/chưa đọc, vuốt trái = mở khay Ẩn/Lưu.
  * Các nút trong khay luôn có trong DOM (bàn phím, trình đọc màn hình); trên máy có chuột thì hiện khi rê chuột.
  */
-export function ArticleCard({ item, feed, active }: { item: StreamItem; feed?: Feed; active?: boolean }) {
+export function ArticleCard({ item, feed, active, note }: { item: StreamItem; feed?: Feed; active?: boolean; note?: ComponentChildren }) {
   const a = item.article;
   const saved = !!item.state?.saved;
   const [dx, setDx] = useState(0);
@@ -102,7 +103,7 @@ export function ArticleCard({ item, feed, active }: { item: StreamItem; feed?: F
       </div>
       <a
         href={`/a/${a.id}`}
-        class="card"
+        class="a-card"
         style={dx ? { transform: `translateX(${dx}px)`, transition: drag.current ? 'none' : undefined } : undefined}
         onPointerDown={onDown}
         onPointerMove={onMove}
@@ -123,7 +124,7 @@ export function ArticleCard({ item, feed, active }: { item: StreamItem; feed?: F
             )}
           </div>
           <h3 class="card-title">{a.title}</h3>
-          {a.summary && a.summary !== a.title && <p class="card-excerpt">{a.summary}</p>}
+          {note ?? (a.summary && a.summary !== a.title && <p class="card-excerpt">{a.summary}</p>)}
         </div>
         {a.thumbUrl && (
           <span class="card-thumb">

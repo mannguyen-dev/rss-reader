@@ -301,6 +301,53 @@ export async function listStream(db: Db, q: StreamQuery = {}): Promise<StreamIte
   return out;
 }
 
+/** Bài đã lưu, mới lưu trước (gồm cả bài đã ẩn khỏi dòng tin). */
+export async function listSaved(db: Db): Promise<StreamItem[]> {
+  const tx = db.transaction(['articles', 'states', 'watermarks']);
+  const states = (await tx.objectStore('states').index('by_saved').getAll()).filter((s) => s.saved);
+  states.sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0));
+  const wms = new Map((await tx.objectStore('watermarks').getAll()).map((w) => [w.feedId, w]));
+  const out: StreamItem[] = [];
+  for (const state of states) {
+    const article = await tx.objectStore('articles').get(state.articleId);
+    if (article) out.push({ article, state, read: isRead(article, state, wms.get(article.feedId)) });
+  }
+  return out;
+}
+
+export interface SearchQuery {
+  /** Trả true nếu bài khớp truy vấn (logic so khớp nằm ở core/search để test riêng). */
+  match: (a: Article) => boolean;
+  filter?: StreamFilter;
+  feedIds?: string[];
+  limit?: number;
+}
+
+/** Quét bài trên máy, mới nhất trước. Bài đã ẩn vẫn tìm được nếu đã lưu. */
+export async function searchArticles(db: Db, q: SearchQuery): Promise<{ items: StreamItem[]; scanned: number }> {
+  const limit = q.limit ?? 100;
+  const filter = q.filter ?? 'all';
+  const feedSet = q.feedIds ? new Set(q.feedIds) : undefined;
+  const tx = db.transaction(['articles', 'states', 'watermarks']);
+  const wms = new Map((await tx.objectStore('watermarks').getAll()).map((w) => [w.feedId, w]));
+  const states = tx.objectStore('states');
+  const items: StreamItem[] = [];
+  let scanned = 0;
+  let cursor = await tx.objectStore('articles').index('by_published').openCursor(null, 'prev');
+  while (cursor) {
+    const a = cursor.value;
+    scanned++;
+    if (items.length < limit && (!feedSet || feedSet.has(a.feedId)) && q.match(a)) {
+      const state = await states.get(a.id);
+      const read = isRead(a, state, wms.get(a.feedId));
+      const keep = filter === 'saved' ? !!state?.saved : (!state?.hidden || !!state?.saved) && (filter === 'all' || !read);
+      if (keep) items.push({ article: a, ...(state ? { state } : {}), read });
+    }
+    cursor = await cursor.continue();
+  }
+  return { items, scanned };
+}
+
 export interface LibraryStats {
   total: number;
   saved: number;

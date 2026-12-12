@@ -186,3 +186,35 @@ describe('getStreamItem', () => {
     expect(it?.article.id).toBe('a1');
   });
 });
+
+describe('listSaved / searchArticles', () => {
+  it('bài đã lưu: mới lưu trước, gồm bài đã ẩn', async () => {
+    await repo.saveFeed(db, feed());
+    await repo.putArticles(db, [article({ id: 'a1', guid: 'g1' }), article({ id: 'a2', guid: 'g2', publishedAt: 200 })]);
+    now = 10; await repo.setSaved(db, 'a1', true);
+    now = 20; await repo.setSaved(db, 'a2', true);
+    await repo.setHidden(db, 'a2', true);
+    expect((await repo.listSaved(db)).map((i) => i.article.id)).toEqual(['a2', 'a1']);
+    await repo.setSaved(db, 'a2', false);
+    expect((await repo.listSaved(db)).map((i) => i.article.id)).toEqual(['a1']);
+  });
+
+  it('tìm theo hàm khớp, lọc chưa đọc/đã lưu, bỏ bài ẩn chưa lưu, đếm số bài đã quét', async () => {
+    await repo.saveFeed(db, feed());
+    await repo.putArticles(db, [
+      article({ id: 'a1', guid: 'g1', title: 'PWA một', publishedAt: 100 }),
+      article({ id: 'a2', guid: 'g2', title: 'PWA hai', publishedAt: 200 }),
+      article({ id: 'a3', guid: 'g3', title: 'Khác', publishedAt: 300 }),
+      article({ id: 'a4', guid: 'g4', title: 'PWA ẩn', publishedAt: 400 })
+    ]);
+    await repo.setHidden(db, 'a4', true);
+    await repo.setRead(db, 'a2', true);
+    await repo.setSaved(db, 'a1', true);
+    const match = (a: { title: string }) => a.title.includes('PWA');
+    const all = await repo.searchArticles(db, { match });
+    expect(all.items.map((i) => i.article.id)).toEqual(['a2', 'a1']);
+    expect(all.scanned).toBe(4);
+    expect((await repo.searchArticles(db, { match, filter: 'unread' })).items.map((i) => i.article.id)).toEqual(['a1']);
+    expect((await repo.searchArticles(db, { match, filter: 'saved' })).items.map((i) => i.article.id)).toEqual(['a1']);
+  });
+});

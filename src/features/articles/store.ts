@@ -36,10 +36,22 @@ export async function loadStream(def: StreamDef, filter: StreamFilter): Promise<
   const limit = same ? Math.max(PAGE, items.value.length) : PAGE;
   const mine = ++seq;
   if (!same) loading.value = true;
-  const list = await repo.listStream(await getDb(), query(def, filter, { limit }));
+  const db = await getDb();
+  // Đã lưu: sắp theo thời điểm lưu, lấy hết một lần (giữ cho tới khi bỏ lưu nên số lượng nhỏ).
+  const list = def.id === 'saved' ? await repo.listSaved(db) : await repo.listStream(db, query(def, filter, { limit }));
   if (mine !== seq) return; // đã chuyển sang dòng khác trong lúc chờ
   items.value = list;
-  hasMore.value = list.length === limit;
+  hasMore.value = def.id !== 'saved' && list.length === limit;
+  loading.value = false;
+}
+
+/** Dùng một danh sách có sẵn (vd kết quả tìm kiếm) làm dòng tin hiện tại, để màn đọc chuyển bài trong đó. */
+export function adoptList(def: StreamDef, list: StreamItem[]): void {
+  seq++;
+  current = { key: `${def.id}|${def.href}`, def, filter: 'all' };
+  currentStream.value = { def, filter: 'all' };
+  items.value = list;
+  hasMore.value = false;
   loading.value = false;
 }
 
