@@ -1,8 +1,8 @@
-# CI mẫu cho dự án Node/TypeScript dùng pnpm. Điều chỉnh ở Phase 2 theo stack thực tế.
+# CI: lint + typecheck + unit test + audit + secret scan, rồi e2e (Playwright) trên bản build.
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
   pull_request:
 
 permissions:
@@ -24,6 +24,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm build
       - run: pnpm audit --audit-level=high
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
@@ -41,5 +42,5 @@ jobs:
           node-version: lts/*
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e

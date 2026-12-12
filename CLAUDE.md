@@ -27,9 +27,10 @@ Trả lời người dùng bằng tiếng Việt, ngắn gọn, ưu tiên bảng
 - Cài đặt: `pnpm install`
 - Dev: `pnpm dev`
 - Lint: `pnpm lint` · Typecheck: `pnpm typecheck`
-- Test: `pnpm test` · E2E: `pnpm test:e2e`
+- Test: `pnpm test` · E2E: `pnpm test:e2e` (trong container cloud: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm test:e2e`)
 - Build: `pnpm build` · Xem bản build: `pnpm preview`
-- Proxy: `pnpm --dir proxy test` · `node proxy/server.mjs`
+- Proxy (từ S3): `pnpm --dir proxy test` · `node proxy/server.mjs`
+- Icon PWA: sửa `public/icons/favicon.svg` rồi `node scripts/gen-icons.mjs`
 
 ## Definition of Done (mọi task)
 - [ ] Acceptance criteria đạt, có test tương ứng

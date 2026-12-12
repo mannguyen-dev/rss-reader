@@ -2,6 +2,16 @@
 
 <!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
 
+## ADR-009 — TypeScript 6.0 thay vì 7.0  (2026-12-12)
+- Bối cảnh: TypeScript 7.0 (bản viết lại bằng Go) đã ra, nhưng typescript-eslint 8.75 chỉ hỗ trợ TS < 6.1.
+- Quyết định: dùng `typescript@~6.0.3`; nâng lên 7 khi typescript-eslint hỗ trợ.
+- Hệ quả: không ảnh hưởng code; chỉ đổi phiên bản trong package.json.
+
+## ADR-010 — Tuỳ chọn giao diện tạm lưu localStorage  (2026-12-12)
+- Bối cảnh: cần đọc ngôn ngữ/chủ đề đồng bộ ngay khi khởi động để không nháy màu; IndexedDB là bất đồng bộ.
+- Quyết định: `rivo.prefs` trong localStorage (đã validate khi đọc); S1 ghi thêm vào store `settings` để đồng bộ tài khoản.
+- Hệ quả: localStorage là bản đệm khởi động, IndexedDB là nguồn sự thật từ S1.
+
 ## ADR-008 — Chỉ hỗ trợ nền tảng có RSS sẵn trong v1  (2026-12-12)
 - Bối cảnh: Facebook, Instagram, X, Threads, Telegram không có RSS công khai.
 - Quyết định: v1 chỉ hỗ trợ Reddit, YouTube, Mastodon, Bluesky, Medium, Substack, WordPress, Blogger, Tumblr, GitHub, Hacker News, DEV. Không hiện số like/upvote.

@@ -7,17 +7,17 @@ Local-first PWA: dữ liệu nằm trong IndexedDB trên máy, mạng chỉ dùn
 |---|---|---|
 | Build | Vite + `@preact/preset-vite` | vite 8.4.x · preset 2.10.x |
 | UI | Preact + `@preact/signals` + `preact-iso` (router) | preact 11.3.x · signals 2.12.x · preact-iso 2.12.x |
-| Ngôn ngữ | TypeScript strict | 7.0.x |
-| PWA | `vite-plugin-pwa` (Workbox, `injectManifest`) | 2.0.x |
+| Ngôn ngữ | TypeScript strict | 6.0.x (ADR-009) |
+| PWA | `vite-plugin-pwa` (Workbox `generateSW`; chuyển `injectManifest` khi cần logic riêng) | 2.0.x |
 | Lưu trữ | IndexedDB qua `idb` | 8.0.x |
 | Làm sạch HTML | `dompurify` | 3.5.x |
 | Parse RSS/Atom/OPML | `DOMParser` có sẵn của trình duyệt (không thêm thư viện) | — |
 | i18n | Module tự viết (từ điển vi/en + signal), không thư viện | — |
 | CORS proxy | Node 22, một file, chỉ dùng thư viện chuẩn; Docker trên Coolify | node 22 LTS |
 | Tài khoản + đồng bộ | PocketBase trên Coolify; SDK `pocketbase` | sdk 0.29.x |
-| Test | Vitest + happy-dom + fake-indexeddb; Playwright cho e2e | vitest 5.1.x · playwright 1.66.x |
+| Test | Vitest + happy-dom (+ fake-indexeddb từ S1); Playwright cho e2e trên bản build | vitest 5.1.x · playwright 1.66.x |
 | Lint | ESLint (flat config) + typescript-eslint | eslint 10.x |
-| Deploy | Frontend tĩnh + proxy + PocketBase đều trên Coolify | — |
+| Deploy | Frontend: Docker (build Node → nginx, `deploy/nginx.conf`); proxy + PocketBase cũng trên Coolify | nginx 1.27 |
 
 > Phiên bản ghi theo npm ngày 2026-12-12. Khi cài ở S0 phải kiểm tra lại peer dependency (đặc biệt preset-vite với vite 8, vite-plugin-pwa với vite 8).
 
@@ -116,6 +116,9 @@ Mọi bản ghi có `updated` (server) và `clientUpdatedAt`; xung đột: `clie
 | GET | `proxy/health` | Không | Health check cho Coolify |
 | * | `pb/api/collections/*` | Token PocketBase | REST + realtime của PocketBase, quyền theo API rules ở trên |
 
+## Header bảo mật
+`security-headers.json` là nguồn duy nhất: `vite preview` dùng nó (e2e chạy dưới đúng CSP) và `deploy/nginx.conf` phải khớp (test `deploy/nginx.test.ts`).
+
 ## Security (threat model rút gọn)
 | Tài sản cần bảo vệ | Mối đe doạ | Biện pháp |
 |---|---|---|
@@ -130,7 +133,7 @@ Mọi bản ghi có `updated` (server) và `clientUpdatedAt`; xung đột: `clie
 - **Phong cách:** gọn, nhiều khoảng trắng, ưu tiên đọc; card bo tròn; thanh điều hướng 4 tab dưới (mobile), rail (tablet), sidebar 3 cột (desktop). Cài đặt luôn là bánh răng cuối thanh điều hướng.
 - **Màu:** chủ đạo teal `#0F766E` (dark `#5EEAD4`); 8 màu chủ đạo cho người dùng chọn: Teal, Lam `#1D4ED8`, Chàm `#4338CA`, Tím `#7E22CE`, Hồng `#BE185D`, Cam đất `#A7400F`, Lục `#15703A`, Than chì `#374151` — đều ≥ 4.5:1 trên nền Sáng, Sepia và Tối.
 - **Chủ đề đọc:** Sáng `#FBFAF7`/`#1F2328`, Sepia `#F4ECD8`/`#3B3024`, Tối `#15171A`/`#D7DADF`, Tự động theo hệ thống.
-- **Font:** Inter cho giao diện; Source Serif 4 cho nội dung bài (chọn được Sans); tự host font.
+- **Font:** Inter cho giao diện; Source Serif 4 cho nội dung bài (chọn được Sans); tự host font (S6). Hiện dùng font hệ thống làm dự phòng.
 - **Tokens:** radius 10/12/14/22 px, spacing bội số 4 px, vùng chạm ≥ 44 px.
 - **Trạng thái:** loading (skeleton), trống, offline, lỗi nguồn, đã đọc hết — theo mock UI.
 - **Bài đã đọc / chưa đọc:** chưa đọc = chấm teal + tiêu đề 700; đã đọc = vòng tròn rỗng, tiêu đề 500, ảnh mờ 70%.

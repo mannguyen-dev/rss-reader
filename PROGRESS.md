@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-Phase 4 — Build loop · đang chờ bắt đầu **S0 (Bước 3.1)**
+Phase 4 — Build loop · S0 xong phần code, còn deploy preview (chờ duyệt)
 
 ## Gates
 - [x] G1 — PRD duyệt (tính năng duyệt 2026-12-12; PRD viết lại từ các quyết định đã duyệt)
@@ -12,7 +12,15 @@ Phase 4 — Build loop · đang chờ bắt đầu **S0 (Bước 3.1)**
 <!-- Mỗi slice: mục tiêu · acceptance criteria (link US-x) · trạng thái. Dừng chờ duyệt sau mỗi bước 3.x -->
 
 ### Bước 3.1 — Nền móng
-- [ ] **S0 — Walking skeleton:** Vite + Preact + TS strict, ESLint, Vitest, Playwright; PWA manifest + service worker (cài được, mở offline); router + layout 3 kiểu (bottom nav / rail / sidebar); design tokens (3 chủ đề, 8 màu chủ đạo); i18n vi/en; CI xanh; deploy preview trên Coolify. → US-4 (mở offline), US-7
+- [ ] **S0 — Walking skeleton:** → US-4 (mở offline), US-7
+  - [x] Vite 8 + Preact 11 + TS 6 strict, ESLint, Vitest, Playwright
+  - [x] PWA: manifest, icon (kể cả maskable), service worker; e2e kiểm tra mở được khi offline
+  - [x] Router + bố cục 3 kiểu: thanh dưới (< 768 px), rail (768–1199), sidebar (≥ 1200)
+  - [x] Design tokens: 3 chủ đề + tự động, 8 màu chủ đạo; test tương phản WCAG AA cho mọi tổ hợp
+  - [x] i18n vi/en, đổi tức thì, giữ sau khi tải lại; màn Cài đặt (ngôn ngữ, chủ đề, màu)
+  - [x] CSP + header bảo mật (vite preview và nginx dùng chung), Dockerfile nginx cho Coolify
+  - [x] CI: lint, typecheck, test, build, audit, gitleaks, e2e
+  - [ ] Deploy preview trên Coolify (chờ duyệt + domain)
 
 ### Bước 3.2 — Dữ liệu & feed
 - [ ] **S1 — IndexedDB:** schema + migration, store cho folders/feeds/articles/states/settings. → nền cho mọi US
@@ -40,11 +48,12 @@ Phase 4 — Build loop · đang chờ bắt đầu **S0 (Bước 3.1)**
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-12 — S0: khung app, PWA, bố cục 3 kiểu, tokens, i18n, Cài đặt, CSP, Docker, CI. 22 unit test + 9 e2e xanh (1 bỏ qua có chủ đích). JS ban đầu ~19 KB gzip.
 - 2026-12-12 — Tạo tài liệu dự án (PRD, ARCHITECTURE, DECISIONS, PROGRESS, CLAUDE.md, CI, SECURITY, RELEASE). Kiểm tra phiên bản thư viện trên npm.
 - 2026-12-12 — Duyệt tính năng, stack, mock UI (29 màn + logo): https://claude.ai/artifact/JGCoG1Zuk3m59EEaKCtBM2
 
 ## Next step
-S0 — Walking skeleton (chờ người dùng duyệt tài liệu rồi bắt đầu).
+Deploy preview S0 lên Coolify (cần duyệt + domain), rồi Bước 3.2: S1 IndexedDB.
 
 ## Backlog / Ideas (ngoài MVP)
 - RSSHub cho Facebook/Instagram/X/Threads/Telegram.
@@ -53,3 +62,5 @@ S0 — Walking skeleton (chờ người dùng duyệt tài liệu rồi bắt đ
 
 ## Known issues / Tech debt
 - Chưa chốt domain cho app, proxy, PocketBase.
+- Font Inter/Source Serif chưa tự host (đang dùng font hệ thống) — làm ở S6.
+- Playwright trong repo 1.66; container cloud có Chromium của 1.63 → chạy e2e với `PW_CHROMIUM_PATH`.
