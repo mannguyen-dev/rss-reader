@@ -2,6 +2,12 @@
 
 <!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
 
+## ADR-011 — Thư viện cho S1–S2: idb, dompurify, fake-indexeddb, jsdom  (2026-12-12)
+- Bối cảnh: S1 cần IndexedDB có kiểu và test được trong Node; S2 cần sanitize HTML và test parser/sanitizer đúng như trình duyệt.
+- Quyết định: `idb` 8 (wrapper Promise ~1 KB, đã chọn ở kiến trúc), `dompurify` 3.5 (ADR-003). Dev: `fake-indexeddb` 6 cho test store; `jsdom` 31 làm môi trường test cho `src/core/feed` (`// @vitest-environment jsdom`), vì happy-dom cho kết quả DOMPurify sai (mất phần tử đầu) — không tin được cho test bảo mật.
+- Phương án đã loại: chạy test sanitize trong Playwright — chậm, khó debug; giữ happy-dom cho các test UI còn lại vì nhanh hơn.
+- Hệ quả: test feed chạy dưới jsdom; e2e trên Chromium vẫn là lớp kiểm tra cuối.
+
 ## ADR-009 — TypeScript 6.0 thay vì 7.0  (2026-12-12)
 - Bối cảnh: TypeScript 7.0 (bản viết lại bằng Go) đã ra, nhưng typescript-eslint 8.75 chỉ hỗ trợ TS < 6.1.
 - Quyết định: dùng `typescript@~6.0.3`; nâng lên 7 khi typescript-eslint hỗ trợ.

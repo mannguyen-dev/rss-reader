@@ -69,7 +69,7 @@ e2e/              Playwright
 | Store | Khoá | Cột chính | Ghi chú |
 |---|---|---|---|
 | `folders` | `id` | name, order, updatedAt, deletedAt | đồng bộ |
-| `feeds` | `id` | url, siteUrl, title, iconUrl, folderId, kind (rss/atom/json), platform, etag, lastModified, lastFetchedAt, lastOkAt, errorCount, lastError, viaProxy, updatedAt, deletedAt | đồng bộ phần cấu hình (url, title, folderId); trạng thái tải chỉ ở máy |
+| `feeds` | `id` | url, siteUrl, title, iconUrl, folderId, kind (rss/atom/json), platform, lastFetchedAt, lastOkAt, errorCount, lastError, viaProxy, updatedAt, deletedAt | đồng bộ phần cấu hình (url, title, folderId); trạng thái tải chỉ ở máy |
 | `articles` | `id` = hash(feedUrl + guid) | feedId, guid, url, title, author, publishedAt, summary, contentHtml (đã sanitize), media {type, url, duration, chapters}, thumbUrl, fetchedAt | chỉ ở máy, dọn theo hạn giữ bài |
 | `states` | `articleId` | read, saved, savedAt, hidden, position (giây/% đọc), updatedAt | đồng bộ |
 | `watermarks` | `feedId` | readBefore (thời điểm), updatedAt | "đánh dấu tất cả đã đọc" theo nguồn, đồng bộ |
@@ -93,7 +93,7 @@ Index: `articles.by_feed_published [feedId, publishedAt]`, `articles.by_publishe
 Mọi bản ghi có `updated` (server) và `clientUpdatedAt`; xung đột: `clientUpdatedAt` lớn hơn thắng (last-write-wins). Xoá là soft delete (`deleted = true`) để các máy khác nhận được.
 
 ## Luồng chính
-- **Tải feed:** fetch trực tiếp (gửi If-None-Match/If-Modified-Since) → nếu lỗi mạng/CORS thì gọi proxy và nhớ `viaProxy = true` cho lần sau → parse → sanitize → ghi `articles` (bỏ trùng theo id) → cập nhật trạng thái nguồn. Lỗi: thử lại giãn dần 1 → 24 giờ; lỗi 404/410 thì dò lại trang chủ để gợi ý URL mới.
+- **Tải feed:** fetch trực tiếp với `cache: 'no-cache'` (trình duyệt tự gửi request có điều kiện từ HTTP cache; không tự thêm If-None-Match vì header đó gây preflight CORS) → nếu lỗi mạng/CORS thì gọi proxy và nhớ `viaProxy = true` cho lần sau → parse → sanitize → ghi `articles` (bỏ trùng theo id) → cập nhật trạng thái nguồn. Lỗi: thử lại giãn dần 1 → 24 giờ; lỗi 404/410 thì dò lại trang chủ để gợi ý URL mới.
 - **Làm mới:** khi mở app, kéo xuống để làm mới, và định kỳ khi app đang mở (mặc định 30 phút). Giới hạn 4 request song song.
 - **Đồng bộ:** mỗi thay đổi ghi IndexedDB và thêm vào `outbox` → đẩy theo lô khi online → pull bản ghi có `updated > syncCursor` → realtime subscribe để nhận thay đổi gần như tức thì. Lần đăng nhập đầu: Gộp hoặc Dùng dữ liệu tài khoản (sao lưu JSON trước).
 - **Offline:** service worker cache app shell (precache) và ảnh bài (runtime cache có giới hạn). Dữ liệu bài nằm ở IndexedDB nên không cần cache API.

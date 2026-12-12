@@ -1,0 +1,140 @@
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { openRivoDb, DB_VERSION, type Db } from './db';
+import type { Article, Feed } from './schema';
+import * as repo from './repo';
+
+let db: Db;
+let n = 0;
+let now = 1_000_000;
+
+beforeEach(async () => {
+  repo.clock.now = () => now;
+  db = await openRivoDb(`test-${++n}`);
+});
+afterEach(() => db.close());
+
+const feed = (over: Partial<Feed> = {}): Feed => ({
+  id: 'f1', url: 'https://example.com/feed.xml', title: 'Example', kind: 'rss',
+  errorCount: 0, viaProxy: false, updatedAt: 0, ...over
+});
+const article = (over: Partial<Article> = {}): Article => ({
+  id: 'a1', feedId: 'f1', guid: 'g1', title: 'A', publishedAt: 100, summary: '', contentHtml: '', fetchedAt: 1, ...over
+});
+
+describe('schema', () => {
+  it('tạo đủ store và index ở phiên bản hiện tại', () => {
+    expect(db.version).toBe(DB_VERSION);
+    expect([...db.objectStoreNames].sort()).toEqual(
+      ['articles', 'feeds', 'folders', 'meta', 'outbox', 'settings', 'states', 'watermarks']
+    );
+    const tx = db.transaction('articles');
+    expect([...tx.store.indexNames].sort()).toEqual(['by_feed_published', 'by_published']);
+  });
+});
+
+describe('ghi có đồng bộ → outbox', () => {
+  it('saveFeed ghi nguồn và đúng một mục outbox chỉ chứa phần cấu hình', async () => {
+    await repo.saveFeed(db, feed({ lastOkAt: 5 }));
+    const box = await repo.peekOutbox(db);
+    expect(box).toHaveLength(1);
+    expect(box[0]).toMatchObject({ collection: 'feeds', recordId: 'f1', op: 'upsert' });
+    expect(box[0]?.payload).toEqual({ url: 'https://example.com/feed.xml', title: 'Example', folderId: null, updatedAt: now });
+  });
+
+  it('updateFeedStatus không tạo mục outbox', async () => {
+    await repo.saveFeed(db, feed());
+    await repo.updateFeedStatus(db, 'f1', { viaProxy: true, errorCount: 2, lastError: 'http' });
+    await repo.updateFeedStatus(db, 'f1', { lastError: undefined, errorCount: 0 });
+    expect(await repo.peekOutbox(db)).toHaveLength(1);
+    const f = (await repo.listFeeds(db))[0];
+    expect(f).toMatchObject({ viaProxy: true, errorCount: 0 });
+    expect(f && 'lastError' in f).toBe(false);
+  });
+
+  it('saveSetting bỏ qua khi giá trị không đổi', async () => {
+    expect(await repo.saveSetting(db, 'prefs', { lang: 'vi' })).toBe(true);
+    expect(await repo.saveSetting(db, 'prefs', { lang: 'vi' })).toBe(false);
+    expect(await repo.saveSetting(db, 'prefs', { lang: 'en' })).toBe(true);
+    expect(await repo.getSetting(db, 'prefs')).toEqual({ lang: 'en' });
+    expect(await repo.peekOutbox(db)).toHaveLength(2);
+  });
+
+  it('removeOutbox xoá các mục đã đẩy', async () => {
+    await repo.setRead(db, 'a1', true);
+    await repo.setSaved(db, 'a1', true);
+    const box = await repo.peekOutbox(db);
+    await repo.removeOutbox(db, [box[0]!.seq!]);
+    expect(await repo.peekOutbox(db)).toHaveLength(1);
+  });
+});
+
+describe('thư mục', () => {
+  it('xoá thư mục thì nguồn chuyển ra ngoài, không mất', async () => {
+    const folder = await repo.saveFolder(db, { name: '  Tin công nghệ ' });
+    expect(folder.name).toBe('Tin công nghệ');
+    await repo.saveFeed(db, feed({ folderId: folder.id }));
+    await repo.deleteFolder(db, folder.id);
+    expect(await repo.listFolders(db)).toEqual([]);
+    const f = (await repo.listFeeds(db))[0];
+    expect(f?.folderId).toBeUndefined();
+  });
+
+  it('từ chối tên rỗng', async () => {
+    await expect(repo.saveFolder(db, { name: '   ' })).rejects.toThrow('folder-name-empty');
+  });
+});
+
+describe('bài viết', () => {
+  it('putArticles bỏ trùng theo id và giữ fetchedAt, publishedAt lần đầu', async () => {
+    expect(await repo.putArticles(db, [article({ fetchedAt: 1 })])).toBe(1);
+    expect(await repo.putArticles(db, [article({ title: 'Sửa', fetchedAt: 9, publishedAt: 999 }), article({ id: 'a2' })])).toBe(1);
+    const a = await repo.getArticle(db, 'a1');
+    expect(a).toMatchObject({ title: 'Sửa', fetchedAt: 1, publishedAt: 100 });
+  });
+
+  it('listArticles: mới nhất trước, lọc theo nguồn, phân trang', async () => {
+    await repo.putArticles(db, [
+      article({ id: 'a', publishedAt: 1 }),
+      article({ id: 'b', publishedAt: 3 }),
+      article({ id: 'c', publishedAt: 2, feedId: 'f2' })
+    ]);
+    expect((await repo.listArticles(db)).map((a) => a.id)).toEqual(['b', 'c', 'a']);
+    expect((await repo.listArticles(db, { feedId: 'f1' })).map((a) => a.id)).toEqual(['b', 'a']);
+    expect((await repo.listArticles(db, { before: 3, limit: 1 })).map((a) => a.id)).toEqual(['c']);
+  });
+
+  it('pruneArticles và deleteFeed giữ bài đã lưu', async () => {
+    await repo.saveFeed(db, feed());
+    await repo.putArticles(db, [article({ id: 'old', publishedAt: 1 }), article({ id: 'kept', publishedAt: 2 }), article({ id: 'new', publishedAt: 50 })]);
+    await repo.setSaved(db, 'kept', true);
+    expect(await repo.pruneArticles(db, 10)).toBe(1);
+    await repo.deleteFeed(db, 'f1');
+    expect((await repo.listArticles(db)).map((a) => a.id)).toEqual(['kept']);
+    expect(await repo.listFeeds(db)).toEqual([]);
+  });
+});
+
+describe('trạng thái đọc', () => {
+  it('đã lưu: savedAt được đặt và bỏ khi bỏ lưu', async () => {
+    now = 5;
+    await repo.setSaved(db, 'x', true);
+    now = 7;
+    await repo.setSaved(db, 'y', true);
+    expect(await repo.listSavedIds(db)).toEqual(['y', 'x']);
+    const s = await repo.setSaved(db, 'x', false);
+    expect(s.savedAt).toBeUndefined();
+    expect(await repo.listSavedIds(db)).toEqual(['y']);
+  });
+
+  it('isRead: cờ read, mốc đã đọc hết, và đánh dấu chưa đọc sau mốc', async () => {
+    now = 1000;
+    const wm = await repo.markFeedRead(db, 'f1', 500);
+    expect(repo.isRead({ publishedAt: 400 }, undefined, wm)).toBe(true);
+    expect(repo.isRead({ publishedAt: 600 }, undefined, wm)).toBe(false);
+    now = 2000;
+    const unread = await repo.setRead(db, 'a', false);
+    expect(repo.isRead({ publishedAt: 400 }, unread, wm)).toBe(false);
+    expect(repo.isRead({ publishedAt: 600 }, await repo.setRead(db, 'b', true), wm)).toBe(true);
+  });
+});

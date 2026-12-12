@@ -1,7 +1,7 @@
 import { signal, effect } from '@preact/signals';
 
-// Tuỳ chọn giao diện. Tạm lưu ở localStorage để đọc đồng bộ khi khởi động (tránh nháy màu);
-// S1 sẽ ghi thêm vào IndexedDB để đồng bộ tài khoản.
+// Tuỳ chọn giao diện. localStorage là bản đệm để đọc đồng bộ khi khởi động (tránh nháy màu);
+// IndexedDB (store settings) là nguồn sự thật để đồng bộ tài khoản — xem prefsSync.ts, ADR-010.
 export type Lang = 'vi' | 'en';
 export type ThemeChoice = 'light' | 'sepia' | 'dark' | 'auto';
 export type AccentId = 'teal' | 'blue' | 'indigo' | 'purple' | 'pink' | 'orange' | 'green' | 'graphite';
@@ -34,9 +34,14 @@ export function parsePrefs(raw: string | null): Prefs {
   }
 }
 
+/** true nếu khi khởi động đã có tuỳ chọn trong localStorage. */
+export let hadLocalPrefs = false;
+
 function load(): Prefs {
   try {
-    return parsePrefs(localStorage.getItem(KEY));
+    const raw = localStorage.getItem(KEY);
+    hadLocalPrefs = raw !== null;
+    return parsePrefs(raw);
   } catch {
     return { ...DEFAULT_PREFS };
   }
