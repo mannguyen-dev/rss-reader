@@ -34,7 +34,7 @@
 ## Riêng cho Rivo
 - [ ] Mọi HTML từ feed qua DOMPurify trước khi lưu và trước khi hiển thị; có test với payload XSS (script, onerror, `javascript:` URL, SVG)
 - [ ] Iframe chỉ cho `youtube-nocookie.com`, có `sandbox` phù hợp
-- [ ] CSP: `script-src 'self'`, `frame-src https://www.youtube-nocookie.com`, `connect-src` chỉ proxy + PocketBase + https:
+- [ ] CSP: `script-src 'self' https://static.cloudflareinsights.com` (ADR-012), `frame-src https://www.youtube-nocookie.com`, `connect-src` chỉ proxy + PocketBase + https:
 - [ ] Proxy: chỉ http/https; chặn IP private/loopback/link-local/metadata sau khi resolve DNS và sau mỗi redirect; tối đa 5 MB, timeout 10 s, tối đa 3 redirect
 - [ ] Proxy: kiểm tra Origin thuộc danh sách cho phép, rate limit theo IP, không chuyển tiếp cookie/Authorization, không log URL đầy đủ
 - [ ] PocketBase: API rule `owner = @request.auth.id` trên mọi collection; test e2e 2 tài khoản không đọc được dữ liệu của nhau

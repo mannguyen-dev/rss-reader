@@ -2,6 +2,12 @@
 
 <!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
 
+## ADR-012 — Cho phép script Cloudflare Web Analytics trong CSP  (2026-12-12)
+- Bối cảnh: Cloudflare tự chèn `beacon.min.js` vào domain; CSP `script-src 'self'` chặn nên báo lỗi console.
+- Quyết định (người dùng chọn): thêm `https://static.cloudflareinsights.com` vào `script-src`. Beacon gửi về `cloudflareinsights.com` đã nằm trong `connect-src https:`.
+- Phương án đã loại: tắt Web Analytics cho zone.
+- Hệ quả: thêm một nguồn script bên thứ ba (Cloudflare) được tin; số liệu truy cập đi qua Cloudflare. Xem lại khi phát hành (G3).
+
 ## ADR-011 — Thư viện cho S1–S2: idb, dompurify, fake-indexeddb, jsdom  (2026-12-12)
 - Bối cảnh: S1 cần IndexedDB có kiểu và test được trong Node; S2 cần sanitize HTML và test parser/sanitizer đúng như trình duyệt.
 - Quyết định: `idb` 8 (wrapper Promise ~1 KB, đã chọn ở kiến trúc), `dompurify` 3.5 (ADR-003). Dev: `fake-indexeddb` 6 cho test store; `jsdom` 31 làm môi trường test cho `src/core/feed` (`// @vitest-environment jsdom`), vì happy-dom cho kết quả DOMPurify sai (mất phần tử đầu) — không tin được cho test bảo mật.

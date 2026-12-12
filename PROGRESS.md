@@ -64,7 +64,6 @@ Bước 3.3 (chờ duyệt): S4 thêm/quản lý nguồn + OPML → S5 danh sác
 
 ## Known issues / Tech debt
 - Chưa chốt domain chính thức cho app, proxy, PocketBase (preview đang dùng rivo-preview.mndev.io).
-- Cloudflare tự chèn `beacon.min.js` (Web Analytics) → CSP chặn, lỗi console. Người dùng chọn tắt Web Analytics trong dashboard (chờ xác nhận đã tắt).
 - Outbox ghi cả khi chưa đăng nhập → S13 cần gộp/xoá mục trùng và không đẩy khi chưa có tài khoản.
 - `VITE_PROXY_URL` đã đặt trên Coolify nhưng chưa vào bundle (chưa có UI dùng proxy) → kiểm tra lại ở S4.
 - Trong container cloud không có Docker daemon → Dockerfile proxy chỉ kiểm tra qua build của Coolify.
