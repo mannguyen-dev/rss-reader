@@ -165,14 +165,22 @@ export async function listArticles(
   return out;
 }
 
-/** Dọn bài cũ hơn `olderThan` (theo ngày đăng), giữ bài đã lưu. Trả về số bài đã xoá. */
-export async function pruneArticles(db: Db, olderThan: number): Promise<number> {
-  const tx = db.transaction(['articles', 'states'], 'readwrite');
+/**
+ * Dọn bài theo ngày đăng: bài đã đọc cũ hơn `readBefore`, mọi bài cũ hơn `anyBefore`.
+ * Không bao giờ xoá bài đã lưu. Trả về số bài đã xoá.
+ */
+export async function pruneArticles(db: Db, opts: { readBefore: number; anyBefore: number }): Promise<number> {
+  const tx = db.transaction(['articles', 'states', 'watermarks'], 'readwrite');
+  const wms = new Map((await tx.objectStore('watermarks').getAll()).map((w) => [w.feedId, w]));
+  const until = Math.max(opts.readBefore, opts.anyBefore);
   let removed = 0;
-  let cursor = await tx.objectStore('articles').index('by_published').openCursor(IDBKeyRange.upperBound(olderThan, true));
+  let cursor = await tx.objectStore('articles').index('by_published').openCursor(IDBKeyRange.upperBound(until, true));
   while (cursor) {
-    const state = await tx.objectStore('states').get(cursor.value.id);
-    if (!state?.saved) {
+    const a = cursor.value;
+    const state = await tx.objectStore('states').get(a.id);
+    // Trạng thái đọc (states) được giữ lại: nếu feed còn bài này, lần tải sau vẫn nhớ đã đọc/ẩn.
+    const old = a.publishedAt < opts.anyBefore || (a.publishedAt < opts.readBefore && isRead(a, state, wms.get(a.feedId)));
+    if (!state?.saved && old) {
       await cursor.delete();
       removed++;
     }

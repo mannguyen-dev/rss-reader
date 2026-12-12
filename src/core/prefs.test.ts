@@ -13,5 +13,7 @@ describe('parsePrefs', () => {
     expect(parsePrefs(JSON.stringify({ lang: 'fr', theme: 'neon', accent: '<script>' }))).toEqual(DEFAULT_PREFS);
     expect(parsePrefs(JSON.stringify({ readerTheme: 'x', readerFont: 1, fontSize: 99 }))).toEqual(DEFAULT_PREFS);
     expect(parsePrefs(JSON.stringify({ fontSize: 16.5 }))).toEqual(DEFAULT_PREFS);
+    expect(parsePrefs(JSON.stringify({ autoRefresh: 'no', keepDays: 45 }))).toEqual(DEFAULT_PREFS);
+    expect(parsePrefs(JSON.stringify({ autoRefresh: false, keepDays: 7 }))).toEqual({ ...DEFAULT_PREFS, autoRefresh: false, keepDays: 7 });
   });
 });

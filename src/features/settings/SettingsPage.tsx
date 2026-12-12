@@ -1,6 +1,13 @@
+import { useEffect, useState } from 'preact/hooks';
 import { t, type MessageKey } from '../../core/i18n';
-import { prefs, setPref, type Lang, type ThemeChoice } from '../../core/prefs';
+import {
+  FONT_SIZE_MAX, FONT_SIZE_MIN, KEEP_DAYS, prefs, setPref, type KeepDays, type Lang, type ReaderFont, type ReaderTheme, type ThemeChoice
+} from '../../core/prefs';
+import { download } from '../../core/ui/download';
 import { Icon } from '../../core/ui/Icon';
+import { showToast } from '../../core/ui/toast';
+import { exportOpml, feeds, pruneOld } from '../feeds/store';
+import { canInstall, offerOpen } from '../install/install';
 import { PageHeader } from '../../core/ui/parts';
 import { ACCENTS } from '../../core/ui/tokens';
 import { resolvedTheme } from '../../core/ui/theme';
@@ -18,11 +25,42 @@ function Segmented<T extends string>({ label, value, options, onChange }: { labe
 }
 
 const THEME_KEYS: readonly ThemeChoice[] = ['light', 'sepia', 'dark', 'auto'];
+const READER_THEMES: readonly ReaderTheme[] = ['auto', 'light', 'sepia', 'dark'];
+
+function Switch({ label, hint, on, onChange }: { label: string; hint: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} class="switch-row" onClick={() => onChange(!on)}>
+      <span class="choice-text">
+        <span class="choice-title">{label}</span>
+        <span class="choice-meta">{hint}</span>
+      </span>
+      <span class="switch" aria-hidden="true">
+        <span />
+      </span>
+    </button>
+  );
+}
+
+function formatBytes(n: number): string {
+  const mb = n / 1_048_576;
+  return new Intl.NumberFormat(undefined, { style: 'unit', unit: mb >= 1 ? 'megabyte' : 'kilobyte', maximumFractionDigits: 1 }).format(mb >= 1 ? mb : n / 1024);
+}
+
+/** Dung lượng IndexedDB + cache đang dùng (trình duyệt ước tính). */
+function useStorageUsed(): number | undefined {
+  const [used, setUsed] = useState<number>();
+  useEffect(() => {
+    void navigator.storage?.estimate?.().then((e) => setUsed(e.usage)).catch(() => undefined);
+  }, []);
+  return used;
+}
 
 export function SettingsPage() {
   const p = prefs.value;
   const dark = resolvedTheme.value === 'dark';
   const accentName = (id: string) => t(`accent.${id}` as MessageKey);
+  const used = useStorageUsed();
+  const prune = async () => showToast(t('settings.pruned', { n: await pruneOld(p.keepDays) }));
   return (
     <>
       <PageHeader title={t('nav.settings')} />
@@ -82,7 +120,88 @@ export function SettingsPage() {
             </div>
           </div>
         </section>
-        <p class="hint">{t('settings.version', { version: __APP_VERSION__ })}</p>
+        <h2 class="section-title">{t('settings.reading')}</h2>
+        <section class="card stack">
+          <div class="field">
+            <div class="field-head">
+              <span>{t('settings.readerTheme')}</span>
+            </div>
+            <Segmented<ReaderTheme>
+              label={t('settings.readerTheme')}
+              value={p.readerTheme}
+              options={READER_THEMES.map((k) => [k, t(`reader.theme.${k}`)] as [ReaderTheme, string])}
+              onChange={(v) => setPref('readerTheme', v)}
+            />
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="font-size">{t('settings.fontSize')}</label>
+              <small>{p.fontSize} px</small>
+            </div>
+            <div class="display-size">
+              <span aria-hidden="true" class="size-a">A</span>
+              <input
+                id="font-size" type="range" min={FONT_SIZE_MIN} max={FONT_SIZE_MAX} step={1} value={p.fontSize}
+                onInput={(e) => setPref('fontSize', Number((e.target as HTMLInputElement).value))}
+              />
+              <span aria-hidden="true" class="size-a size-a-big">A</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-head" for="font">
+              <span>{t('settings.font')}</span>
+            </label>
+            <select id="font" class="input" value={p.readerFont} onChange={(e) => setPref('readerFont', (e.target as HTMLSelectElement).value as ReaderFont)}>
+              <option value="serif">{t('settings.font.serif')}</option>
+              <option value="sans">{t('settings.font.sans')}</option>
+            </select>
+          </div>
+        </section>
+
+        <h2 class="section-title">{t('settings.storage')}</h2>
+        <section class="card stack">
+          <Switch label={t('settings.autoRefresh')} hint={t('settings.autoRefreshHint')} on={p.autoRefresh} onChange={(v) => setPref('autoRefresh', v)} />
+          <div class="field">
+            <label class="field-head" for="keep">
+              <span>{t('settings.keep')}</span>
+            </label>
+            <select id="keep" class="input" value={String(p.keepDays)} onChange={(e) => setPref('keepDays', Number((e.target as HTMLSelectElement).value) as KeepDays)}>
+              {KEEP_DAYS.map((d) => (
+                <option key={d} value={String(d)}>
+                  {t('settings.keepDays', { n: d })}
+                </option>
+              ))}
+            </select>
+            <small class="field-hint">{t('settings.keepHint')}</small>
+          </div>
+        </section>
+
+        <h2 class="section-title">{t('settings.data')}</h2>
+        <section class="card stack">
+          {canInstall.value && (
+            <button type="button" class="switch-row" onClick={() => (offerOpen.value = true)}>
+              <span class="choice-text">
+                <span class="choice-title">{t('settings.install')}</span>
+                <span class="choice-meta">{t('settings.installHint')}</span>
+              </span>
+              <Icon name="download" />
+            </button>
+          )}
+          <div class="action-row">
+            <button type="button" class="btn btn-outline" disabled={!feeds.value.length} onClick={() => download('rivo-feeds.opml', exportOpml(), 'text/x-opml')}>
+              <Icon name="download" size={18} />
+              {t('settings.exportOpml')}
+            </button>
+            <button type="button" class="btn btn-outline" onClick={() => void prune()}>
+              <Icon name="trash" size={18} />
+              {t('settings.prune')}
+            </button>
+          </div>
+        </section>
+        <p class="hint">
+          {used !== undefined && `${t('settings.used', { size: formatBytes(used) })} · `}
+          {t('settings.version', { version: __APP_VERSION__ })}
+        </p>
       </div>
     </>
   );

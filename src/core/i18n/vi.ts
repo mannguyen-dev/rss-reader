@@ -229,7 +229,26 @@ export const vi = {
   'install.later': 'Để sau',
   'install.go': 'Cài ngay',
   'install.note': '“Để sau” sẽ ẩn lời mời này 14 ngày',
-  'install.done': 'Đã cài Rivo'
+  'install.done': 'Đã cài Rivo',
+  'settings.reading': 'Đọc bài',
+  'settings.readerTheme': 'Chủ đề khi đọc',
+  'settings.fontSize': 'Cỡ chữ khi đọc',
+  'settings.font': 'Font chữ',
+  'settings.font.serif': 'Có chân (Serif)',
+  'settings.font.sans': 'Không chân (Sans)',
+  'settings.storage': 'Đọc và lưu trữ',
+  'settings.autoRefresh': 'Tự làm mới khi mở app',
+  'settings.autoRefreshHint': 'Tải bài mới mỗi lần mở',
+  'settings.keep': 'Giữ bài đã đọc',
+  'settings.keepHint': 'Bài đã lưu được giữ cho tới khi bỏ lưu',
+  'settings.keepDays': '{n} ngày',
+  'settings.data': 'Dữ liệu',
+  'settings.exportOpml': 'Xuất OPML',
+  'settings.prune': 'Dọn bài cũ ngay',
+  'settings.pruned': 'Đã dọn {n} bài cũ',
+  'settings.used': 'Đã dùng {size} trên máy',
+  'settings.install': 'Cài Rivo lên máy',
+  'settings.installHint': 'Mở từ màn hình chính, đọc cả khi offline'
 } as const;
 
 export type MessageKey = keyof typeof vi;

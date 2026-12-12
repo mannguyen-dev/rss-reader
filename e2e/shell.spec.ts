@@ -21,7 +21,7 @@ test('đổi ngôn ngữ, chủ đề, màu chủ đạo và giữ sau khi tải
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
-  await page.getByRole('radio', { name: 'Sepia' }).click();
+  await page.getByRole('radiogroup', { name: 'Theme', exact: true }).getByRole('radio', { name: 'Sepia' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'sepia');
   await page.getByRole('radio', { name: 'Pink' }).click();
   await expect(page.getByRole('radio', { name: 'Pink' })).toHaveAttribute('aria-checked', 'true');
@@ -74,7 +74,7 @@ test('không có lỗi console (kể cả vi phạm CSP) khi duyệt các màn',
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
-  for (const path of ['/', '/welcome', '/feeds', '/feeds/add', '/saved', '/search', '/settings', '/khong-co']) {
+  for (const path of ['/', '/s/unread', '/welcome', '/feeds', '/feeds/add', '/saved', '/search?q=pwa', '/a/0123456789abcdef0123456789abcdef', '/settings', '/khong-co']) {
     await page.goto(path);
     await expect(page.locator('main')).toBeVisible();
   }

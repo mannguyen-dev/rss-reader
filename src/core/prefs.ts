@@ -18,7 +18,14 @@ export interface Prefs {
   readerFont: ReaderFont;
   /** Cỡ chữ nội dung bài, px. */
   fontSize: number;
+  /** Tải bài mới mỗi lần mở app. */
+  autoRefresh: boolean;
+  /** Số ngày giữ bài đã đọc trên máy. */
+  keepDays: KeepDays;
 }
+
+export type KeepDays = 7 | 30 | 90;
+export const KEEP_DAYS: readonly KeepDays[] = [7, 30, 90];
 
 export const FONT_SIZE_MIN = 15;
 export const FONT_SIZE_MAX = 22;
@@ -30,7 +37,7 @@ const READER_THEMES: readonly ReaderTheme[] = ['auto', 'light', 'sepia', 'dark']
 const READER_FONTS: readonly ReaderFont[] = ['serif', 'sans'];
 const ACCENT_IDS: readonly AccentId[] = ['teal', 'blue', 'indigo', 'purple', 'pink', 'orange', 'green', 'graphite'];
 
-export const DEFAULT_PREFS: Prefs = { lang: 'vi', theme: 'auto', accent: 'teal', readerTheme: 'auto', readerFont: 'serif', fontSize: 17 };
+export const DEFAULT_PREFS: Prefs = { lang: 'vi', theme: 'auto', accent: 'teal', readerTheme: 'auto', readerFont: 'serif', fontSize: 17, autoRefresh: true, keepDays: 30 };
 
 function pick<T>(list: readonly T[], v: unknown, fallback: T): T {
   return list.includes(v as T) ? (v as T) : fallback;
@@ -50,7 +57,9 @@ export function parsePrefs(raw: string | null): Prefs {
       fontSize:
         typeof v.fontSize === 'number' && Number.isInteger(v.fontSize) && v.fontSize >= FONT_SIZE_MIN && v.fontSize <= FONT_SIZE_MAX
           ? v.fontSize
-          : DEFAULT_PREFS.fontSize
+          : DEFAULT_PREFS.fontSize,
+      autoRefresh: typeof v.autoRefresh === 'boolean' ? v.autoRefresh : DEFAULT_PREFS.autoRefresh,
+      keepDays: pick(KEEP_DAYS, v.keepDays, DEFAULT_PREFS.keepDays)
     };
   } catch {
     return { ...DEFAULT_PREFS };

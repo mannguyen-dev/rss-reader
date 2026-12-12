@@ -1,6 +1,7 @@
 import { getDb } from '../core/db/db';
 import { startPrefsSync } from '../core/prefsSync';
-import { feeds, refreshAllFeeds, reloadLibrary } from '../features/feeds/store';
+import { prefs } from '../core/prefs';
+import { feeds, pruneOld, refreshAllFeeds, reloadLibrary } from '../features/feeds/store';
 
 const REFRESH_EVERY = 30 * 60_000;
 
@@ -19,7 +20,9 @@ export async function boot(): Promise<void> {
   const refresh = () => {
     if (navigator.onLine && feeds.value.length) void refreshAllFeeds();
   };
-  refresh();
+  // Dọn bài cũ khi khởi động; lỗi dọn không được chặn việc đọc.
+  void pruneOld(prefs.value.keepDays).catch(() => undefined);
+  if (prefs.value.autoRefresh) refresh();
   setInterval(refresh, REFRESH_EVERY);
   window.addEventListener('online', refresh);
 }

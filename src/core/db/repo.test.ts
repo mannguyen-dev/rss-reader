@@ -104,11 +104,21 @@ describe('bài viết', () => {
     expect((await repo.listArticles(db, { before: 3, limit: 1 })).map((a) => a.id)).toEqual(['c']);
   });
 
-  it('pruneArticles và deleteFeed giữ bài đã lưu', async () => {
+  it('pruneArticles: bài đã đọc quá hạn, mọi bài quá hạn tối đa; giữ bài đã lưu; deleteFeed giữ bài đã lưu', async () => {
     await repo.saveFeed(db, feed());
-    await repo.putArticles(db, [article({ id: 'old', publishedAt: 1 }), article({ id: 'kept', publishedAt: 2 }), article({ id: 'new', publishedAt: 50 })]);
+    await repo.putArticles(db, [
+      article({ id: 'ancient', guid: 'g0', publishedAt: 1 }),
+      article({ id: 'old', guid: 'g1', publishedAt: 5 }),
+      article({ id: 'oldUnread', guid: 'g2', publishedAt: 6 }),
+      article({ id: 'kept', guid: 'g3', publishedAt: 2 }),
+      article({ id: 'new', guid: 'g4', publishedAt: 50 })
+    ]);
     await repo.setSaved(db, 'kept', true);
-    expect(await repo.pruneArticles(db, 10)).toBe(1);
+    await repo.setRead(db, 'old', true);
+    await repo.setRead(db, 'new', true);
+    expect(await repo.pruneArticles(db, { readBefore: 10, anyBefore: 3 })).toBe(2);
+    expect((await repo.listArticles(db)).map((a) => a.id).sort()).toEqual(['kept', 'new', 'oldUnread']);
+    expect((await repo.getState(db, 'old'))?.read).toBe(true);
     await repo.deleteFeed(db, 'f1');
     expect((await repo.listArticles(db)).map((a) => a.id)).toEqual(['kept']);
     expect(await repo.listFeeds(db)).toEqual([]);

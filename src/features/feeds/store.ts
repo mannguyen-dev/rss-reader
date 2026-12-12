@@ -112,6 +112,17 @@ export async function refreshAllFeeds(force = false): Promise<number | undefined
   }
 }
 
+const DAY = 86_400_000;
+/** Bài chưa đọc vẫn bị dọn sau chừng này ngày để máy không đầy dần. */
+const MAX_KEEP_DAYS = 180;
+
+/** Dọn bài cũ theo hạn trong Cài đặt (giữ bài đã lưu). Trả về số bài đã xoá. */
+export async function pruneOld(keepDays: number, now = Date.now()): Promise<number> {
+  const removed = await repo.pruneArticles(await getDb(), { readBefore: now - keepDays * DAY, anyBefore: now - Math.max(MAX_KEEP_DAYS, keepDays) * DAY });
+  if (removed) await articlesChanged();
+  return removed;
+}
+
 export async function importOpmlText(text: string): Promise<{ added: number; skipped: number }> {
   const r = await service.importOpml(await deps(), parseOpml(text));
   await reloadLibrary();

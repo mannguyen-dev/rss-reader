@@ -58,6 +58,8 @@ test('tuỳ chọn hiển thị: chủ đề Sepia + cỡ chữ được nhớ; 
 
   await page.keyboard.press('s');
   await expect(page.locator('.reader-bar').getByRole('button', { name: 'Bỏ lưu' })).toHaveAttribute('aria-pressed', 'true');
+  // Thông báo chỉ hiện sau khi đã ghi xong vào IndexedDB.
+  await expect(page.getByRole('status')).toContainText('Đã lưu bài');
   await page.reload();
   await expect(page.locator('.reader-article')).toHaveCSS('font-size', '18px');
   await expect(page.locator('.reader-bar').getByRole('button', { name: 'Bỏ lưu' })).toBeVisible();

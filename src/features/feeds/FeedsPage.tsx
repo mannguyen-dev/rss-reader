@@ -5,6 +5,7 @@ import type { Feed } from '../../core/db/schema';
 import { Icon } from '../../core/ui/Icon';
 import { EmptyState, PageHeader } from '../../core/ui/parts';
 import { Sheet } from '../../core/ui/Sheet';
+import { download } from '../../core/ui/download';
 import { showToast } from '../../core/ui/toast';
 import { feeds, folders, importOpmlText, exportOpml, libraryReady, refreshAllFeeds, refreshing, totalUnread, unread } from './store';
 import { FeedAvatar, shortUrl } from './parts';
@@ -47,15 +48,6 @@ function FolderSection({ id, name, list }: { id: string; name: string; list: Fee
       )}
     </section>
   );
-}
-
-function download(name: string, text: string, type: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /** Đọc file OPML người dùng chọn và nhập. Dùng chung cho màn Nguồn tin, Thêm nguồn và Chào mừng. */
