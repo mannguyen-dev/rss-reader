@@ -139,14 +139,35 @@ describe('trạng thái đọc', () => {
   });
 });
 
-describe('unreadCounts', () => {
-  it('đếm theo nguồn, bỏ bài đã đọc, đã ẩn, trước mốc', async () => {
+describe('listStream / libraryStats', () => {
+  beforeEach(async () => {
     await repo.putArticles(db, [
-      article({ id: 'a', publishedAt: 1 }), article({ id: 'b', publishedAt: 2 }), article({ id: 'c', publishedAt: 3 }),
-      article({ id: 'd', publishedAt: 4 }), article({ id: 'e', feedId: 'f2', publishedAt: 5 })
+      article({ id: 'a', publishedAt: 5 }),
+      article({ id: 'b', publishedAt: 4, media: { type: 'audio', url: 'https://x/a.mp3' } }),
+      article({ id: 'c', publishedAt: 3, feedId: 'f2' }),
+      article({ id: 'd', publishedAt: 2 }),
+      article({ id: 'e', publishedAt: 1, feedId: 'f2' })
     ]);
-    await repo.setRead(db, 'c', true);
-    await repo.markFeedRead(db, 'f1', 2);
-    expect(await repo.unreadCounts(db)).toEqual({ f1: 2, f2: 1 });
+    await repo.setRead(db, 'a', true);
+    await repo.setHidden(db, 'd', true);
+    await repo.setSaved(db, 'd', true);
+  });
+
+  it('lọc theo bộ lọc, nguồn, media; bài ẩn chỉ hiện ở Đã lưu', async () => {
+    const ids = async (q: repo.StreamQuery) => (await repo.listStream(db, q)).map((i) => i.article.id);
+    expect(await ids({})).toEqual(['a', 'b', 'c', 'e']);
+    expect(await ids({ filter: 'unread' })).toEqual(['b', 'c', 'e']);
+    expect(await ids({ filter: 'saved' })).toEqual(['d']);
+    expect(await ids({ feedIds: ['f2'] })).toEqual(['c', 'e']);
+    expect(await ids({ mediaOnly: true })).toEqual(['b']);
+    expect(await ids({ limit: 2 })).toEqual(['a', 'b']);
+    expect(await ids({ before: 4 })).toEqual(['c', 'e']);
+    expect((await repo.listStream(db, {}))[0]).toMatchObject({ read: true });
+  });
+
+  it('libraryStats', async () => {
+    expect(await repo.libraryStats(db)).toEqual({
+      total: 4, saved: 1, unreadByFeed: { f1: 1, f2: 2 }, unreadMediaByFeed: { f1: 1 }
+    });
   });
 });

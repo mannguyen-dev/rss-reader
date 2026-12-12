@@ -1,39 +1,207 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLocation, useRoute } from 'preact-iso';
-import { feeds, isOnboarded, libraryReady } from '../feeds/store';
-import { t, type MessageKey } from '../../core/i18n';
+import { t } from '../../core/i18n';
+import { relativeTime } from '../../core/i18n/format';
+import type { StreamFilter } from '../../core/db/repo';
 import { Icon } from '../../core/ui/Icon';
-import { EmptyState, PageHeader } from '../../core/ui/parts';
+import { EmptyState } from '../../core/ui/parts';
+import { showToast } from '../../core/ui/toast';
+import {
+  articlesVersion, feedById, feeds, folders, isOnboarded, lastRefreshAt, libraryReady, refreshAllFeeds, refreshing, stats
+} from '../feeds/store';
+import { ArticleCard } from './ArticleCard';
+import { StreamPicker } from './StreamPicker';
+import { hasMore, items, loadMore, loadStream, loading, markStreamRead } from './store';
+import { resolveStream, streamUnread, type StreamDef } from './streams';
 
-const STREAM_TITLES: Record<string, MessageKey> = { unread: 'nav.unread', media: 'nav.media', social: 'nav.social' };
+const FILTERS: readonly StreamFilter[] = ['all', 'unread', 'saved'];
+const REFRESH_EVERY = 30 * 60_000;
+const PULL_AT = 70;
 
-// S0: chưa có dữ liệu, chỉ hiện trạng thái trống. Danh sách thật ở S5.
+function isFilter(v: string | undefined): v is StreamFilter {
+  return !!v && (FILTERS as readonly string[]).includes(v);
+}
+
+function title(def: StreamDef): string {
+  return def.titleKey ? t(def.titleKey) : (def.title ?? '');
+}
+
+function filterHref(def: StreamDef, f: StreamFilter): string {
+  return f === def.defaultFilter ? def.href : `${def.href}?filter=${f}`;
+}
+
+/** Kéo xuống ở đầu trang để làm mới (chỉ màn cảm ứng). */
+function usePullToRefresh(onRefresh: () => void) {
+  const [pull, setPull] = useState(0);
+  const start = useRef<number | null>(null);
+  useEffect(() => {
+    const down = (e: TouchEvent) => {
+      start.current = window.scrollY <= 0 && e.touches.length === 1 ? e.touches[0]!.clientY : null;
+    };
+    const move = (e: TouchEvent) => {
+      if (start.current === null) return;
+      const d = e.touches[0]!.clientY - start.current;
+      setPull(d > 0 ? Math.min(d * 0.5, PULL_AT + 30) : 0);
+    };
+    const up = () => {
+      setPull((p) => {
+        if (p >= PULL_AT) onRefresh();
+        return 0;
+      });
+      start.current = null;
+    };
+    window.addEventListener('touchstart', down, { passive: true });
+    window.addEventListener('touchmove', move, { passive: true });
+    window.addEventListener('touchend', up);
+    window.addEventListener('touchcancel', up);
+    return () => {
+      window.removeEventListener('touchstart', down);
+      window.removeEventListener('touchmove', move);
+      window.removeEventListener('touchend', up);
+      window.removeEventListener('touchcancel', up);
+    };
+  }, [onRefresh]);
+  return pull;
+}
+
+function refreshNow() {
+  void refreshAllFeeds(true);
+}
+
+function CaughtUp({ def }: { def: StreamDef }) {
+  const n = def.feedIds?.length ?? feeds.value.length;
+  const next = (lastRefreshAt.value ?? Date.now()) + REFRESH_EVERY;
+  const time = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(next);
+  return (
+    <EmptyState icon="check" title={t('caught.title')} text={t('caught.text', { n, time })}>
+      <a class="btn btn-primary" href={filterHref(def, 'all')}>
+        {t('caught.all')}
+      </a>
+      <a class="btn btn-outline" href="/feeds/add">
+        <Icon name="plus" size={18} />
+        {t('nav.addFeed')}
+      </a>
+    </EmptyState>
+  );
+}
+
 export function ArticlesPage() {
-  const { params } = useRoute();
+  const { params, query } = useRoute();
   const { route } = useLocation();
-  const empty = libraryReady.value && !feeds.value.length;
+  const [picker, setPicker] = useState(false);
+  const noFeeds = libraryReady.value && !feeds.value.length;
+
   useEffect(() => {
     // Lần đầu mở app (chưa có nguồn, chưa qua màn chào mừng) → màn chào mừng.
-    if (empty) void isOnboarded().then((done) => !done && route('/welcome', true));
-  }, [empty]);
-  const key = (params.stream && STREAM_TITLES[params.stream]) || 'nav.all';
+    if (noFeeds) void isOnboarded().then((done) => !done && route('/welcome', true));
+  }, [noFeeds]);
+
+  const def = resolveStream(params.stream, params.id, feeds.value, folders.value);
+  const filter: StreamFilter = isFilter(query.filter) ? query.filter : (def?.defaultFilter ?? 'all');
+  const version = articlesVersion.value;
+  const defKey = def ? `${def.id}|${def.feedIds?.join(',') ?? ''}` : '';
+
+  useEffect(() => {
+    if (def && libraryReady.value) void loadStream(def, filter);
+  }, [defKey, filter, version, libraryReady.value]);
+
+  const pull = usePullToRefresh(refreshNow);
+
+  if (!libraryReady.value) return <p class="list-status">{t('common.loading')}</p>;
+  if (!def) {
+    return <EmptyState icon="alert" title={t('list.notFound')} text="" />;
+  }
+  const unreadN = streamUnread(def, stats.value);
+  const name = title(def);
+
+  const markAll = async () => {
+    const n = unreadN;
+    const undo = await markStreamRead(def);
+    showToast(t('list.markedAll', { n }), { label: t('common.undo'), run: () => void undo() });
+  };
+
   return (
-    <>
-      <PageHeader
-        title={t(key)}
-        sub={t('sync.local')}
-        actions={
+    <div class="articles">
+      <header class="page-header list-header">
+        <div class="page-title">
+          <span class="page-sub">
+            {t('list.unreadCount', { n: unreadN })} · {t('sync.local')}
+          </span>
+          <h1>
+            <button type="button" class="stream-title" aria-haspopup="dialog" aria-label={t('list.pickStream', { title: name })} onClick={() => setPicker(true)}>
+              <span>{name}</span>
+              <Icon name="chevronDown" size={20} />
+            </button>
+          </h1>
+        </div>
+        <div class="page-actions">
           <a class="btn-icon" href="/search" aria-label={t('nav.search')}>
             <Icon name="search" />
           </a>
-        }
-      />
-      <EmptyState icon="feeds" title={t('empty.noFeeds.title')} text={t('empty.noFeeds.text')}>
-        <a class="btn btn-primary" href="/feeds/add">
-          <Icon name="plus" size={18} />
-          {t('nav.addFeed')}
-        </a>
-      </EmptyState>
-    </>
+          <button type="button" class="btn-icon mark-all-icon" aria-label={t('list.markAll')} title={t('list.markAll')} disabled={!unreadN} onClick={() => void markAll()}>
+            <Icon name="check" />
+          </button>
+        </div>
+      </header>
+
+      {noFeeds ? (
+        <EmptyState icon="feeds" title={t('empty.noFeeds.title')} text={t('empty.noFeeds.text')}>
+          <a class="btn btn-primary" href="/feeds/add">
+            <Icon name="plus" size={18} />
+            {t('nav.addFeed')}
+          </a>
+        </EmptyState>
+      ) : (
+        <>
+          <div class="list-tools">
+            <nav class="chips" aria-label={t('list.filters')}>
+              {FILTERS.map((f) => (
+                <a key={f} class="chip" href={filterHref(def, f)} aria-current={f === filter ? 'true' : undefined}>
+                  {f === 'unread' ? t('list.filter.unread', { n: unreadN }) : t(`list.filter.${f}`)}
+                </a>
+              ))}
+            </nav>
+            <button type="button" class="list-mark-all btn btn-outline" disabled={!unreadN} onClick={() => void markAll()}>
+              <Icon name="check" size={18} />
+              {t('list.markAll')}
+            </button>
+          </div>
+          <div class="pull" style={{ height: `${pull}px` }} aria-hidden="true">
+            {pull > 0 && (pull >= PULL_AT ? t('list.release') : t('list.pull'))}
+          </div>
+          <p class="list-status" aria-live="polite">
+            {refreshing.value ? (
+              <>
+                <Icon name="refresh" size={14} /> {t('common.loading')}
+              </>
+            ) : (
+              <>
+                <span class="touch-only">{t('list.pull')} · </span>
+                {lastRefreshAt.value ? t('list.updated', { time: relativeTime(lastRefreshAt.value) }) : ''}
+              </>
+            )}
+          </p>
+          {!items.value.length && !loading.value ? (
+            filter === 'unread' ? (
+              <CaughtUp def={def} />
+            ) : (
+              <p class="list-empty">{filter === 'saved' ? t('list.emptySaved') : t('list.empty')}</p>
+            )
+          ) : (
+            <div class="article-list" aria-busy={loading.value}>
+              {items.value.map((it) => (
+                <ArticleCard key={it.article.id} item={it} feed={feedById.value.get(it.article.feedId)} />
+              ))}
+              {hasMore.value && (
+                <button type="button" class="btn btn-outline list-more" disabled={loading.value} onClick={() => void loadMore()}>
+                  {t('list.loadMore')}
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      )}
+      {picker && <StreamPicker current={def} onClose={() => setPicker(false)} />}
+    </div>
   );
 }

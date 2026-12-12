@@ -249,21 +249,79 @@ export function isRead(article: Pick<Article, 'publishedAt'>, state?: ItemState,
   return !(state && state.updatedAt > wm.updatedAt);
 }
 
-/** Số bài chưa đọc theo nguồn (bỏ bài đã ẩn). */
-export async function unreadCounts(db: Db): Promise<Record<string, number>> {
+export type StreamFilter = 'all' | 'unread' | 'saved';
+
+export interface StreamQuery {
+  /** Chỉ các nguồn này; bỏ trống = mọi nguồn. */
+  feedIds?: readonly string[];
+  /** Chỉ bài có video/audio. */
+  mediaOnly?: boolean;
+  filter?: StreamFilter;
+  /** Phân trang: lấy bài đăng trước thời điểm này. */
+  before?: number;
+  limit?: number;
+}
+
+export interface StreamItem {
+  article: Article;
+  state?: ItemState;
+  read: boolean;
+}
+
+/** Bài của một dòng tin, mới nhất trước, kèm trạng thái đọc. Bài đã ẩn chỉ hiện trong bộ lọc Đã lưu. */
+export async function listStream(db: Db, q: StreamQuery = {}): Promise<StreamItem[]> {
+  const limit = q.limit ?? 30;
+  const filter = q.filter ?? 'all';
+  const feedSet = q.feedIds ? new Set(q.feedIds) : undefined;
+  const tx = db.transaction(['articles', 'states', 'watermarks']);
+  const wms = new Map((await tx.objectStore('watermarks').getAll()).map((w) => [w.feedId, w]));
+  const states = tx.objectStore('states');
+  const out: StreamItem[] = [];
+  let cursor = await tx.objectStore('articles').index('by_published').openCursor(
+    q.before !== undefined ? IDBKeyRange.upperBound(q.before, true) : null, 'prev'
+  );
+  while (cursor && out.length < limit) {
+    const a = cursor.value;
+    if ((!feedSet || feedSet.has(a.feedId)) && (!q.mediaOnly || a.media)) {
+      const state = await states.get(a.id);
+      const read = isRead(a, state, wms.get(a.feedId));
+      const keep = filter === 'saved' ? !!state?.saved : !state?.hidden && (filter === 'all' || !read);
+      if (keep) out.push({ article: a, ...(state ? { state } : {}), read });
+    }
+    cursor = await cursor.continue();
+  }
+  return out;
+}
+
+export interface LibraryStats {
+  total: number;
+  saved: number;
+  unreadByFeed: Record<string, number>;
+  unreadMediaByFeed: Record<string, number>;
+}
+
+/** Số liệu cho sidebar, bảng chọn dòng tin và màn Nguồn tin, tính trong một lượt. */
+export async function libraryStats(db: Db): Promise<LibraryStats> {
   const tx = db.transaction(['articles', 'states', 'watermarks']);
   const [articles, states, wms] = await Promise.all([
     tx.objectStore('articles').getAll(), tx.objectStore('states').getAll(), tx.objectStore('watermarks').getAll()
   ]);
   const stateById = new Map(states.map((s) => [s.articleId, s]));
   const wmByFeed = new Map(wms.map((w) => [w.feedId, w]));
-  const out: Record<string, number> = {};
+  const stats: LibraryStats = { total: 0, saved: states.filter((s) => s.saved).length, unreadByFeed: {}, unreadMediaByFeed: {} };
   for (const a of articles) {
     const st = stateById.get(a.id);
-    if (st?.hidden || isRead(a, st, wmByFeed.get(a.feedId))) continue;
-    out[a.feedId] = (out[a.feedId] ?? 0) + 1;
+    if (st?.hidden) continue;
+    stats.total++;
+    if (isRead(a, st, wmByFeed.get(a.feedId))) continue;
+    stats.unreadByFeed[a.feedId] = (stats.unreadByFeed[a.feedId] ?? 0) + 1;
+    if (a.media) stats.unreadMediaByFeed[a.feedId] = (stats.unreadMediaByFeed[a.feedId] ?? 0) + 1;
   }
-  return out;
+  return stats;
+}
+
+export function setHidden(db: Db, articleId: string, hidden: boolean): Promise<ItemState> {
+  return patchState(db, articleId, { hidden });
 }
 
 // ---------- Cài đặt ----------

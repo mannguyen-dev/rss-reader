@@ -4,6 +4,19 @@ import { t } from '../core/i18n';
 import { Icon, Logo } from '../core/ui/Icon';
 import { MOBILE_NAV, STREAMS, activeMobileTab, activeStream } from './nav';
 import { Toaster } from './Toaster';
+import { feeds, folders, stats } from '../features/feeds/store';
+import { resolveStream, streamUnread } from '../features/articles/streams';
+
+/** Số chưa đọc của mục điều hướng (Đã lưu: số bài đã lưu). */
+function navCount(id: string): number {
+  if (id === 'saved') return stats.value.saved;
+  const def = resolveStream(id === 'all' ? '' : id, undefined, feeds.value, folders.value);
+  return def ? streamUnread(def, stats.value) : 0;
+}
+
+function Count({ n }: { n: number }) {
+  return n > 0 ? <span class="count">{n > 999 ? '999+' : n}</span> : null;
+}
 
 function Sidebar({ path }: { path: string }) {
   const active = activeStream(path);
@@ -18,6 +31,7 @@ function Sidebar({ path }: { path: string }) {
           <a key={s.id} href={s.href} class="side-item" aria-current={active === s.id ? 'page' : undefined}>
             <Icon name={s.icon} size={18} />
             <span>{t(s.label)}</span>
+            <Count n={navCount(s.id)} />
           </a>
         ))}
       </nav>
@@ -25,6 +39,18 @@ function Sidebar({ path }: { path: string }) {
         <span>{t('nav.feeds')}</span>
         <a href="/feeds">{t('nav.manage')}</a>
       </div>
+      <nav class="side-list side-folders" aria-label={t('nav.feeds')}>
+        {folders.value.map((f) => {
+          const def = resolveStream('folder', f.id, feeds.value, folders.value)!;
+          return (
+            <a key={f.id} href={def.href} class="side-item" aria-current={path === def.href ? 'page' : undefined}>
+              <Icon name="folder" size={18} />
+              <span>{f.name}</span>
+              <Count n={streamUnread(def, stats.value)} />
+            </a>
+          );
+        })}
+      </nav>
       <div class="side-foot">
         <span class="sync">{t('sync.local')}</span>
         <div class="side-actions">

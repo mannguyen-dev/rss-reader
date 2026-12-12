@@ -16,7 +16,7 @@ export function App() {
       <AppShell>
         <Router>
           <Route path="/" component={ArticlesPage} />
-          <Route path="/s/:stream" component={ArticlesPage} />
+          <Route path="/s/:stream/:id?" component={ArticlesPage} />
           <Route path="/feeds" component={FeedsPage} />
           <Route path="/feeds/add" component={AddFeedPage} />
           <Route path="/feeds/:id" component={FeedDetailPage} />

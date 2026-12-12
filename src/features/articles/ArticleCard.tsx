@@ -1,0 +1,141 @@
+import { useRef, useState } from 'preact/hooks';
+import { t } from '../../core/i18n';
+import { relativeTime } from '../../core/i18n/format';
+import type { StreamItem } from '../../core/db/repo';
+import type { Feed } from '../../core/db/schema';
+import { Icon } from '../../core/ui/Icon';
+import { showToast } from '../../core/ui/toast';
+import { FeedAvatar } from '../feeds/parts';
+import { setHidden, setRead, setSaved } from './store';
+
+const READ_AT = 96; // px vuốt phải để đánh dấu đọc
+const OPEN_AT = 72; // px vuốt trái để mở khay Ẩn/Lưu
+const TRAY = 160;
+
+export function toggleRead(item: StreamItem): void {
+  const id = item.article.id;
+  const read = !item.read;
+  void setRead(id, read);
+  showToast(read ? t('article.markedRead') : t('article.markedUnread'), { label: t('common.undo'), run: () => void setRead(id, !read) });
+}
+
+export function toggleSaved(item: StreamItem): void {
+  const id = item.article.id;
+  const saved = !item.state?.saved;
+  void setSaved(id, saved);
+  showToast(saved ? t('article.saved') : t('article.unsaved'), { label: t('common.undo'), run: () => void setSaved(id, !saved) });
+}
+
+function hide(item: StreamItem): void {
+  const id = item.article.id;
+  void setHidden(id, true);
+  showToast(t('article.hidden'), { label: t('common.undo'), run: () => void setHidden(id, false) });
+}
+
+/**
+ * Thẻ bài. Trên màn cảm ứng: vuốt phải = đã đọc/chưa đọc, vuốt trái = mở khay Ẩn/Lưu.
+ * Các nút trong khay luôn có trong DOM (bàn phím, trình đọc màn hình); trên máy có chuột thì hiện khi rê chuột.
+ */
+export function ArticleCard({ item, feed, active }: { item: StreamItem; feed?: Feed; active?: boolean }) {
+  const a = item.article;
+  const saved = !!item.state?.saved;
+  const [dx, setDx] = useState(0);
+  const [open, setOpen] = useState(false);
+  const drag = useRef<{ x: number; y: number; id: number; horizontal?: boolean; moved: boolean } | null>(null);
+
+  const onDown = (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') return;
+    drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+  };
+  const onMove = (e: PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const mx = e.clientX - d.x;
+    const my = e.clientY - d.y;
+    if (d.horizontal === undefined && Math.abs(mx) + Math.abs(my) > 10) d.horizontal = Math.abs(mx) > Math.abs(my);
+    if (!d.horizontal) return;
+    d.moved = true;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    const base = open ? -TRAY : 0;
+    setDx(Math.max(-TRAY - 24, Math.min(READ_AT + 40, base + mx)));
+  };
+  const onUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.moved) return;
+    if (dx >= READ_AT) toggleRead(item);
+    const nextOpen = dx <= -OPEN_AT;
+    setOpen(nextOpen);
+    setDx(nextOpen ? -TRAY : 0);
+  };
+  const onClickCapture = (e: MouseEvent) => {
+    // Vừa vuốt xong hoặc khay đang mở: không mở bài.
+    if (open || dx !== 0) {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+      setDx(0);
+    }
+  };
+
+  const time = relativeTime(a.publishedAt);
+  const source = feed?.title ?? '';
+  return (
+    <article class={`card-wrap${item.read ? ' is-read' : ''}${dx > 0 ? ' swiping-right' : dx < 0 ? ' swiping-left' : ''}`} aria-current={active ? 'true' : undefined}>
+      <span class="swipe-read" aria-hidden="true">
+        <Icon name="check" size={20} />
+        {item.read ? t('article.unread') : t('article.read')}
+      </span>
+      <div class="card-tray" role="group" aria-label={t('article.actions')}>
+        <button type="button" class="act-read" onClick={() => toggleRead(item)}>
+          <Icon name={item.read ? 'unread' : 'check'} size={18} />
+          <span>{item.read ? t('article.markUnread') : t('article.markRead')}</span>
+        </button>
+        <button type="button" class="act-hide" onClick={() => hide(item)}>
+          <Icon name="close" size={18} />
+          <span>{t('article.hide')}</span>
+        </button>
+        <button type="button" class="act-save" aria-pressed={saved} onClick={() => toggleSaved(item)}>
+          <Icon name="saved" size={18} />
+          <span>{saved ? t('article.unsave') : t('article.save')}</span>
+        </button>
+      </div>
+      <a
+        href={`/a/${a.id}`}
+        class="card"
+        style={dx ? { transform: `translateX(${dx}px)`, transition: drag.current ? 'none' : undefined } : undefined}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        onClickCapture={onClickCapture}
+      >
+        <div class="card-main">
+          <div class="card-meta">
+            <span class={item.read ? 'dot dot-read' : 'dot'} aria-label={item.read ? t('article.read') : t('article.unread')} role="img" />
+            {feed && <FeedAvatar feed={feed} size={16} />}
+            <span class="card-source">{source}</span>
+            <span>· {time}</span>
+            {saved && (
+              <span class="card-saved" aria-label={t('article.saved')} role="img">
+                <Icon name="saved" size={14} />
+              </span>
+            )}
+          </div>
+          <h3 class="card-title">{a.title}</h3>
+          {a.summary && a.summary !== a.title && <p class="card-excerpt">{a.summary}</p>}
+        </div>
+        {a.thumbUrl && (
+          <span class="card-thumb">
+            <img src={a.thumbUrl} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+            {a.media && (
+              <span class="card-play" aria-hidden="true">
+                <Icon name="media" size={16} />
+              </span>
+            )}
+          </span>
+        )}
+      </a>
+    </article>
+  );
+}

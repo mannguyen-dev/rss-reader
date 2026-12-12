@@ -11,7 +11,10 @@ import type { AddResult, FeedDeps, RefreshResult } from '../../core/feed/service
 
 export const feeds = signal<Feed[]>([]);
 export const folders = signal<Folder[]>([]);
-export const unread = signal<Record<string, number>>({});
+export const stats = signal<repo.LibraryStats>({ total: 0, saved: 0, unreadByFeed: {}, unreadMediaByFeed: {} });
+export const unread = computed(() => stats.value.unreadByFeed);
+/** Lần làm mới thành công gần nhất (để hiện "Cập nhật … trước" và giờ kiểm tra tiếp theo). */
+export const lastRefreshAt = signal<number | undefined>(undefined);
 export const libraryReady = signal(false);
 export const refreshing = signal(false);
 /** Tăng mỗi khi bài hoặc trạng thái đọc đổi, để danh sách bài tải lại. */
@@ -26,16 +29,16 @@ async function deps(): Promise<FeedDeps> {
 
 export async function reloadLibrary(): Promise<void> {
   const db = await getDb();
-  const [f, d, u] = await Promise.all([repo.listFeeds(db), repo.listFolders(db), repo.unreadCounts(db)]);
+  const [f, d, st] = await Promise.all([repo.listFeeds(db), repo.listFolders(db), repo.libraryStats(db)]);
   feeds.value = f;
   folders.value = d;
-  unread.value = u;
+  stats.value = st;
   libraryReady.value = true;
 }
 
 /** Sau khi bài/trạng thái đọc đổi: đếm lại chưa đọc và báo danh sách tải lại. */
 export async function articlesChanged(): Promise<void> {
-  unread.value = await repo.unreadCounts(await getDb());
+  stats.value = await repo.libraryStats(await getDb());
   articlesVersion.value++;
 }
 
@@ -97,6 +100,7 @@ export async function refreshAllFeeds(force = false): Promise<number | undefined
   refreshing.value = true;
   try {
     const results = await service.refreshAll(await deps(), { force });
+    lastRefreshAt.value = Date.now();
     await afterWrite();
     return results.reduce((n, r) => n + ('newArticles' in r ? r.newArticles : 0), 0);
   } finally {
