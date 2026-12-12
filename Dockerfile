@@ -5,6 +5,9 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
+# URL công khai, không phải secret: được nhúng vào bundle lúc build.
+ARG VITE_PROXY_URL
+ENV VITE_PROXY_URL=$VITE_PROXY_URL
 RUN pnpm build
 
 FROM nginx:1.27-alpine
