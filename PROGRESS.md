@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-Phase 4 — Build loop · S0 xong phần code, còn deploy preview (chờ duyệt)
+Phase 4 — Build loop · S0 xong, chờ duyệt Bước 3.2
 
 ## Gates
 - [x] G1 — PRD duyệt (tính năng duyệt 2026-12-12; PRD viết lại từ các quyết định đã duyệt)
@@ -12,7 +12,7 @@ Phase 4 — Build loop · S0 xong phần code, còn deploy preview (chờ duyệ
 <!-- Mỗi slice: mục tiêu · acceptance criteria (link US-x) · trạng thái. Dừng chờ duyệt sau mỗi bước 3.x -->
 
 ### Bước 3.1 — Nền móng
-- [ ] **S0 — Walking skeleton:** → US-4 (mở offline), US-7
+- [x] **S0 — Walking skeleton:** → US-4 (mở offline), US-7
   - [x] Vite 8 + Preact 11 + TS 6 strict, ESLint, Vitest, Playwright
   - [x] PWA: manifest, icon (kể cả maskable), service worker; e2e kiểm tra mở được khi offline
   - [x] Router + bố cục 3 kiểu: thanh dưới (< 768 px), rail (768–1199), sidebar (≥ 1200)
@@ -20,7 +20,7 @@ Phase 4 — Build loop · S0 xong phần code, còn deploy preview (chờ duyệ
   - [x] i18n vi/en, đổi tức thì, giữ sau khi tải lại; màn Cài đặt (ngôn ngữ, chủ đề, màu)
   - [x] CSP + header bảo mật (vite preview và nginx dùng chung), Dockerfile nginx cho Coolify
   - [x] CI: lint, typecheck, test, build, audit, gitleaks, e2e
-  - [ ] Deploy preview trên Coolify (chờ duyệt + domain)
+  - [x] Deploy preview trên Coolify: https://rivo-preview.mndev.io (app `rivo-preview`, project Rivo; tự build từ nhánh `claude/loving-mendel-ilje4y`)
 
 ### Bước 3.2 — Dữ liệu & feed
 - [ ] **S1 — IndexedDB:** schema + migration, store cho folders/feeds/articles/states/settings. → nền cho mọi US
@@ -48,12 +48,13 @@ Phase 4 — Build loop · S0 xong phần code, còn deploy preview (chờ duyệ
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-12 — Deploy preview lên Coolify (Dockerfile nginx). Kiểm tra trên site thật: header CSP/nosniff, manifest, SW, mở lại offline đều OK.
 - 2026-12-12 — S0: khung app, PWA, bố cục 3 kiểu, tokens, i18n, Cài đặt, CSP, Docker, CI. 22 unit test + 9 e2e xanh (1 bỏ qua có chủ đích). JS ban đầu ~19 KB gzip.
 - 2026-12-12 — Tạo tài liệu dự án (PRD, ARCHITECTURE, DECISIONS, PROGRESS, CLAUDE.md, CI, SECURITY, RELEASE). Kiểm tra phiên bản thư viện trên npm.
 - 2026-12-12 — Duyệt tính năng, stack, mock UI (29 màn + logo): https://claude.ai/artifact/JGCoG1Zuk3m59EEaKCtBM2
 
 ## Next step
-Deploy preview S0 lên Coolify (cần duyệt + domain), rồi Bước 3.2: S1 IndexedDB.
+Bước 3.2 (chờ duyệt): S1 IndexedDB → S2 Feed engine → S3 CORS proxy.
 
 ## Backlog / Ideas (ngoài MVP)
 - RSSHub cho Facebook/Instagram/X/Threads/Telegram.
@@ -61,6 +62,7 @@ Deploy preview S0 lên Coolify (cần duyệt + domain), rồi Bước 3.2: S1 I
 - Push notification, quy tắc lọc/từ khoá tắt tiếng, chia sẻ dòng tin.
 
 ## Known issues / Tech debt
-- Chưa chốt domain cho app, proxy, PocketBase.
+- Chưa chốt domain chính thức cho app, proxy, PocketBase (preview đang dùng rivo-preview.mndev.io).
+- Cloudflare tự chèn script `beacon.min.js` (Web Analytics) vào site → bị CSP chặn, báo lỗi console. Chờ người dùng chọn: tắt Web Analytics cho zone, hoặc mở CSP.
 - Font Inter/Source Serif chưa tự host (đang dùng font hệ thống) — làm ở S6.
 - Playwright trong repo 1.66; container cloud có Chromium của 1.63 → chạy e2e với `PW_CHROMIUM_PATH`.
