@@ -25,3 +25,16 @@ export function EmptyState({ icon, title, text, children }: { icon: IconName; ti
     </section>
   );
 }
+
+/** Nhóm nút chọn một (radio) dạng thanh phân đoạn. */
+export function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly [T, string][]; onChange: (v: T) => void }) {
+  return (
+    <div role="radiogroup" aria-label={label} class="segmented" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+      {options.map(([id, text]) => (
+        <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onChange(id)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}

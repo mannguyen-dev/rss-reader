@@ -54,6 +54,21 @@ export function resolveStream(stream: string | undefined, id: string | undefined
   }
 }
 
+/** Nền tảng có mặt trong dòng Mạng xã hội, để hiện hàng lọc theo nền tảng. */
+export function socialPlatforms(def: StreamDef, feeds: Feed[]): Platform[] {
+  if (def.id !== 'social') return [];
+  const ids = new Set(def.feedIds);
+  const found = new Set(feeds.filter((f) => ids.has(f.id) && f.platform).map((f) => f.platform!));
+  return [...SOCIAL_PLATFORMS].filter((p) => found.has(p));
+}
+
+/** Dòng Mạng xã hội thu hẹp theo một nền tảng (?p=reddit). Nền tảng lạ → giữ nguyên. */
+export function narrowPlatform(def: StreamDef, feeds: Feed[], platform: string | undefined): StreamDef {
+  if (def.id !== 'social' || !platform || !SOCIAL_PLATFORMS.has(platform as Platform)) return def;
+  const ids = new Set(def.feedIds);
+  return { ...def, href: `${def.href}?p=${platform}`, feedIds: feeds.filter((f) => ids.has(f.id) && f.platform === platform).map((f) => f.id) };
+}
+
 /** Số bài chưa đọc của một dòng tin. */
 export function streamUnread(def: Pick<StreamDef, 'feedIds' | 'mediaOnly'>, stats: LibraryStats): number {
   const source = def.mediaOnly ? stats.unreadMediaByFeed : stats.unreadByFeed;

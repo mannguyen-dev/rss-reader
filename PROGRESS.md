@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-Phase 4 — Build loop · Bước 3.3 xong (S4–S8), chờ duyệt Bước 3.4
+Phase 4 — Build loop · Bước 3.4 xong (S9–S10), chờ duyệt Bước 3.5
 
 ## Gates
 - [x] G1 — PRD duyệt (tính năng duyệt 2026-12-12; PRD viết lại từ các quyết định đã duyệt)
@@ -40,8 +40,10 @@ Phase 4 — Build loop · Bước 3.3 xong (S4–S8), chờ duyệt Bước 3.4
   - Thêm: chủ đề/cỡ chữ/font khi đọc, tự làm mới khi mở app, giữ bài đã đọc 7/30/90 ngày (bài chưa đọc tối đa 180 ngày, không xoá bài đã lưu), xuất OPML, dọn ngay, dung lượng đã dùng, mục cài app.
 
 ### Bước 3.4 — Media & nền tảng
-- [ ] **S9 — Video YouTube nhúng + podcast + mini player + nhớ vị trí.** → US-3
-- [ ] **S10 — Mạng xã hội: thẻ bài Reddit/Mastodon/Bluesky, bình luận Reddit, thêm từ nền tảng.** → US-1, US-2
+- [x] **S9 — Video YouTube nhúng + podcast + mini player + nhớ vị trí.** → US-3
+  - YouTube qua youtube-nocookie, chỉ nạp iframe khi bấm phát, điều khiển bằng postMessage (không tải script YouTube); chương đọc từ mô tả; "Tiếp theo từ kênh này". Podcast: một `<audio>` dùng chung, tốc độ, lùi 15/tới 30 giây, hẹn giờ tắt, Media Session (màn khoá); mini player khi rời màn; nhớ vị trí theo giây (lưu mỗi 15 giây và khi dừng); tiến độ nghe/xem trên thẻ.
+- [x] **S10 — Mạng xã hội: thẻ bài Reddit/Mastodon/Bluesky, bình luận Reddit, thêm từ nền tảng.** → US-1, US-2
+  - Thẻ bài MXH (ảnh đại diện, tên, handle, nhãn nền tảng, ảnh; không có số like/upvote), lọc theo nền tảng trong dòng Mạng xã hội; bình luận Reddit tải từ RSS của bài khi mở (không lưu máy, lỗi/offline có báo và thử lại); bảng "Thêm từ nền tảng phổ biến" cho 12 nền tảng (kiểm tra ô nhập, xem trước URL RSS, Reddit chọn Nổi bật/Mới/Top tuần, Hacker News chọn mục qua hnrss.org).
 
 ### Bước 3.5 — Tài khoản & đồng bộ
 - [ ] **S11 — PocketBase: collections + API rules + Dockerfile + test quyền.** → US-6
@@ -53,6 +55,7 @@ Phase 4 — Build loop · Bước 3.3 xong (S4–S8), chờ duyệt Bước 3.4
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Bước 3.4: S9 video/podcast/mini player, S10 mạng xã hội + bình luận Reddit + thêm từ nền tảng. 148 unit test + 34 test proxy + 47 e2e xanh (1 bỏ qua có chủ đích). Deploy lại preview.
 - 2026-12-12 — Bước 3.3: S4–S8 (quản lý nguồn + OPML, danh sách bài + vuốt, màn đọc, đã lưu/tìm kiếm/offline/cài app, cài đặt đọc + hạn giữ bài). 134 unit test + 34 test proxy + 39 e2e xanh (1 bỏ qua có chủ đích). JS ~59 KB gzip. Deploy lại preview.
 - 2026-12-12 — Bước 3.2: S1 IndexedDB, S2 feed engine, S3 CORS proxy (deploy preview rivo-proxy.mndev.io, tải thật HN + YouTube OK, chặn 169.254.169.254/localhost). 112 unit test + 34 test proxy xanh. Test feed chạy dưới jsdom (ADR-011).
 - 2026-12-12 — Deploy preview lên Coolify (Dockerfile nginx). Kiểm tra trên site thật: header CSP/nosniff, manifest, SW, mở lại offline đều OK.
@@ -61,7 +64,7 @@ Phase 4 — Build loop · Bước 3.3 xong (S4–S8), chờ duyệt Bước 3.4
 - 2026-12-12 — Duyệt tính năng, stack, mock UI (29 màn + logo): https://claude.ai/artifact/JGCoG1Zuk3m59EEaKCtBM2
 
 ## Next step
-Bước 3.4 (chờ duyệt): S9 video YouTube nhúng + podcast + mini player + nhớ vị trí → S10 mạng xã hội (Reddit/Mastodon/Bluesky, bình luận Reddit).
+Bước 3.5 (chờ duyệt): S11 PocketBase (collections, API rules, test quyền) → S12 đăng nhập + gộp dữ liệu → S13 sync engine.
 
 ## Backlog / Ideas (ngoài MVP)
 - RSSHub cho Facebook/Instagram/X/Threads/Telegram.
@@ -72,7 +75,8 @@ Bước 3.4 (chờ duyệt): S9 video YouTube nhúng + podcast + mini player + n
 - Chưa chốt domain chính thức cho app, proxy, PocketBase (preview đang dùng rivo-preview.mndev.io).
 - Outbox ghi cả khi chưa đăng nhập → S13 cần gộp/xoá mục trùng và không đẩy khi chưa có tài khoản.
 - Trong container cloud không có Docker daemon → Dockerfile proxy chỉ kiểm tra qua build của Coolify.
-- Reddit chặn IP máy chủ (429/404) nên proxy không tải được feed Reddit → cần cách khác ở S10.
+- Reddit chặn IP máy chủ (429/404) nên proxy không tải được feed Reddit. Feed và bình luận Reddit chỉ chạy khi trình duyệt tải thẳng được (Reddit có gửi CORS cho .rss tuỳ thời điểm); lỗi thì hiện thông báo + nút mở Reddit. Chưa có cách khác không cần RSSHub.
+- Bình luận Reddit không lưu offline; Hacker News mục Mới/Hay nhất/Ask/Show dùng hnrss.org (dịch vụ bên thứ ba, không phải RSSHub).
 - Ảnh trong bài chưa được cache offline (chỉ chữ); bài đã lưu đọc offline được phần chữ.
 - Tuỳ chọn "Lưu nội dung để đọc offline" trong mock chưa làm: nội dung bài luôn được lưu trên máy.
 - Mục "Đăng nhập để đồng bộ" trong Cài đặt để S12.

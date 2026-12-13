@@ -9,6 +9,19 @@
   --tap: 44px;
   --tint: color-mix(in srgb, var(--accent) 12%, var(--surface));
   --tint-line: color-mix(in srgb, var(--accent) 30%, var(--surface));
+  /* Màu nhận diện nền tảng (nền ảnh đại diện, chữ trắng đủ tương phản ở mọi chủ đề). */
+  --p-reddit: #c2410c;
+  --p-youtube: #dc2626;
+  --p-mastodon: #4f46e5;
+  --p-bluesky: #0369a1;
+  --p-medium: #111827;
+  --p-substack: #c2410c;
+  --p-wordpress: #115e59;
+  --p-blogger: #c2410c;
+  --p-tumblr: #134e4a;
+  --p-github: #1f2937;
+  --p-hackernews: #c2410c;
+  --p-dev: #111827;
 }
 *,
 *::before,
@@ -2371,4 +2384,339 @@ mark {
   .shell:has(.reader-layout) .mini-player {
     bottom: 80px;
   }
+}
+
+/* ---------- S10: mạng xã hội ---------- */
+.p-reddit { --p: var(--p-reddit); }
+.p-youtube { --p: var(--p-youtube); }
+.p-mastodon { --p: var(--p-mastodon); }
+.p-bluesky { --p: var(--p-bluesky); }
+.p-medium { --p: var(--p-medium); }
+.p-substack { --p: var(--p-substack); }
+.p-wordpress { --p: var(--p-wordpress); }
+.p-blogger { --p: var(--p-blogger); }
+.p-tumblr { --p: var(--p-tumblr); }
+.p-github { --p: var(--p-github); }
+.p-hackernews { --p: var(--p-hackernews); }
+.p-dev { --p: var(--p-dev); }
+.platform-row {
+  padding-bottom: 0;
+}
+.a-social {
+  padding-bottom: 6px;
+  border-bottom: 0;
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+}
+.a-social .card-main {
+  gap: 8px;
+}
+.social-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.social-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--p, var(--accent));
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.social-who {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  min-width: 0;
+}
+.social-name {
+  font-size: 14px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.social-handle {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.social-tag {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--p) 16%, var(--surface));
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.social-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.social-text.clamp-2 {
+  font-size: 14px;
+  color: var(--muted);
+  -webkit-line-clamp: 2;
+}
+.social-img {
+  display: block;
+  border-radius: var(--radius-s);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.social-img img {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+}
+.social-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 6px;
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-l) var(--radius-l);
+  background: var(--surface);
+}
+.is-read .social-actions {
+  background: var(--read-bg);
+}
+.swiping-left .social-actions,
+.swiping-right .social-actions {
+  visibility: hidden;
+}
+.grow {
+  flex-grow: 1;
+}
+.social-act,
+.social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.social-act {
+  padding: 0 10px;
+}
+.social-icon {
+  width: var(--tap);
+}
+.social-act:hover,
+.social-icon:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.social-icon[aria-pressed='true'] {
+  color: var(--accent);
+}
+/* Bình luận Reddit trong màn đọc */
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 8px solid var(--surface-2);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  scroll-margin-top: 72px;
+}
+.comments-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.comments-head h2 {
+  flex-grow: 1;
+  margin: 0;
+  font-size: 16px;
+}
+.comments-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.btn-s {
+  min-height: var(--tap);
+  padding: 0 12px;
+  font-size: 13px;
+}
+.comment-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.comment {
+  display: flex;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.comment-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+.comment-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.comment-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+.comment-meta strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.comment-body p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+/* Thêm từ nền tảng */
+.stack-m {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.platform-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.platform-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--tap);
+  padding: 8px 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  cursor: pointer;
+}
+.platform-btn[aria-pressed='true'] {
+  border: 2px solid var(--accent);
+  padding: 7px 1px;
+  background: var(--tint);
+}
+.platform-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-s);
+  background: var(--p);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.platform-name {
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.platform-kind {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.field-ok {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.prefix-input {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  overflow: hidden;
+}
+.prefix-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.prefix-input.is-invalid {
+  border-color: var(--danger);
+}
+.prefix-input > span {
+  padding: 0 2px 0 14px;
+  color: var(--muted);
+}
+.prefix-input input {
+  flex-grow: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px 0 4px;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  outline: none;
+}
+.prefix-input > input:first-child {
+  padding-left: 14px;
+}
+.url-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.url-preview code {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--text);
+  word-break: break-all;
 }

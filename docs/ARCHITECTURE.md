@@ -102,9 +102,10 @@ Mọi bản ghi có `updated` (server) và `clientUpdatedAt`; xung đột: `clie
 | Path | Màn | Ghi chú |
 |---|---|---|
 | `/` | Danh sách bài (Tất cả) | `?filter=unread|saved` |
-| `/s/:stream` | Dòng tin: `unread`, `saved`, `media`, `social`, `folder/:id` | bảng chọn dòng tin trên mobile, sidebar desktop |
+| `/s/:stream` | Dòng tin: `unread`, `saved`, `media`, `social`, `folder/:id` | bảng chọn dòng tin trên mobile, sidebar desktop; `social?p=reddit|mastodon|…` lọc theo nền tảng |
 | `/a/:id` | Đọc bài / video / audio | |
-| `/feeds`, `/feeds/add`, `/feeds/:id` | Quản lý, thêm, chi tiết + lỗi nguồn | |
+| `/feeds`, `/feeds/add`, `/feeds/add/platform`, `/feeds/:id` | Quản lý, thêm, thêm theo nền tảng, chi tiết + lỗi nguồn | |
+| `/a/:id#comments` | Bài Reddit, cuộn tới bình luận | bình luận tải từ `…/comments/<id>/.rss`, không lưu IndexedDB |
 | `/saved`, `/search` | Đã lưu, Tìm kiếm | |
 | `/settings`, `/account`, `/login` | Cài đặt, Tài khoản, Đăng nhập | |
 | `/welcome` | Lần đầu mở app | |

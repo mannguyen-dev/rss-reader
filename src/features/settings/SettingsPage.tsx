@@ -8,21 +8,9 @@ import { Icon } from '../../core/ui/Icon';
 import { showToast } from '../../core/ui/toast';
 import { exportOpml, feeds, pruneOld } from '../feeds/store';
 import { canInstall, offerOpen } from '../install/install';
-import { PageHeader } from '../../core/ui/parts';
+import { PageHeader, Segmented } from '../../core/ui/parts';
 import { ACCENTS } from '../../core/ui/tokens';
 import { resolvedTheme } from '../../core/ui/theme';
-
-function Segmented<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly [T, string][]; onChange: (v: T) => void }) {
-  return (
-    <div role="radiogroup" aria-label={label} class="segmented" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
-      {options.map(([id, text]) => (
-        <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onChange(id)}>
-          {text}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 const THEME_KEYS: readonly ThemeChoice[] = ['light', 'sepia', 'dark', 'auto'];
 const READER_THEMES: readonly ReaderTheme[] = ['auto', 'light', 'sepia', 'dark'];

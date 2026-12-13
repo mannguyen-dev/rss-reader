@@ -10,6 +10,8 @@ import { FeedAvatar } from '../feeds/parts';
 import { formatClock } from '../../core/feed/chapters';
 import { playItem, playing, track } from '../player/store';
 import { setHidden, setRead, setSaved } from './store';
+import { SOCIAL_CARD_PLATFORMS, redditCommentsFeed } from '../../core/feed/social';
+import { PLATFORM_NAMES, SocialBody, SocialHead } from '../social/parts';
 
 const READ_AT = 96; // px vuốt phải để đánh dấu đọc
 const OPEN_AT = 72; // px vuốt trái để mở khay Ẩn/Lưu
@@ -97,6 +99,8 @@ export function ArticleCard({ item, feed, active, note }: { item: StreamItem; fe
   const progress = mediaProgress(item);
   const nowPlaying = track.value?.articleId === a.id && playing.value;
   const source = feed?.title ?? '';
+  const social = feed?.platform && SOCIAL_CARD_PLATFORMS.has(feed.platform) ? feed : undefined;
+  const dot = <span class={item.read ? 'dot dot-read' : 'dot'} aria-label={item.read ? t('article.read') : t('article.unread')} role="img" />;
   return (
     <article class={`card-wrap${item.read ? ' is-read' : ''}${dx > 0 ? ' swiping-right' : dx < 0 ? ' swiping-left' : ''}`} aria-current={active ? 'true' : undefined}>
       <span class="swipe-read" aria-hidden="true">
@@ -119,7 +123,7 @@ export function ArticleCard({ item, feed, active, note }: { item: StreamItem; fe
       </div>
       <a
         href={`/a/${a.id}`}
-        class="a-card"
+        class={social ? 'a-card a-social' : 'a-card'}
         style={dx ? { transform: `translateX(${dx}px)`, transition: drag.current ? 'none' : undefined } : undefined}
         onPointerDown={onDown}
         onPointerMove={onMove}
@@ -127,51 +131,79 @@ export function ArticleCard({ item, feed, active, note }: { item: StreamItem; fe
         onPointerCancel={onUp}
         onClickCapture={onClickCapture}
       >
-        <div class="card-main">
-          <div class="card-meta">
-            <span class={item.read ? 'dot dot-read' : 'dot'} aria-label={item.read ? t('article.read') : t('article.unread')} role="img" />
-            {feed && <FeedAvatar feed={feed} size={16} />}
-            <span class="card-source">{source}</span>
-            <span>· {time}</span>
-            {a.media && (
-              <span class="tag">
-                {a.media.type === 'audio' ? t('media.podcast') : t('media.video')}
-                {a.media.duration ? ` · ${formatClock(a.media.duration)}` : ''}
-              </span>
-            )}
-            {saved && (
-              <span class="card-saved" aria-label={t('article.saved')} role="img">
-                <Icon name="saved" size={14} />
-              </span>
-            )}
+        {social ? (
+          <div class="card-main">
+            <SocialHead article={a} feed={social} time={time} lead={dot} />
+            <SocialBody article={a} feed={social} />
           </div>
-          <h3 class="card-title">{a.title}</h3>
-          {note ?? (progress ? (
-            <span class="card-note">
-              {progress.text}
-              {progress.pct !== undefined && (
-                <span class="card-progress" aria-hidden="true">
-                  <span style={{ width: `${progress.pct}%` }} />
+        ) : (
+          <>
+            <div class="card-main">
+              <div class="card-meta">
+                {dot}
+                {feed && <FeedAvatar feed={feed} size={16} />}
+                <span class="card-source">{source}</span>
+                <span>· {time}</span>
+                {a.media && (
+                  <span class="tag">
+                    {a.media.type === 'audio' ? t('media.podcast') : t('media.video')}
+                    {a.media.duration ? ` · ${formatClock(a.media.duration)}` : ''}
+                  </span>
+                )}
+                {saved && (
+                  <span class="card-saved" aria-label={t('article.saved')} role="img">
+                    <Icon name="saved" size={14} />
+                  </span>
+                )}
+              </div>
+              <h3 class="card-title">{a.title}</h3>
+              {note ?? (progress ? (
+                <span class="card-note">
+                  {progress.text}
+                  {progress.pct !== undefined && (
+                    <span class="card-progress" aria-hidden="true">
+                      <span style={{ width: `${progress.pct}%` }} />
+                    </span>
+                  )}
                 </span>
-              )}
-            </span>
-          ) : (
-            a.summary && a.summary !== a.title && <p class="card-excerpt">{a.summary}</p>
-          ))}
-        </div>
-        {a.thumbUrl && (
-          <span class="card-thumb">
-            <img src={a.thumbUrl} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
-            {a.media?.duration ? (
-              <span class="video-badge">{formatClock(a.media.duration)}</span>
-            ) : a.media ? (
-              <span class="card-play" aria-hidden="true">
-                <Icon name="media" size={16} />
+              ) : (
+                a.summary && a.summary !== a.title && <p class="card-excerpt">{a.summary}</p>
+              ))}
+            </div>
+            {a.thumbUrl && (
+              <span class="card-thumb">
+                <img src={a.thumbUrl} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                {a.media?.duration ? (
+                  <span class="video-badge">{formatClock(a.media.duration)}</span>
+                ) : a.media ? (
+                  <span class="card-play" aria-hidden="true">
+                    <Icon name="media" size={16} />
+                  </span>
+                ) : null}
               </span>
-            ) : null}
-          </span>
+            )}
+          </>
         )}
       </a>
+      {social && (
+        <div class="social-actions">
+          {social.platform === 'reddit' && redditCommentsFeed(a.url) && (
+            <a class="social-act" href={`/a/${a.id}#comments`}>
+              <Icon name="social" size={18} />
+              {t('social.viewComments')}
+            </a>
+          )}
+          <span class="grow" />
+          <button type="button" class="social-icon" aria-pressed={saved} aria-label={`${saved ? t('article.unsave') : t('article.save')}: ${a.title}`} onClick={() => toggleSaved(item)}>
+            <Icon name="saved" size={18} />
+          </button>
+          {a.url && (
+            <a class="social-icon" href={a.url} target="_blank" rel="noopener noreferrer" aria-label={t('social.openOn', { platform: PLATFORM_NAMES[social.platform!] })}>
+              <Icon name="external" size={18} />
+            </a>
+          )}
+        </div>
+      )}
       {a.media?.type === 'audio' && dx === 0 && (
         <button
           type="button"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Feed, Folder } from '../../core/db/schema';
-import { resolveStream, streamUnread } from './streams';
+import { narrowPlatform, resolveStream, socialPlatforms, streamUnread } from './streams';
 
 const base = { kind: 'rss' as const, errorCount: 0, viaProxy: false, updatedAt: 0, title: 't' };
 const feeds: Feed[] = [
@@ -26,5 +26,16 @@ describe('streams', () => {
     expect(streamUnread({}, stats)).toBe(9);
     expect(streamUnread({ mediaOnly: true }, stats)).toBe(4);
     expect(streamUnread({ feedIds: ['r', 'b'] }, stats)).toBe(5);
+  });
+
+  it('dòng Mạng xã hội lọc theo nền tảng', () => {
+    const list: Feed[] = [...feeds, { ...base, id: 'm', url: 'https://mastodon.example/@a.rss', platform: 'mastodon' }];
+    const social = resolveStream('social', undefined, list, folders)!;
+    expect(socialPlatforms(social, list)).toEqual(['reddit', 'mastodon']);
+    expect(narrowPlatform(social, list, 'mastodon')).toMatchObject({ feedIds: ['m'], href: '/s/social?p=mastodon' });
+    expect(narrowPlatform(social, list, 'youtube')).toBe(social);
+    expect(narrowPlatform(social, list, undefined)).toBe(social);
+    const all = resolveStream(undefined, undefined, list, folders)!;
+    expect(socialPlatforms(all, list)).toEqual([]);
   });
 });

@@ -14,7 +14,8 @@ import {
 import { ArticleCard } from './ArticleCard';
 import { StreamPicker } from './StreamPicker';
 import { hasMore, items, loadMore, loadStream, loading, markStreamRead } from './store';
-import { resolveStream, streamUnread, type StreamDef } from './streams';
+import { narrowPlatform, resolveStream, socialPlatforms, streamUnread, type StreamDef } from './streams';
+import { PLATFORM_NAMES } from '../social/parts';
 
 const FILTERS: readonly StreamFilter[] = ['all', 'unread', 'saved'];
 const REFRESH_EVERY = 30 * 60_000;
@@ -29,7 +30,7 @@ function title(def: StreamDef): string {
 }
 
 function filterHref(def: StreamDef, f: StreamFilter): string {
-  return f === def.defaultFilter ? def.href : `${def.href}?filter=${f}`;
+  return f === def.defaultFilter ? def.href : `${def.href}${def.href.includes('?') ? '&' : '?'}filter=${f}`;
 }
 
 /** Kéo xuống ở đầu trang để làm mới (chỉ màn cảm ứng). */
@@ -102,7 +103,9 @@ export function ArticlesPage() {
     if (noFeeds) void isOnboarded().then((done) => !done && route('/welcome', true));
   }, [noFeeds]);
 
-  const def = resolveStream(params.stream, params.id, feeds.value, folders.value);
+  const base = resolveStream(params.stream, params.id, feeds.value, folders.value);
+  const def = base && narrowPlatform(base, feeds.value, query.p);
+  const platforms = base ? socialPlatforms(base, feeds.value) : [];
   const filter: StreamFilter = isFilter(query.filter) ? query.filter : (def?.defaultFilter ?? 'all');
   const version = articlesVersion.value;
   const defKey = def ? `${def.id}|${def.feedIds?.join(',') ?? ''}` : '';
@@ -183,6 +186,20 @@ export function ArticlesPage() {
         </EmptyState>
       ) : (
         <>
+          {platforms.length > 1 && base && (
+            <div class="list-tools platform-row">
+              <nav class="chips" aria-label={t('social.byPlatform')}>
+                <a class="chip" href={base.href} aria-current={def === base ? 'true' : undefined}>
+                  {t('social.allPlatforms')}
+                </a>
+                {platforms.map((p) => (
+                  <a key={p} class="chip" href={`${base.href}?p=${p}`} aria-current={query.p === p ? 'true' : undefined}>
+                    {PLATFORM_NAMES[p]}
+                  </a>
+                ))}
+              </nav>
+            </div>
+          )}
           <div class="list-tools">
             <nav class="chips" aria-label={t('list.filters')}>
               {FILTERS.map((f) => (

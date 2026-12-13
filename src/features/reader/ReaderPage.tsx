@@ -8,6 +8,8 @@ import { EmptyState } from '../../core/ui/parts';
 import { SafeHtml } from '../../core/ui/SafeHtml';
 import { showToast } from '../../core/ui/toast';
 import { feedById } from '../feeds/store';
+import { redditCommentsFeed, redditUser } from '../../core/feed/social';
+import { RedditComments } from '../social/RedditComments';
 import { FeedAvatar } from '../feeds/parts';
 import { ArticleCard } from '../articles/ArticleCard';
 import { currentStream, hasMore, items } from '../articles/store';
@@ -203,7 +205,7 @@ export function ReaderPage() {
               </span>
             </div>
             <h1 class="reader-title">{article.title}</h1>
-            {article.author && <p class="reader-author">{t('reader.by', { name: article.author })}</p>}
+            {article.author && <p class="reader-author">{t('reader.by', { name: feed?.platform === 'reddit' ? (redditUser(article.author) ?? article.author) : article.author })}</p>}
             {hero && <img class="reader-hero" src={hero} alt="" referrerpolicy="no-referrer" />}
             <div ref={bodyRef}>
               {hasBody ? (
@@ -215,6 +217,7 @@ export function ReaderPage() {
                 </div>
               )}
             </div>
+            {feed?.platform === 'reddit' && article.url && redditCommentsFeed(article.url) && <RedditComments postUrl={article.url} />}
           </article>
         )}
 

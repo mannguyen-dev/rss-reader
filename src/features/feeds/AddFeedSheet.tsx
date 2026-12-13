@@ -3,6 +3,7 @@ import { useLocation } from 'preact-iso';
 import { t } from '../../core/i18n';
 import type { FeedLink } from '../../core/feed/discover';
 import type { AddResult } from '../../core/feed/service';
+import { Icon } from '../../core/ui/Icon';
 import { Sheet } from '../../core/ui/Sheet';
 import { showToast } from '../../core/ui/toast';
 import { addChosen, addFromInput, createFolder, folders } from './store';
@@ -136,6 +137,10 @@ function AddFeedSheet() {
       </button>
 
       <div class="divider">{t('add.or')}</div>
+      <a class="btn btn-outline btn-block" href="/feeds/add/platform">
+        <Icon name="social" size={18} />
+        {t('social.addTitle')}
+      </a>
       <OpmlFileButton onDone={close} />
     </Sheet>
   );
