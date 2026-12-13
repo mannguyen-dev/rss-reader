@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.1 — 2026-12-13
+
+Hoàn tất các việc còn lại sau khi phát hành v1.0.0.
+
+- Thêm trang Chính sách quyền riêng tư (`/privacy`) và Điều khoản sử dụng (`/terms`), song ngữ, có link ở Chào mừng, Đăng nhập, Cài đặt; dòng đồng ý khi tạo tài khoản.
+- Theo dõi lỗi bằng Sentry: tải lười, lọc địa chỉ nguồn tin, query và thông tin tài khoản trước khi gửi; tắt được trong Cài đặt → Dữ liệu → Gửi báo cáo lỗi.
+- Ảnh xem trước khi chia sẻ link (Open Graph 1200×630) và thẻ meta cho mạng xã hội.
+- Vận hành: backup PocketBase hằng ngày lên Cloudflare R2 (giữ 7 bản); app, proxy và PocketBase chỉ nhận traffic qua Cloudflare.
+
 ## v1.0.0 — 2026-12-13
 
 Bản phát hành đầu tiên của Rivo — "Mọi nguồn tin, một dòng đọc".
