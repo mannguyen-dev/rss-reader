@@ -3,7 +3,7 @@ import type { RecordModel } from 'pocketbase';
 import { PB_URL } from '../../core/config';
 import type { SyncCollection } from '../../core/db/schema';
 import type { SyncClient } from '../../core/sync/engine';
-import { remoteId, type RemoteRecord, type RemoteWrite } from '../../core/sync/remote';
+import { batchErrorStatus, remoteId, type RemoteRecord, type RemoteWrite } from '../../core/sync/remote';
 
 // Lớp mỏng quanh SDK PocketBase. SDK (~11 KB gzip) chỉ tải khi người dùng mở đăng nhập hoặc đã đăng nhập.
 
@@ -71,7 +71,12 @@ export function syncClient(pb: PocketBase, userId: string): SyncClient {
     async upsert(writes: RemoteWrite[]) {
       const batch = pb.createBatch();
       for (const w of writes) batch.collection(w.collection).upsert({ id: w.id, ...w.body });
-      await batch.send();
+      try {
+        await batch.send();
+      } catch (e) {
+        const status = batchErrorStatus(e);
+        throw status === 429 ? Object.assign(new Error('rate-limited'), { status }) : e;
+      }
     },
     async subscribe(c: SyncCollection, cb: (r: RemoteRecord) => void) {
       return pb.collection(c).subscribe<RemoteRecord>('*', (e) => cb(e.record));

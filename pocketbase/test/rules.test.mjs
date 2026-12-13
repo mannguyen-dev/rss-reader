@@ -199,6 +199,26 @@ describe('PocketBase API rules', { skip: !BIN && 'cần PB_BIN' }, () => {
     assert.equal((await login('203.0.113.2')).status, 400);
   });
 
+  it('đồng bộ lần đầu: nhiều lô 50 bản ghi liên tiếp không bị rate limit (create + update)', async () => {
+    const u = await signup('bulk@test.local');
+    const lot = (from, read) => ({
+      requests: Array.from({ length: 50 }, (_, i) => {
+        const id = (from + i).toString(16).padStart(15, '0');
+        return { method: 'PUT', url: '/api/collections/item_states/records', body: { id, owner: u.id, articleId: 'ab' + id, read, clientUpdatedAt: 1 } };
+      })
+    });
+    // 3 lô tạo mới (150 "create") rồi 3 lô ghi đè (150 "update"), cách nhau đủ để qua giới hạn /api/batch 3 lô/giây.
+    for (const [from, read] of [[0, true], [50, true], [100, true], [0, false], [50, false], [100, false]]) {
+      const r = await api('/api/batch', { token: u.token, method: 'POST', body: lot(from, read) });
+      assert.equal(r.status, 200, JSON.stringify(r.json).slice(0, 300));
+      await sleep(350);
+    }
+    // Khách vẫn theo giới hạn mặc định.
+    const s = await api('/api/settings', { token: tokens.admin });
+    assert.ok(s.json.rateLimits.rules.some((r) => r.label === '*:create' && r.maxRequests === 20));
+    assert.ok(s.json.rateLimits.rules.some((r) => r.label === 'item_states:create' && r.audience === '@auth'));
+  });
+
   it('header bảo mật: HSTS, nosniff', async () => {
     const res = await fetch(BASE + '/api/health');
     assert.equal(res.headers.get('strict-transport-security'), 'max-age=31536000');

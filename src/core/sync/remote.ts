@@ -131,3 +131,14 @@ export function deviceName(ua: string): { name: string; platform: string } {
     : /Windows/.test(ua) ? 'Windows' : /Mac OS X|Macintosh/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : 'Web';
   return { name: `${browser} · ${platform}`, platform };
 }
+
+/**
+ * Lỗi của /api/batch: cả lô trả 400 nhưng lý do nằm ở từng request con.
+ * Có request con bị 429 (rate limit) thì trả 429 để engine chờ rồi gửi lại thay vì coi là dữ liệu hỏng.
+ */
+export function batchErrorStatus(e: unknown): number | undefined {
+  const err = e as { status?: unknown; response?: { data?: { requests?: Record<string, { response?: { status?: unknown } }> } } } | null;
+  const status = typeof err?.status === 'number' ? err.status : undefined;
+  const inner = Object.values(err?.response?.data?.requests ?? {}).map((r) => r?.response?.status);
+  return inner.includes(429) ? 429 : status;
+}

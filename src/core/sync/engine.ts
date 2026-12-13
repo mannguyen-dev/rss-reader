@@ -32,9 +32,14 @@ export interface SyncOptions {
   onAuthError?: () => void;
   pushDelay?: number;
   now?: () => number;
+  /** Chờ trước khi gửi lại khi server báo 429 (test truyền hàm không chờ). */
+  sleep?: (ms: number) => Promise<void>;
 }
 
 export const BATCH_SIZE = 50;
+/** Server báo quá nhiều request (429): chờ 1, 2, 4, 8, 16 giây rồi gửi lại; hết lượt thì báo lỗi, outbox giữ nguyên. */
+const RATE_LIMIT_WAITS = [1000, 2000, 4000, 8000, 16000];
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const cursorKey = (c: SyncCollection) => `sync.cursor.${c}`;
 export const LAST_SYNC_KEY = 'sync.lastAt';
 
@@ -111,15 +116,27 @@ export class SyncEngine {
   /** Cả lô bị từ chối vì một bản ghi hỏng (400): gửi từng cái, bỏ cái server không nhận để không kẹt mãi. */
   private async sendChunk(chunk: { write: RemoteWrite }[]): Promise<void> {
     try {
-      await this.client.upsert(chunk.map((x) => x.write));
+      await this.upsert(chunk.map((x) => x.write));
     } catch (e) {
       if (statusOf(e) !== 400) throw e;
       for (const x of chunk) {
         try {
-          await this.client.upsert([x.write]);
+          await this.upsert([x.write]);
         } catch (err) {
           if (statusOf(err) !== 400) throw err;
         }
+      }
+    }
+  }
+
+  /** Upsert, gặp 429 thì chờ rồi gửi lại (lần gộp đầu có thể vượt giới hạn tốc độ của server). */
+  private async upsert(writes: RemoteWrite[]): Promise<void> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await this.client.upsert(writes);
+      } catch (e) {
+        if (statusOf(e) !== 429 || attempt >= RATE_LIMIT_WAITS.length || this.stopped) throw e;
+        await (this.opts.sleep ?? wait)(RATE_LIMIT_WAITS[attempt]!);
       }
     }
   }

@@ -139,6 +139,27 @@ describe('SyncEngine', () => {
     expect([...server.records.values()].map((r) => r.name)).toEqual(['Good']);
   });
 
+  it('server báo 429 (rate limit): chờ rồi gửi lại, không báo lỗi; quá số lần thì giữ outbox', async () => {
+    const server = new FakeServer();
+    const a = await open();
+    await repo.saveFeed(a, feed());
+    const waits: number[] = [];
+    const sleep = async (ms: number) => void waits.push(ms);
+    const statuses: SyncStatus[] = [];
+    server.failNext = 429;
+    await new SyncEngine(a, server.client('u1'), { sleep, onStatus: (s) => statuses.push(s) }).syncNow();
+    expect(waits).toEqual([1000]);
+    expect(statuses.at(-1)).toMatchObject({ phase: 'idle', pending: 0 });
+    expect(server.records.size).toBe(1);
+
+    await repo.saveFolder(a, { name: 'F' });
+    const client = server.client('u1');
+    const always429 = { ...client, upsert: async () => { throw Object.assign(new Error('rate'), { status: 429 }); } };
+    await new SyncEngine(a, always429, { sleep, onStatus: (s) => statuses.push(s) }).syncNow();
+    expect(waits.length).toBe(6);
+    expect(statuses.at(-1)).toMatchObject({ phase: 'error', error: 'server', pending: 1 });
+  });
+
   it('lỗi mạng giữ outbox; lỗi xác thực báo onAuthError', async () => {
     const server = new FakeServer();
     const a = await open();

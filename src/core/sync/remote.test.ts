@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { coalesce, deviceName, fromRemote, remoteId, toRemote } from './remote';
+import { batchErrorStatus, coalesce, deviceName, fromRemote, remoteId, toRemote } from './remote';
 import type { OutboxEntry } from '../db/schema';
 
 const entry = (over: Partial<OutboxEntry>): OutboxEntry => ({
@@ -66,5 +66,21 @@ describe('deviceName', () => {
   it('nhận ra trình duyệt và hệ điều hành', () => {
     expect(deviceName('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36').name).toBe('Chrome · Windows');
     expect(deviceName('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1')).toEqual({ name: 'Safari · iPhone', platform: 'iPhone' });
+  });
+});
+
+describe('batchErrorStatus', () => {
+  const batchErr = (inner: number) => ({
+    status: 400,
+    response: { data: { requests: { '20': { code: 'batch_request_failed', response: { status: inner } } } } }
+  });
+  it('lô bị từ chối vì một request con 429 → 429 (gửi lại sau)', () => {
+    expect(batchErrorStatus(batchErr(429))).toBe(429);
+  });
+  it('request con 400 (dữ liệu hỏng) → giữ 400; lỗi khác giữ nguyên status', () => {
+    expect(batchErrorStatus(batchErr(400))).toBe(400);
+    expect(batchErrorStatus({ status: 401 })).toBe(401);
+    expect(batchErrorStatus(new TypeError('Failed to fetch'))).toBeUndefined();
+    expect(batchErrorStatus(null)).toBeUndefined();
   });
 });
