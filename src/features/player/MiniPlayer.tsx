@@ -3,20 +3,23 @@ import { t } from '../../core/i18n';
 import { Icon } from '../../core/ui/Icon';
 import { closePlayer, currentTime, duration, playing, toggle, track } from './store';
 
-/** Thanh phát nhỏ: hiện khi đang có tập nghe và không ở màn của chính tập đó. */
-export function MiniPlayer({ path }: { path: string }) {
+/**
+ * Thanh phát nhỏ: hiện khi đang có tập nghe và không ở màn của chính tập đó.
+ * `docked`: nằm trong thanh chân màn đọc, ngay trên các nút (không nổi đè lên chữ).
+ */
+export function MiniPlayer({ path, docked = false }: { path: string; docked?: boolean }) {
   const tr = track.value;
   if (!tr || path === `/a/${tr.articleId}`) return null;
+  const clock = formatClock(currentTime.value) + (duration.value ? ` / ${formatClock(duration.value)}` : '');
   const pct = duration.value ? Math.min(100, (currentTime.value / duration.value) * 100) : 0;
   return (
-    <div class="mini-player" role="region" aria-label={t('media.miniPlayer')}>
+    <div class={docked ? 'mini-player mini-docked' : 'mini-player'} role="region" aria-label={t('media.miniPlayer')}>
       <a class="mini-info" href={`/a/${tr.articleId}`}>
         {tr.image ? <img src={tr.image} alt="" referrerpolicy="no-referrer" /> : <span class="mini-art"><Icon name="media" size={20} /></span>}
         <span class="choice-text">
           <span class="choice-title">{tr.title}</span>
           <span class="choice-meta">
-            {tr.feedTitle} · {formatClock(currentTime.value)}
-            {duration.value ? ` / ${formatClock(duration.value)}` : ''}
+            <span class="mini-feed">{tr.feedTitle}</span><span class="mini-sep"> · </span><span class="mini-clock">{clock}</span>
           </span>
         </span>
       </a>

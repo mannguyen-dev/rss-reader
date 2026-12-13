@@ -20,6 +20,7 @@ import { noteArticleRead } from '../install/install';
 import { ensureList, fetchFullText, fullText, neighbours, nextId, openArticle, readMinutes, reading, savePosition, setRead, toggleSaved } from './store';
 import { needsFullText } from '../../core/feed/fulltext';
 import { hideBroken } from '../../core/ui/img';
+import { MiniPlayer } from '../player/MiniPlayer';
 import { scrollRatio, scrollToRatio } from '../../core/ui/scroll';
 
 function listHref(): string {
@@ -252,6 +253,7 @@ export function ReaderPage() {
 
         {ready && article && (
           <footer class="reader-foot">
+            <MiniPlayer path={`/a/${id}`} docked />
             <span class="reader-status">
               {!article.media && t('reader.progress', { p: pct, m: left })}
               {nb.index >= 0 && `${article.media ? '' : ' · '}${t('reader.position', { i: nb.index + 1, n: nb.total })}`}

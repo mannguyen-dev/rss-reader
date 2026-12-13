@@ -135,7 +135,8 @@ export function AppShell({ children }: { children: ComponentChildren }) {
       <Sidebar path={path} />
       <Rail path={path} />
       <main class="content">{children}</main>
-      <MiniPlayer path={path} />
+      {/* Màn đọc tự đặt trình phát trong thanh chân của nó. */}
+      {!path.startsWith('/a/') && <MiniPlayer path={path} />}
       <BottomNav path={path} />
       <Toaster />
       <InstallSheet />

@@ -67,6 +67,7 @@ Phase 5 — Harden xong · chờ G3 (duyệt Release)
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Trình phát trên màn đọc: desktop/tablet gộp thành một hàng dẹp trong thanh chân (trình phát phẳng · tiến độ · nút, vạch tiến độ nghe ở mép trên); điện thoại giữ trình phát dưới các nút như trước. Trình phát nổi ở các màn khác trên desktop gọn hơn (340 px).
 - 2026-12-13 — Sửa: tiến độ đọc luôn 0% và không nhớ vị trí (app cuộn trong `.content`, code đọc window.scrollY); kéo để làm mới kích hoạt giữa danh sách; thanh chân màn đọc nổi lên giữa màn và bị trình phát nhỏ che. Thêm e2e màn đọc + trình phát (desktop, điện thoại).
 - 2026-12-13 — S14 tải toàn bài: thử trên bài thật Tuổi Trẻ, VnExpress; sửa lỗi ảnh tương đối trong Chrome (DOMParser không theo <base>). Migration PocketBase thêm trường `feeds.fullText`.
 - 2026-12-13 — Logo trong app và favicon trên tab đổi theo màu chủ đạo (sắc đậm, cả chủ đề tối). Icon màn hình chính (manifest) vẫn cố định màu teal.

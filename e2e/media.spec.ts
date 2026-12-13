@@ -98,7 +98,7 @@ const LONG = `<?xml version="1.0"?><rss version="2.0"><channel><title>Blog Dài<
 <description>${Array.from({ length: 60 }, (_, k) => `&lt;p&gt;Đoạn ${k} của một bài rất dài để cuộn được trên mọi kích thước màn hình.&lt;/p&gt;`).join('')}</description></item>
 </channel></rss>`;
 
-test('màn đọc khi có trình phát: thanh chân ở đáy màn, trình phát không che chữ, tiến độ đọc cập nhật khi cuộn', async ({ page }) => {
+test('màn đọc khi có trình phát: thanh chân ở đáy màn, trình phát dưới các nút (điện thoại) hoặc cùng một hàng dẹp (desktop), tiến độ đọc cập nhật khi cuộn', async ({ page }) => {
   await page.route('https://long.example.com/**', (r) => r.fulfill({ body: LONG, contentType: 'application/xml', headers: { 'access-control-allow-origin': '*' } }));
   await setup(page, 'https://feeds.example.com/pod.xml', POD);
   await page.goto('/feeds/add');
@@ -125,10 +125,18 @@ test('màn đọc khi có trình phát: thanh chân ở đáy màn, trình phát
   const foot = (await page.locator('.reader-foot').boundingBox())!;
   const box = (await mini.boundingBox())!;
   expect(Math.round(foot.y + foot.height)).toBeGreaterThanOrEqual(vh - 1);
+  // Trình phát nằm trong thanh chân (không đè lên chữ hay nút).
   expect(box.y).toBeGreaterThanOrEqual(foot.y);
-  // Nút trên thanh chân không bị trình phát che.
   const next = (await page.getByRole('button', { name: 'Bài tiếp' }).boundingBox())!;
-  expect(next.y + next.height).toBeLessThanOrEqual(box.y);
+  if (page.viewportSize()!.width >= 768) {
+    // Desktop: một hàng dẹp, trình phát bên trái các nút.
+    expect(box.x + box.width).toBeLessThanOrEqual(next.x);
+    expect(foot.height).toBeLessThanOrEqual(60);
+  } else {
+    // Điện thoại: trình phát ở dưới các nút.
+    expect(box.y).toBeGreaterThanOrEqual(next.y + next.height);
+  }
+  await expect(page.getByRole('region', { name: 'Trình phát nhỏ' })).toHaveCount(1);
 
   await expect(page.locator('.reader-status')).toContainText('0%');
   await page.locator('.reader-body p', { hasText: 'Đoạn 59' }).scrollIntoViewIfNeeded();
