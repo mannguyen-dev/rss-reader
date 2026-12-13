@@ -69,6 +69,17 @@ export async function createFolder(name: string): Promise<Folder> {
   return folder;
 }
 
+export async function renameFolder(id: string, name: string): Promise<void> {
+  await repo.saveFolder(await getDb(), { id, name: name.slice(0, 100) });
+  await reloadLibrary();
+}
+
+/** Xoá thư mục; nguồn bên trong chuyển ra "Chưa xếp thư mục" (repo lo việc chuyển + outbox). */
+export async function removeFolder(id: string): Promise<void> {
+  await repo.deleteFolder(await getDb(), id);
+  await reloadLibrary();
+}
+
 export async function updateFeed(feed: Feed, patch: Partial<Pick<Feed, 'title' | 'folderId' | 'fullText'>>): Promise<void> {
   const next = { ...feed, ...patch };
   if (patch.title !== undefined) next.title = patch.title.trim().slice(0, 200) || feed.title;

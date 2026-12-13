@@ -66,7 +66,7 @@ test('nguồn chỉ có tóm tắt: bấm Tải toàn bài, nội dung sạch; l
 
   // Bật "Tự tải khi mở bài" cho nguồn.
   await p.goto('/feeds');
-  await p.getByRole('link', { name: /Báo Tóm Tắt/ }).click();
+  await p.getByRole('link', { name: 'Tùy chọn nguồn Báo Tóm Tắt' }).click();
   await p.getByLabel('Toàn bài').selectOption('open');
   await p.getByRole('button', { name: 'Lưu' }).click();
   await expect(p).toHaveURL(/\/feeds$/);

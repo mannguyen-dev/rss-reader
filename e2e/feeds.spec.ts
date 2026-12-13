@@ -42,8 +42,30 @@ test('thêm nguồn từ trang web có nhiều feed, chọn feed, vào thư mụ
 
   await expect(page).toHaveURL(/\/feeds$/);
   await expect(page.getByRole('status')).toContainText('Đã thêm “Blog Công nghệ” · 3 bài');
-  await expect(page.getByRole('button', { name: /Công nghệ/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Công nghệ/ })).toBeVisible();
   await expect(page.getByText('1 nguồn · 1 thư mục · 3 bài chưa đọc')).toBeVisible();
+
+  // Bấm vào nguồn: mở danh sách bài của nguồn đó.
+  await page.getByRole('link', { name: /^Blog Công nghệ/ }).click();
+  await expect(page).toHaveURL(/\/s\/feed\/[\w-]+$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Blog Công nghệ');
+  await page.goBack();
+
+  // Nút ⋮ của thư mục: đổi tên, rồi xoá (nguồn chuyển sang "Chưa xếp thư mục").
+  await page.getByRole('button', { name: 'Tùy chọn thư mục Công nghệ' }).click();
+  const folder = page.getByRole('dialog', { name: 'Tùy chọn thư mục' });
+  await folder.getByLabel('Tên thư mục').fill('Kỹ thuật');
+  await folder.getByRole('button', { name: 'Lưu' }).click();
+  await expect(page.getByRole('status')).toContainText('Đã đổi tên thư mục');
+  await expect(page.getByRole('button', { name: /^Kỹ thuật/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Tùy chọn thư mục Kỹ thuật' }).click();
+  page.once('dialog', (d) => d.accept());
+  await folder.getByRole('button', { name: 'Xoá' }).click();
+  await expect(page.getByRole('status')).toContainText('Đã xoá thư mục “Kỹ thuật”');
+  await expect(page.getByRole('button', { name: /^Chưa xếp thư mục/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Blog Công nghệ/ })).toBeVisible();
+  await expect(page.getByText('1 nguồn · 0 thư mục · 3 bài chưa đọc')).toBeVisible();
 });
 
 test('URL không hợp lệ và nền tảng chưa hỗ trợ báo lỗi rõ ràng', async ({ page }) => {
@@ -66,14 +88,14 @@ test('nguồn lỗi: huy hiệu "Lỗi tải", bảng lỗi, xoá nguồn', asyn
   await page.getByRole('button', { name: 'Tìm' }).click();
   await expect(page).toHaveURL(/\/feeds$/);
 
-  await page.getByRole('link', { name: /Blog Công nghệ/ }).click();
+  await page.getByRole('link', { name: 'Tùy chọn nguồn Blog Công nghệ' }).click();
   const sheet = page.getByRole('dialog', { name: 'Tùy chọn nguồn tin' });
   await sheet.getByRole('button', { name: 'Sửa URL' }).click();
   await sheet.getByLabel('Địa chỉ feed').fill('https://broken.example.com/feed');
   await sheet.getByRole('button', { name: 'Lưu' }).click();
   await expect(page.getByText('Lỗi tải')).toBeVisible();
 
-  await page.getByRole('link', { name: /Blog Công nghệ/ }).click();
+  await page.getByRole('link', { name: 'Tùy chọn nguồn Blog Công nghệ' }).click();
   const err = page.getByRole('dialog', { name: 'Không tải được nguồn tin' });
   await expect(err.getByText('404 · Không tìm thấy feed')).toBeVisible();
   page.once('dialog', (d) => d.accept());
@@ -90,7 +112,7 @@ test('xuất OPML rồi nhập lại; màn chào mừng chọn gợi ý', async 
   await expect(page).toHaveURL(/\/$/);
 
   await page.goto('/feeds');
-  await expect(page.getByRole('link', { name: /Hacker News/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Hacker News/ })).toBeVisible();
   await page.getByRole('button', { name: 'Nhập hoặc xuất OPML' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Xuất file OPML' }).click();

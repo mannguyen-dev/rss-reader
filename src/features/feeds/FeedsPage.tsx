@@ -1,44 +1,100 @@
 import { useState } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import { t } from '../../core/i18n';
-import type { Feed } from '../../core/db/schema';
+import type { Feed, Folder } from '../../core/db/schema';
 import { Icon } from '../../core/ui/Icon';
 import { EmptyState, PageHeader } from '../../core/ui/parts';
 import { Sheet } from '../../core/ui/Sheet';
 import { download } from '../../core/ui/download';
 import { showToast } from '../../core/ui/toast';
-import { feeds, folders, importOpmlText, exportOpml, libraryReady, refreshAllFeeds, refreshing, totalUnread, unread } from './store';
+import { feeds, folders, importOpmlText, exportOpml, libraryReady, refreshAllFeeds, refreshing, removeFolder, renameFolder, totalUnread, unread } from './store';
 import { FeedAvatar, shortUrl } from './parts';
 
+/** Bấm cả hàng: xem bài của nguồn. Nút ⋮: mở bảng chỉnh sửa nguồn. */
 function FeedRow({ feed }: { feed: Feed }) {
   const n = unread.value[feed.id] ?? 0;
   return (
-    <a class="feed-row" href={`/feeds/${feed.id}`} aria-label={`${feed.title} · ${t('feeds.options')}`}>
-      <FeedAvatar feed={feed} />
-      <span class="feed-row-text">
-        <span class="feed-row-title">{feed.title}</span>
-        <span class="feed-row-url">{shortUrl(feed.url)}</span>
-      </span>
-      {feed.lastError && <span class="badge badge-error">{t('feeds.errorBadge')}</span>}
-      {!feed.lastError && n > 0 && <span class="count">{n}</span>}
-      <span class="feed-row-more" aria-hidden="true">
+    <div class="feed-row">
+      <a class="feed-row-main" href={`/s/feed/${feed.id}`}>
+        <FeedAvatar feed={feed} />
+        <span class="feed-row-text">
+          <span class="feed-row-title">{feed.title}</span>
+          <span class="feed-row-url">{shortUrl(feed.url)}</span>
+        </span>
+        {feed.lastError && <span class="badge badge-error">{t('feeds.errorBadge')}</span>}
+        {!feed.lastError && n > 0 && <span class="count">{n}</span>}
+      </a>
+      <a class="btn-icon feed-row-more" href={`/feeds/${feed.id}`} aria-label={t('feeds.optionsFor', { title: feed.title })}>
         <Icon name="more" size={20} />
-      </span>
-    </a>
+      </a>
+    </div>
   );
 }
 
-function FolderSection({ id, name, list }: { id: string; name: string; list: Feed[] }) {
+function FolderSheet({ folder, onClose }: { folder: Folder; onClose: () => void }) {
+  const [name, setName] = useState(folder.name);
+  const save = async () => {
+    const next = name.trim();
+    if (next && next !== folder.name) {
+      await renameFolder(folder.id, next);
+      showToast(t('folder.renamed'));
+    }
+    onClose();
+  };
+  const remove = async () => {
+    if (!confirm(t('folder.deleteConfirm', { name: folder.name }))) return;
+    await removeFolder(folder.id);
+    showToast(t('folder.deleted', { name: folder.name }));
+    onClose();
+  };
+  return (
+    <Sheet title={t('folder.options')} onClose={onClose}>
+      <form
+        class="stack-s"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        <label class="label" for="folder-name">
+          {t('folder.name')}
+        </label>
+        <input id="folder-name" class="input" maxLength={100} required value={name} onInput={(e) => setName(e.currentTarget.value)} />
+        <a class="btn btn-outline" href={`/s/folder/${folder.id}`} onClick={onClose}>
+          <Icon name="list" size={18} />
+          {t('folder.view')}
+        </a>
+        <button type="button" class="btn btn-outline btn-danger" onClick={() => void remove()}>
+          <Icon name="trash" size={18} />
+          {t('common.delete')}
+        </button>
+        <button type="submit" class="btn btn-primary btn-block" disabled={!name.trim()}>
+          {t('common.save')}
+        </button>
+      </form>
+    </Sheet>
+  );
+}
+
+function FolderSection({ folder, id, name, list }: { folder?: Folder; id: string; name: string; list: Feed[] }) {
   const [open, setOpen] = useState(true);
+  const [editing, setEditing] = useState(false);
   const n = list.reduce((sum, f) => sum + (unread.value[f.id] ?? 0), 0);
   return (
     <section class="folder card-flat">
-      <button type="button" class="folder-head" aria-expanded={open} aria-controls={`folder-${id}`} onClick={() => setOpen(!open)}>
-        <Icon name="folder" size={18} />
-        <span class="folder-name">{name}</span>
-        {n > 0 && <span class="count">{n}</span>}
-        <Icon name={open ? 'chevronDown' : 'chevron'} size={16} />
-      </button>
+      <div class="folder-bar">
+        <button type="button" class="folder-head" aria-expanded={open} aria-controls={`folder-${id}`} onClick={() => setOpen(!open)}>
+          <Icon name="folder" size={18} />
+          <span class="folder-name">{name}</span>
+          {n > 0 && <span class="count">{n}</span>}
+          <Icon name={open ? 'chevronDown' : 'chevron'} size={16} />
+        </button>
+        {folder && (
+          <button type="button" class="btn-icon feed-row-more" aria-label={t('folder.optionsFor', { name })} onClick={() => setEditing(true)}>
+            <Icon name="more" size={20} />
+          </button>
+        )}
+      </div>
       {open && (
         <div id={`folder-${id}`}>
           {list.map((f) => (
@@ -46,6 +102,7 @@ function FolderSection({ id, name, list }: { id: string; name: string; list: Fee
           ))}
         </div>
       )}
+      {editing && folder && <FolderSheet folder={folder} onClose={() => setEditing(false)} />}
     </section>
   );
 }
@@ -111,7 +168,7 @@ export function FeedsPage() {
   const { route } = useLocation();
   const [opml, setOpml] = useState(false);
   const list = feeds.value;
-  const groups = folders.value.map((d) => ({ id: d.id, name: d.name, list: list.filter((f) => f.folderId === d.id) }));
+  const groups = folders.value.map((d) => ({ folder: d, id: d.id, name: d.name, list: list.filter((f) => f.folderId === d.id) }));
   const known = new Set(folders.value.map((d) => d.id));
   const loose = list.filter((f) => !f.folderId || !known.has(f.folderId));
 
@@ -150,7 +207,8 @@ export function FeedsPage() {
         </EmptyState>
       ) : (
         <div class="feeds-list">
-          {groups.filter((g) => g.list.length).map((g) => (
+          {/* Thư mục rỗng vẫn hiện để còn đổi tên/xoá được. */}
+          {groups.map((g) => (
             <FolderSection key={g.id} {...g} />
           ))}
           {loose.length > 0 && <FolderSection id="none" name={t('feeds.noFolder')} list={loose} />}

@@ -876,16 +876,33 @@ select.input {
   font-weight: 700;
   color: var(--text);
 }
+.folder-bar {
+  display: flex;
+  align-items: center;
+  padding-right: 6px;
+}
+.folder-bar .folder-head {
+  flex-grow: 1;
+  min-width: 0;
+}
 .feed-row {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 56px;
-  padding: 0 6px 0 14px;
+  padding-right: 6px;
   border-top: 1px solid var(--surface-2);
 }
 .feed-row:hover {
   background: var(--surface-2);
+}
+.feed-row-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-grow: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding-left: 14px;
+  color: var(--text);
 }
 .feed-avatar {
   flex-shrink: 0;
