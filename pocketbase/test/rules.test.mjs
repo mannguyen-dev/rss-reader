@@ -219,7 +219,7 @@ describe('PocketBase API rules', { skip: !BIN && 'cần PB_BIN' }, () => {
     assert.ok(s.json.rateLimits.rules.some((r) => r.label === 'item_states:create' && r.audience === '@auth'));
   });
 
-  it('nguồn: tuỳ chọn toàn bài chỉ nhận rỗng / open / prefetch', async () => {
+  it('nguồn: tuỳ chọn toàn bài chỉ nhận rỗng / open / prefetch; cờ muted', async () => {
     const u = await signup('fulltext@test.local');
     const make = (clientId, fullText) => api('/api/collections/feeds/records', {
       token: u.token, method: 'POST', body: { owner: u.id, clientId, url: 'https://tuoitre.vn/rss/home.rss', title: 'TT', fullText }
@@ -228,17 +228,13 @@ describe('PocketBase API rules', { skip: !BIN && 'cần PB_BIN' }, () => {
     assert.equal(ok.status, 200, JSON.stringify(ok.json));
     assert.equal(ok.json.fullText, 'prefetch');
     assert.equal((await make('f-bad', '<script>')).status, 400);
-  });
-
-  it('nguồn: cờ ẩn khỏi dòng chung (muted) lưu được, mặc định false', async () => {
-    const u = await signup('muted@test.local');
-    const make = (clientId, extra) => api('/api/collections/feeds/records', {
-      token: u.token, method: 'POST', body: { owner: u.id, clientId, url: 'https://tuoitre.vn/rss/home.rss', title: 'TT', ...extra }
+    // Cờ ẩn khỏi dòng chung (muted): lưu được, mặc định false. Dùng chung tài khoản: đăng ký bị giới hạn tần suất.
+    const muted = await api('/api/collections/feeds/records', {
+      token: u.token, method: 'POST', body: { owner: u.id, clientId: 'm-on', url: 'https://tuoitre.vn/rss/home.rss', title: 'TT', muted: true }
     });
-    const on = await make('m-on', { muted: true });
-    assert.equal(on.status, 200, JSON.stringify(on.json));
-    assert.equal(on.json.muted, true);
-    assert.equal((await make('m-off', {})).json.muted, false);
+    assert.equal(muted.status, 200, JSON.stringify(muted.json));
+    assert.equal(muted.json.muted, true);
+    assert.equal(ok.json.muted, false);
   });
 
   it('header bảo mật: HSTS, nosniff', async () => {
