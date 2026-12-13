@@ -67,6 +67,7 @@ Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — PR #9 đã merge vào `main`. Coolify: preview deploy từ `main`, production từ `release` (tạo từ main 30f5cdb).
 - 2026-12-13 — Tag v1.0.1 (b4e50cc) đã có trên GitHub. Phase 7: Vận hành & cải tiến.
 - 2026-12-13 — Phát hành v1.0.1: CHANGELOG, version 1.0.1 (legal, Sentry, OG, backup R2, chỉ nhận traffic Cloudflare).
 - 2026-12-13 — Ảnh Open Graph 1200×630 + thẻ og/twitter, canonical, title đầy đủ; ảnh không vào precache. Test `deploy/og.test.ts`.
