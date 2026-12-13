@@ -12,7 +12,7 @@ ARG VITE_CONTACT_EMAIL
 ENV VITE_PROXY_URL=$VITE_PROXY_URL VITE_PB_URL=$VITE_PB_URL VITE_CONTACT_EMAIL=$VITE_CONTACT_EMAIL
 RUN pnpm build
 
-FROM nginx:1.27-alpine
+FROM nginx:1.31-alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80
