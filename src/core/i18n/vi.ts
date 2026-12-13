@@ -35,6 +35,8 @@ export const vi = {
   'keys.save': 'Lưu / bỏ lưu bài',
   'keys.scrollDown': 'Cuộn xuống',
   'keys.scrollUp': 'Cuộn lên',
+  'keys.pageDown': 'Cuộn xuống một trang',
+  'keys.pageUp': 'Cuộn lên một trang',
   'keys.mark': 'Đánh dấu đã đọc / chưa đọc',
   'keys.open': 'Mở bài gốc',
   'keys.fullText': 'Tải toàn bài',
