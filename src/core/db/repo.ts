@@ -8,9 +8,13 @@ import type {
 
 export const clock = { now: (): number => Date.now() };
 
+/** Báo có thay đổi chờ đồng bộ (sync engine hẹn giờ đẩy lên). Gọi sau khi dựng mục outbox, trước khi transaction xong: người nghe phải tự chờ. */
+export const outboxListeners = new Set<() => void>();
+
 function outboxEntry(
   collection: SyncCollection, recordId: string, payload: Record<string, unknown>, op: OutboxEntry['op'] = 'upsert'
 ): OutboxEntry {
+  for (const fn of outboxListeners) fn();
   return { collection, recordId, op, payload, createdAt: clock.now(), tries: 0 };
 }
 
@@ -112,7 +116,8 @@ export async function deleteFeed(db: Db, id: string): Promise<void> {
   const feed = await tx.objectStore('feeds').get(id);
   if (feed) {
     await tx.objectStore('feeds').put({ ...feed, deletedAt: now, updatedAt: now });
-    await tx.objectStore('outbox').add(outboxEntry('feeds', id, { deleted: true, updatedAt: now }, 'delete'));
+    // Gửi kèm URL: server cần URL hợp lệ để tạo bản ghi xoá nếu nguồn chưa từng lên server.
+    await tx.objectStore('outbox').add(outboxEntry('feeds', id, { url: feed.url, title: feed.title, deleted: true, updatedAt: now }, 'delete'));
   }
   const range = IDBKeyRange.bound([id, -Infinity], [id, Infinity]);
   let cursor = await tx.objectStore('articles').index('by_feed_published').openCursor(range);

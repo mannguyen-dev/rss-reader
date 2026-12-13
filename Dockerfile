@@ -7,7 +7,8 @@ RUN pnpm install --frozen-lockfile
 COPY . .
 # URL công khai, không phải secret: được nhúng vào bundle lúc build.
 ARG VITE_PROXY_URL
-ENV VITE_PROXY_URL=$VITE_PROXY_URL
+ARG VITE_PB_URL
+ENV VITE_PROXY_URL=$VITE_PROXY_URL VITE_PB_URL=$VITE_PB_URL
 RUN pnpm build
 
 FROM nginx:1.27-alpine

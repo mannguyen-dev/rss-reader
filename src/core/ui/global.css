@@ -2720,3 +2720,211 @@ mark {
   color: var(--text);
   word-break: break-all;
 }
+
+/* ---------- Tài khoản & đồng bộ (S12) ---------- */
+.auth-top {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 8px 0;
+}
+.auth-main {
+  gap: 16px;
+  padding-top: 0;
+}
+.auth-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.auth-hero .welcome-title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 30px;
+}
+.auth-g {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.auth-foot {
+  align-items: center;
+  text-align: center;
+}
+.page-header-back {
+  padding-left: 8px;
+}
+.page-header-back h1 {
+  font-size: 20px;
+}
+.account-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.avatar {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.account-who,
+.sync-row .grow,
+.device-row .grow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.account-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+.account-email {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.sync-row,
+.device-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sync-dot {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.sync-dot-busy {
+  background: color-mix(in srgb, var(--accent) 45%, var(--surface));
+  animation: pulse 1.2s ease-in-out infinite;
+}
+.sync-dot-warn {
+  background: var(--danger);
+}
+@keyframes pulse {
+  50% { opacity: 0.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sync-dot-busy { animation: none; }
+}
+.sync-counts {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.btn-tonal {
+  border: 0;
+  background: var(--tint);
+  color: var(--accent);
+  font-weight: 700;
+}
+.device-list {
+  padding: 0;
+}
+.device-row {
+  min-height: 60px;
+  padding: 6px 8px 6px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.device-row:last-child {
+  border-bottom: 0;
+}
+.device-row .icon-tile {
+  width: 36px;
+  height: 36px;
+  background: var(--surface-2);
+}
+.text-ok {
+  color: var(--accent);
+  font-weight: 600;
+}
+.pad {
+  margin: 0;
+  padding: 14px;
+}
+.center {
+  text-align: center;
+}
+.notice-danger {
+  background: var(--danger-bg);
+  border-color: color-mix(in srgb, var(--danger) 30%, var(--surface));
+}
+.notice-danger p {
+  margin: 0;
+}
+.sheet-title {
+  margin: 0;
+  font-size: 20px;
+}
+.merge-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.merge-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+  font-size: 13px;
+}
+.merge-col-accent {
+  background: var(--tint);
+}
+.merge-col-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.merge-col-accent .merge-col-title {
+  color: var(--accent);
+}
+.tag-ok {
+  margin-left: 6px;
+  background: var(--tint);
+  color: var(--accent);
+}
+.account-row {
+  margin-bottom: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  text-decoration: none;
+  color: inherit;
+}
+.account-row .icon-tile {
+  background: var(--tint);
+  color: var(--accent);
+}
+.segmented-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.segmented button[aria-selected='true'] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.account .card + .card,
+.account .card + .section-title {
+  margin-top: 14px;
+}

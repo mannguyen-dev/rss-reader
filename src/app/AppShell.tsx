@@ -8,6 +8,7 @@ import { InstallSheet } from '../features/install/InstallSheet';
 import { MiniPlayer } from '../features/player/MiniPlayer';
 import { feeds, folders, stats } from '../features/feeds/store';
 import { resolveStream, streamUnread } from '../features/articles/streams';
+import { syncShort } from '../features/account/status';
 
 /** Số chưa đọc của mục điều hướng (Đã lưu: số bài đã lưu). */
 function navCount(id: string): number {
@@ -54,7 +55,7 @@ function Sidebar({ path }: { path: string }) {
         })}
       </nav>
       <div class="side-foot">
-        <span class="sync">{t('sync.local')}</span>
+        <span class="sync">{syncShort.value}</span>
         <div class="side-actions">
           <a class="btn btn-outline" href="/feeds/add">
             <Icon name="plus" size={18} />
@@ -121,7 +122,7 @@ function BottomNav({ path }: { path: string }) {
 export function AppShell({ children }: { children: ComponentChildren }) {
   const { path } = useLocation();
   // Màn chào mừng chiếm toàn màn hình, không có điều hướng.
-  if (path === '/welcome') {
+  if (path === '/welcome' || path === '/login') {
     return (
       <div class="shell shell-bare">
         <main class="content">{children}</main>

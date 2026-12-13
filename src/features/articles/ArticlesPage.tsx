@@ -16,6 +16,7 @@ import { StreamPicker } from './StreamPicker';
 import { hasMore, items, loadMore, loadStream, loading, markStreamRead } from './store';
 import { narrowPlatform, resolveStream, socialPlatforms, streamUnread, type StreamDef } from './streams';
 import { PLATFORM_NAMES } from '../social/parts';
+import { syncShort } from '../account/status';
 
 const FILTERS: readonly StreamFilter[] = ['all', 'unread', 'saved'];
 const REFRESH_EVERY = 30 * 60_000;
@@ -151,7 +152,7 @@ export function ArticlesPage() {
           <span class="page-sub">
             {online.value ? (
               <>
-                {t('list.unreadCount', { n: unreadN })} · {t('sync.local')}
+                {t('list.unreadCount', { n: unreadN })} · {syncShort.value}
               </>
             ) : (
               <>

@@ -1,4 +1,4 @@
-import { LocationProvider, Route, Router } from 'preact-iso';
+import { LocationProvider, Route, Router, lazy } from 'preact-iso';
 import { AppShell } from './AppShell';
 import { NotFound } from './NotFound';
 import { ArticlesPage } from '../features/articles/ArticlesPage';
@@ -11,6 +11,9 @@ import { ReaderPage } from '../features/reader/ReaderPage';
 import { SavedPage } from '../features/saved/SavedPage';
 import { SearchPage } from '../features/search/SearchPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
+// Màn tài khoản ít dùng: tách chunk riêng.
+const AccountPage = lazy(() => import('../features/account/AccountPage').then((m) => m.AccountPage));
+const LoginPage = lazy(() => import('../features/account/LoginPage').then((m) => m.LoginPage));
 
 export function App() {
   return (
@@ -28,6 +31,8 @@ export function App() {
           <Route path="/saved" component={SavedPage} />
           <Route path="/search" component={SearchPage} />
           <Route path="/settings" component={SettingsPage} />
+          <Route path="/login" component={LoginPage} />
+          <Route path="/account" component={AccountPage} />
           <Route default component={NotFound} />
         </Router>
       </AppShell>

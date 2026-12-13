@@ -39,7 +39,11 @@ export default defineConfig({
       }
     })
   ],
-  preview: { headers: securityHeaders },
+  preview: {
+    headers: securityHeaders,
+    // E2E đồng bộ: PocketBase chạy cục bộ, đi qua cùng origin để CSP connect-src 'self' cho phép.
+    proxy: process.env.E2E_PB_PORT ? { '/pb': { target: `http://127.0.0.1:${process.env.E2E_PB_PORT}`, rewrite: (p) => p.replace(/^\/pb/, '') } } : undefined
+  },
   test: {
     environment: 'happy-dom',
     include: ['src/**/*.test.{ts,tsx}', 'deploy/**/*.test.ts']

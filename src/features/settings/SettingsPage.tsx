@@ -11,6 +11,8 @@ import { canInstall, offerOpen } from '../install/install';
 import { PageHeader, Segmented } from '../../core/ui/parts';
 import { ACCENTS } from '../../core/ui/tokens';
 import { resolvedTheme } from '../../core/ui/theme';
+import { account, accountEnabled } from '../account/store';
+import { syncShort } from '../account/status';
 
 const THEME_KEYS: readonly ThemeChoice[] = ['light', 'sepia', 'dark', 'auto'];
 const READER_THEMES: readonly ReaderTheme[] = ['auto', 'light', 'sepia', 'dark'];
@@ -53,6 +55,18 @@ export function SettingsPage() {
     <>
       <PageHeader title={t('nav.settings')} />
       <div class="settings">
+        {accountEnabled && (
+          <a class="card switch-row account-row" href={account.value ? '/account' : '/login'}>
+            <span class="icon-tile" aria-hidden="true">
+              <Icon name={account.value ? 'cloud' : 'user'} />
+            </span>
+            <span class="choice-text">
+              <span class="choice-title">{t('account.row')}</span>
+              <span class="choice-meta">{account.value ? `${account.value.email} · ${syncShort.value}` : t('account.rowHint')}</span>
+            </span>
+            <Icon name="chevron" />
+          </a>
+        )}
         <h2 class="section-title">{t('settings.appearance')}</h2>
         <section class="card stack">
           <div class="field">

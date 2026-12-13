@@ -9,7 +9,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const BIN = process.env.PB_BIN;
-const MIGRATIONS = join(dirname(fileURLToPath(import.meta.url)), '..', 'pb_migrations');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const MIGRATIONS = join(ROOT, 'pb_migrations');
 const PORT = 18000 + Math.floor(Math.random() * 1000);
 const BASE = `http://127.0.0.1:${PORT}`;
 const ADMIN = { email: 'admin@test.local', password: 'admin-pass-1234567' };
@@ -44,7 +45,7 @@ describe('PocketBase API rules', { skip: !BIN && 'cần PB_BIN' }, () => {
     const args = ['--dir', join(dir, 'pb_data'), '--migrationsDir', MIGRATIONS];
     execFileSync(BIN, ['migrate', 'up', ...args], { stdio: 'ignore' });
     execFileSync(BIN, ['superuser', 'upsert', ADMIN.email, ADMIN.password, ...args], { stdio: 'ignore' });
-    server = spawn(BIN, ['serve', `--http=127.0.0.1:${PORT}`, ...args], { stdio: 'ignore' });
+    server = spawn(BIN, ['serve', `--http=127.0.0.1:${PORT}`, '--hooksDir', join(ROOT, 'pb_hooks'), '--dev=false', ...args], { stdio: 'ignore' });
     for (let i = 0; i < 100; i++) {
       try {
         if ((await fetch(`${BASE}/api/health`)).ok) break;

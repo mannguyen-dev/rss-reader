@@ -11,11 +11,13 @@ RUN apk add --no-cache ca-certificates \
   && chown pb:pb /pb/pb_data
 COPY --from=build /out/base /pb/pocketbase
 COPY pb_migrations /pb/pb_migrations
+COPY pb_hooks /pb/pb_hooks
 USER pb
 WORKDIR /pb
 # Dữ liệu (SQLite + file) nằm trong volume /pb/pb_data: cần backup.
 VOLUME /pb/pb_data
 EXPOSE 8090
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 CMD wget -qO- http://127.0.0.1:8090/api/health || exit 1
+# GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET: bật đăng nhập Google (pb_hooks/google.pb.js).
 # PB_ORIGINS: domain của app (CORS). PB_ENCRYPTION_KEY (32 ký tự): mã hoá cài đặt (khoá OAuth) trong DB.
-CMD ["sh", "-c", "exec /pb/pocketbase serve --http=0.0.0.0:8090 --dir=/pb/pb_data --migrationsDir=/pb/pb_migrations --automigrate=false --dev=false --origins=\"${PB_ORIGINS:?PB_ORIGINS is required}\" ${PB_ENCRYPTION_KEY:+--encryptionEnv=PB_ENCRYPTION_KEY}"]
+CMD ["sh", "-c", "exec /pb/pocketbase serve --http=0.0.0.0:8090 --dir=/pb/pb_data --migrationsDir=/pb/pb_migrations --hooksDir=/pb/pb_hooks --hooksWatch=false --automigrate=false --dev=false --origins=\"${PB_ORIGINS:?PB_ORIGINS is required}\" ${PB_ENCRYPTION_KEY:+--encryptionEnv=PB_ENCRYPTION_KEY}"]

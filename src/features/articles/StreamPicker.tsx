@@ -6,6 +6,7 @@ import { Sheet } from '../../core/ui/Sheet';
 import { feeds, folders, stats } from '../feeds/store';
 import { FeedAvatar } from '../feeds/parts';
 import { resolveStream, streamUnread, type StreamDef } from './streams';
+import { syncShort } from '../account/status';
 
 const SMART: readonly { stream: string; icon: IconName }[] = [
   { stream: '', icon: 'list' },
@@ -41,7 +42,7 @@ export function StreamPicker({ current, onClose }: { current: StreamDef; onClose
   const chosenTitle = chosen.titleKey ? t(chosen.titleKey) : (chosen.title ?? '');
   return (
     <Sheet title={t('picker.title')} onClose={onClose}>
-      <p class="sheet-text">{t('sync.local')}</p>
+      <p class="sheet-text">{syncShort.value}</p>
       <div role="radiogroup" aria-label={t('picker.title')} class="picker-list">
         {smart.map((s) => (
           <Row key={s.def.id} def={s.def} icon={s.icon} selected={chosen.id === s.def.id} onSelect={() => pick(s.def)} />

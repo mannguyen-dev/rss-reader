@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-Phase 4 — Build loop · Bước 3.4 xong (S9–S10), chờ duyệt Bước 3.5
+Phase 4 — Build loop · Bước 3.5 xong (S11–S13), chờ duyệt Phase 5 (Harden → G3)
 
 ## Gates
 - [x] G1 — PRD duyệt (tính năng duyệt 2026-12-12; PRD viết lại từ các quyết định đã duyệt)
@@ -46,15 +46,19 @@ Phase 4 — Build loop · Bước 3.4 xong (S9–S10), chờ duyệt Bước 3.5
   - Thẻ bài MXH (ảnh đại diện, tên, handle, nhãn nền tảng, ảnh; không có số like/upvote), lọc theo nền tảng trong dòng Mạng xã hội; bình luận Reddit tải từ RSS của bài khi mở (không lưu máy, lỗi/offline có báo và thử lại); bảng "Thêm từ nền tảng phổ biến" cho 12 nền tảng (kiểm tra ô nhập, xem trước URL RSS, Reddit chọn Nổi bật/Mới/Top tuần, Hacker News chọn mục qua hnrss.org).
 
 ### Bước 3.5 — Tài khoản & đồng bộ
-- [ ] **S11 — PocketBase: collections + API rules + Dockerfile + test quyền.** → US-6
-- [ ] **S12 — Đăng nhập email/Google, gộp dữ liệu lần đầu, màn Tài khoản.** → US-6
-- [ ] **S13 — Sync engine: outbox, pull, realtime, xung đột.** → US-6
+- [x] **S11 — PocketBase: collections + API rules + Dockerfile + test quyền.** → US-6
+  - 6 collection (folders, feeds, item_states, watermarks, settings, devices), rule chỉ chủ sở hữu, cấm đổi owner, cascade khi xoá tài khoản, rate limit, batch ≤ 50; 10 test quyền trên PocketBase thật (CI job `pocketbase`). Preview: https://rivo-pb.mndev.io (app `rivo-pb-preview`, volume `rivo-pb-data`).
+- [x] **S12 — Đăng nhập email/Google, gộp dữ liệu lần đầu, màn Tài khoản.** → US-6
+  - `/login` (email + mật khẩu, Google khi server có `GOOGLE_CLIENT_ID/SECRET`), lỗi hiển thị theo i18n; lần đầu: sao lưu JSON → tự chọn nếu một bên trống, không thì hỏi Gộp / Dùng dữ liệu tài khoản; `/account`: trạng thái đồng bộ + Đồng bộ ngay, số liệu, thiết bị (đăng xuất từng máy), xuất OPML + JSON, tải bản sao lưu, đăng xuất (giữ dữ liệu máy), xoá tài khoản (xác nhận). SDK tải lười (ADR-015).
+- [x] **S13 — Sync engine: outbox, pull, realtime, xung đột.** → US-6
+  - Kéo theo con trỏ `updated`, đẩy theo lô với id cố định, realtime, bản sửa sau thắng (bỏ thay đổi chờ gửi cũ hơn), gộp nguồn trùng URL, bỏ qua bản ghi server từ chối, lỗi mạng giữ outbox; e2e 3 trình duyệt với PocketBase thật.
 
 ### Phase 5–6
 - [ ] Harden theo `docs/SECURITY.md` + `docs/RELEASE.md` → G3
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Bước 3.5: S11 PocketBase (schema, rule, Docker, 10 test quyền, deploy rivo-pb.mndev.io), S12 đăng nhập/gộp/màn Tài khoản, S13 engine đồng bộ. 176 unit + 34 proxy + 10 quyền PB + 48 e2e xanh (có e2e đồng bộ 3 máy). Còn: bật Google (cần OAuth client), backup volume PB, rate limit sau Cloudflare (IP).
 - 2026-12-13 — Bước 3.4: S9 video/podcast/mini player, S10 mạng xã hội + bình luận Reddit + thêm từ nền tảng. 148 unit test + 34 test proxy + 47 e2e xanh (1 bỏ qua có chủ đích). Deploy lại preview.
 - 2026-12-12 — Bước 3.3: S4–S8 (quản lý nguồn + OPML, danh sách bài + vuốt, màn đọc, đã lưu/tìm kiếm/offline/cài app, cài đặt đọc + hạn giữ bài). 134 unit test + 34 test proxy + 39 e2e xanh (1 bỏ qua có chủ đích). JS ~59 KB gzip. Deploy lại preview.
 - 2026-12-12 — Bước 3.2: S1 IndexedDB, S2 feed engine, S3 CORS proxy (deploy preview rivo-proxy.mndev.io, tải thật HN + YouTube OK, chặn 169.254.169.254/localhost). 112 unit test + 34 test proxy xanh. Test feed chạy dưới jsdom (ADR-011).
@@ -73,7 +77,11 @@ Bước 3.5 (chờ duyệt): S11 PocketBase (collections, API rules, test quyề
 
 ## Known issues / Tech debt
 - Chưa chốt domain chính thức cho app, proxy, PocketBase (preview đang dùng rivo-preview.mndev.io).
-- Outbox ghi cả khi chưa đăng nhập → S13 cần gộp/xoá mục trùng và không đẩy khi chưa có tài khoản.
+- Đồng bộ: đăng xuất máy khác là đăng xuất mềm (JWT còn hạn vẫn dùng được tới khi hết hạn); lần gộp đầu gửi toàn bộ trạng thái bài (nhiều lô 50).
+- Google đăng nhập chưa bật trên preview: cần OAuth client Google (redirect `https://rivo-pb.mndev.io/api/oauth2-redirect`) + `GOOGLE_CLIENT_ID/SECRET` trong env Coolify của `rivo-pb-preview`.
+- PocketBase sau Cloudflare + Traefik: rate limit có thể tính theo IP edge của Cloudflare (X-Forwarded-For phải cùng) → Harden: dùng `CF-Connecting-IP` và chỉ nhận từ dải IP Cloudflare.
+- Volume `rivo-pb-data` chưa có backup định kỳ (Harden/Release).
+- Ghi IndexedDB là lạc quan: tải lại trang ngay sau khi bấm (trong vài ms) có thể mất thao tác đó.
 - Trong container cloud không có Docker daemon → Dockerfile proxy chỉ kiểm tra qua build của Coolify.
 - Reddit chặn IP máy chủ (429/404) nên proxy không tải được feed Reddit. Feed và bình luận Reddit chỉ chạy khi trình duyệt tải thẳng được (Reddit có gửi CORS cho .rss tuỳ thời điểm); lỗi thì hiện thông báo + nút mở Reddit. Chưa có cách khác không cần RSSHub.
 - Bình luận Reddit không lưu offline; Hacker News mục Mới/Hay nhất/Ask/Show dùng hnrss.org (dịch vụ bên thứ ba, không phải RSSHub).

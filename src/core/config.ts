@@ -12,3 +12,6 @@ function httpsUrl(raw: string | undefined): string | undefined {
 
 /** CORS proxy (S3). Không đặt thì feed bị chặn CORS sẽ báo lỗi mạng. */
 export const PROXY_URL = httpsUrl(import.meta.env.VITE_PROXY_URL);
+
+/** PocketBase (S11). Không đặt thì app chỉ chạy trên máy, ẩn đăng nhập. */
+export const PB_URL = httpsUrl(import.meta.env.VITE_PB_URL);

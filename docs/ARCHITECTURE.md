@@ -95,7 +95,7 @@ Mọi bản ghi có `created`/`updated` (autodate của server, index (owner, up
 ## Luồng chính
 - **Tải feed:** fetch trực tiếp với `cache: 'no-cache'` (trình duyệt tự gửi request có điều kiện từ HTTP cache; không tự thêm If-None-Match vì header đó gây preflight CORS) → nếu lỗi mạng/CORS thì gọi proxy và nhớ `viaProxy = true` cho lần sau → parse → sanitize → ghi `articles` (bỏ trùng theo id) → cập nhật trạng thái nguồn. Lỗi: thử lại giãn dần 1 → 24 giờ; lỗi 404/410 thì dò lại trang chủ để gợi ý URL mới.
 - **Làm mới:** khi mở app, kéo xuống để làm mới, và định kỳ khi app đang mở (mặc định 30 phút). Giới hạn 4 request song song.
-- **Đồng bộ:** mỗi thay đổi ghi IndexedDB và thêm vào `outbox` → đẩy theo lô khi online → pull bản ghi có `updated > syncCursor` → realtime subscribe để nhận thay đổi gần như tức thì. Lần đăng nhập đầu: Gộp hoặc Dùng dữ liệu tài khoản (sao lưu JSON trước).
+- **Đồng bộ (ADR-015):** mỗi thay đổi ghi IndexedDB và thêm vào `outbox` → ~1,5 giây sau (hoặc khi có mạng lại / quay lại app) engine kéo bản ghi có `updated >= cursor` theo từng collection (`applyRemote`: không tạo outbox, `clientUpdatedAt` lớn hơn thắng, bỏ thay đổi chờ gửi cũ hơn) rồi đẩy outbox (gộp theo bản ghi, upsert theo lô 50, id cố định) → realtime subscribe để nhận thay đổi gần như tức thì. Lần đăng nhập đầu: sao lưu JSON vào `meta` → máy trống thì dùng dữ liệu tài khoản, tài khoản trống thì đẩy dữ liệu máy, cả hai có dữ liệu thì hỏi Gộp (đã đọc/đã lưu ở đâu cũng giữ, nguồn trùng URL gộp một) hoặc Dùng dữ liệu tài khoản. Không đăng nhập thì outbox được dọn khi mở app.
 - **Offline:** service worker cache app shell (precache) và ảnh bài (runtime cache có giới hạn). Dữ liệu bài nằm ở IndexedDB nên không cần cache API.
 
 ## Routes (client, preact-iso)

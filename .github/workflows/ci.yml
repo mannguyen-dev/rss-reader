@@ -57,6 +57,12 @@ jobs:
         with:
           node-version: lts/*
           cache: pnpm
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+          cache: false
+      # PocketBase thật cho e2e/sync.spec.ts (đồng bộ giữa nhiều máy).
+      - run: CGO_ENABLED=0 GOBIN=$RUNNER_TEMP/pb go install ganigeorgiev.com/pocketbase/pocketbase/examples/base@v$(grep -oP 'PB_VERSION=\K[0-9.]+' pocketbase/Dockerfile)
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - run: PB_BIN=$RUNNER_TEMP/pb/base pnpm test:e2e

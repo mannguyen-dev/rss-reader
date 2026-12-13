@@ -18,7 +18,7 @@ export default tseslint.config(
   },
   {
     // Migration chạy trong JSVM của PocketBase (goja), các hàm này do PocketBase cung cấp.
-    files: ['pocketbase/pb_migrations/**/*.js'],
-    languageOptions: { globals: { migrate: 'readonly', Collection: 'readonly', Record: 'readonly', $os: 'readonly', $app: 'readonly' } }
+    files: ['pocketbase/pb_migrations/**/*.js', 'pocketbase/pb_hooks/**/*.js'],
+    languageOptions: { globals: { migrate: 'readonly', Collection: 'readonly', Record: 'readonly', $os: 'readonly', $app: 'readonly', onBootstrap: 'readonly' } }
   }
 );

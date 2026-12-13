@@ -2,6 +2,13 @@
 
 <!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
 
+## ADR-015 — SDK `pocketbase` 0.29 tải lười; đồng bộ id cố định + bản sửa sau thắng  (2026-12-13)
+- Bối cảnh: cần đăng nhập email/Google, đẩy/kéo/realtime với PocketBase; app phải chạy đủ khi không đăng nhập.
+- Quyết định: dùng SDK chính thức `pocketbase` 0.29.0 (đã có trong stack G2), chỉ `import()` khi mở màn đăng nhập hoặc đã có phiên (chunk ~11 KB gzip). Engine đồng bộ (`core/sync`) không phụ thuộc SDK, test bằng server giả. Id bản ghi server = SHA-256(owner, collection, khoá) → upsert theo lô (≤ 50) không cần tra trước. Kéo theo con trỏ `updated >= cursor`; xung đột: `clientUpdatedAt` lớn hơn thắng, thay đổi chờ gửi cũ hơn bị bỏ. Nguồn trùng URL khác id được gộp về id của tài khoản.
+- Đăng xuất máy khác = xoá bản ghi `devices`; máy đó tự đăng xuất (qua realtime hoặc lần mở app sau). Token JWT vẫn hợp lệ tới khi hết hạn (đăng xuất mềm).
+- Phương án đã loại: tự viết client REST (phải tự làm OAuth2 popup + SSE realtime); CRDT (quá nặng cho dữ liệu đơn giản).
+- Hệ quả: lần gộp đầu gửi toàn bộ trạng thái bài (nhiều lô); Google cần `GOOGLE_CLIENT_ID/SECRET` trong env PocketBase (hook `pb_hooks/google.pb.js`).
+
 ## ADR-014 — PocketBase 0.43.1 build từ mã nguồn qua Go module proxy  (2026-12-13)
 - Bối cảnh: PocketBase đã chuyển khỏi GitHub; module mới là `ganigeorgiev.com/pocketbase/pocketbase` (theo pocketbase.io), file zip tải từ ganigeorgiev.com. Không có image Docker chính thức.
 - Quyết định: Dockerfile nhiều bước `go install …/examples/base@v0.43.1` (Go 1.27, CGO tắt) qua proxy.golang.org, checksum do sum.golang.org xác minh; image chạy alpine 3.25, user không phải root, `--dev=false`, `--automigrate=false`, CORS chỉ domain app (`PB_ORIGINS`), mã hoá cài đặt bằng `PB_ENCRYPTION_KEY`.

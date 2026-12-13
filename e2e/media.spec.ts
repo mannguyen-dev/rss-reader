@@ -87,7 +87,7 @@ test('podcast: phát, tua, tốc độ, mini player khi rời màn, nhớ vị t
   const mini = page.getByRole('region', { name: 'Trình phát nhỏ' });
   await expect(mini).toContainText('Tập 43: Định giá');
   await mini.getByRole('button', { name: 'Tạm dừng' }).click();
-  await expect(mini.getByRole('button', { name: 'Phát' })).toBeVisible();
+  await expect(mini.getByRole('button', { name: 'Phát', exact: true })).toBeVisible();
   await expect(page.locator('.card-wrap').first()).toContainText(/Còn [12] phút/);
   await mini.getByRole('button', { name: 'Tắt trình phát' }).click();
   await expect(mini).toBeHidden();
