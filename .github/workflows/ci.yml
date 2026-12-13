@@ -45,7 +45,7 @@ jobs:
         with:
           node-version: lts/*
       - run: CGO_ENABLED=0 GOBIN=$RUNNER_TEMP/pb go install ganigeorgiev.com/pocketbase/pocketbase/examples/base@v$(grep -oP 'PB_VERSION=\K[0-9.]+' pocketbase/Dockerfile)
-      - run: PB_BIN=$RUNNER_TEMP/pb/base node --test pocketbase/test/rules.test.mjs
+      - run: PB_BIN=$RUNNER_TEMP/pb/base node --test pocketbase/test/rules.test.mjs pocketbase/test/backups.test.mjs
 
   e2e:
     runs-on: ubuntu-latest

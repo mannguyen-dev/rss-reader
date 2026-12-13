@@ -26,7 +26,11 @@
 
 ## Backup & restore PocketBase
 - Tự động: 03:17 UTC hằng ngày, giữ 7 bản, trong `pb_data/backups` (cùng volume `rivo-pb-data`).
-- **Chưa có bản ngoài máy chủ**: cấu hình S3 (Cài đặt → Backups → S3 trong trang admin `/_/`) trước khi lên production.
+- **Bản ngoài máy chủ (Cloudflare R2)**: hook `pocketbase/pb_hooks/backups.pb.js` bật S3 khi app `rivo-pb` có đủ env:
+  `BACKUP_S3_ENDPOINT` (`https://<account-id>.r2.cloudflarestorage.com`), `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` (tuỳ chọn `BACKUP_S3_REGION`, mặc định `auto`).
+  Khi bật, backup hằng ngày và backup thủ công đều lên R2 (giữ 7 bản), không còn lưu trong volume.
+  Thiết lập R2: tạo bucket riêng tư `rivo-backups` → R2 → Manage API tokens → token *Object Read & Write* chỉ cho bucket đó → dán 4 giá trị vào env Coolify (đánh dấu secret) → redeploy `rivo-pb` → admin `/_/` → Settings → Backups → "Test S3 connection" và "Initialize new backup".
+  Bỏ 4 biến thì hook không đụng vào cấu hình (cấu hình đã lưu vẫn còn; tắt trong admin nếu cần).
 - Thủ công: admin `/_/` → Settings → Backups → "Initialize new backup"; tải file zip về.
 - Restore: admin `/_/` → Backups → chọn bản → Restore (PocketBase tự khởi động lại). Đã thử cục bộ: tạo backup → xoá dữ liệu → restore → dữ liệu trở lại (2026-12-13).
 - Restore từ file ngoài: upload zip trong trang Backups rồi Restore.
