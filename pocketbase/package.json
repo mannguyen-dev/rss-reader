@@ -1,0 +1,8 @@
+{
+  "name": "rivo-pocketbase",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/rules.test.mjs"
+  }
+}

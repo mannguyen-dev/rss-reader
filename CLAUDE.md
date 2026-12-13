@@ -27,9 +27,11 @@ Trả lời người dùng bằng tiếng Việt, ngắn gọn, ưu tiên bảng
 - Cài đặt: `pnpm install`
 - Dev: `pnpm dev`
 - Lint: `pnpm lint` · Typecheck: `pnpm typecheck`
-- Test: `pnpm test` · E2E: `pnpm test:e2e`
+- Test: `pnpm test` · E2E: `pnpm test:e2e` (trong container cloud: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm test:e2e`; thêm `PB_BIN=<pocketbase>` để chạy e2e đồng bộ)
 - Build: `pnpm build` · Xem bản build: `pnpm preview`
-- Proxy: `pnpm --dir proxy test` · `node proxy/server.mjs`
+- Proxy (từ S3): `pnpm --dir proxy test` · `node proxy/server.mjs`
+- PocketBase (từ S11): `PB_BIN=<pocketbase> node --test pocketbase/test/rules.test.mjs pocketbase/test/backups.test.mjs` (build: `go install ganigeorgiev.com/pocketbase/pocketbase/examples/base@v0.43.1`)
+- Icon PWA: sửa `public/icons/favicon.svg` rồi `node scripts/gen-icons.mjs` · Ảnh OG: sửa `scripts/og.html` rồi `node scripts/gen-og.mjs`
 
 ## Definition of Done (mọi task)
 - [ ] Acceptance criteria đạt, có test tương ứng

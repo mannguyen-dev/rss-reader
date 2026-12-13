@@ -1,0 +1,16 @@
+# Cập nhật dependency hằng tuần; gom các bản vá nhỏ thành một PR để dễ duyệt.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      minor-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directories: [/, /proxy, /pocketbase]
+    schedule: { interval: weekly }

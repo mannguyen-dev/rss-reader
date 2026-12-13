@@ -1,8 +1,8 @@
-# CI mẫu cho dự án Node/TypeScript dùng pnpm. Điều chỉnh ở Phase 2 theo stack thực tế.
+# CI: lint + typecheck + unit test + audit + secret scan, rồi e2e (Playwright) trên bản build.
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
   pull_request:
 
 permissions:
@@ -24,11 +24,28 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm --dir proxy test
+      - run: pnpm build
       - run: pnpm audit --audit-level=high
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  pocketbase:
+    # Test API rules (chặn IDOR) trên PocketBase thật, build từ Go module proxy như Dockerfile.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - run: CGO_ENABLED=0 GOBIN=$RUNNER_TEMP/pb go install ganigeorgiev.com/pocketbase/pocketbase/examples/base@v$(grep -oP 'PB_VERSION=\K[0-9.]+' pocketbase/Dockerfile)
+      - run: PB_BIN=$RUNNER_TEMP/pb/base node --test pocketbase/test/rules.test.mjs pocketbase/test/backups.test.mjs
 
   e2e:
     runs-on: ubuntu-latest
@@ -40,6 +57,12 @@ jobs:
         with:
           node-version: lts/*
           cache: pnpm
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+          cache: false
+      # PocketBase thật cho e2e/sync.spec.ts (đồng bộ giữa nhiều máy).
+      - run: CGO_ENABLED=0 GOBIN=$RUNNER_TEMP/pb go install ganigeorgiev.com/pocketbase/pocketbase/examples/base@v$(grep -oP 'PB_VERSION=\K[0-9.]+' pocketbase/Dockerfile)
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps
-      - run: pnpm test:e2e
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: PB_BIN=$RUNNER_TEMP/pb/base pnpm test:e2e

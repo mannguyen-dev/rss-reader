@@ -2,6 +2,63 @@
 
 <!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
 
+## ADR-018 — Theo dõi lỗi bằng Sentry (`@sentry/browser` 11.27.0, `@sentry/vite-plugin` 11.27.0)  (2026-12-13)
+- Bối cảnh: production cần biết khi app lỗi trên máy người dùng; tự viết client gửi envelope Sentry dễ sai và khó bảo trì.
+- Quyết định: chỉ bật khi có `VITE_SENTRY_DSN` lúc build; SDK tải lười, chỉ import `init` + `breadcrumbsIntegration` (~29 KB gzip, không vào bundle chính). Không tracing, không replay, `dataCollection` tắt user/cookie/header/body/query; bỏ breadcrumb fetch/xhr/console; `beforeSend` thay URL bằng tên miền, bỏ query trang app. Người dùng tắt được trong Cài đặt → Dữ liệu (riêng từng máy). Source map chỉ tạo khi có `SENTRY_AUTH_TOKEN` + `SENTRY_ORG` + `SENTRY_PROJECT` lúc build, upload rồi xoá khỏi `dist`. Chưa gắn Sentry cho proxy và PocketBase (lỗi ở đó xem log Coolify).
+- Hệ quả: thêm Sentry vào danh sách bên thứ ba trong Chính sách quyền riêng tư; project Sentry phải bật "Prevent Storing of IP Addresses".
+
+## ADR-017 — Tải toàn bài bằng `@mozilla/readability` 0.6.0 trên máy người dùng  (2026-12-13)
+- Bối cảnh: nhiều báo (Tuổi Trẻ…) chỉ gửi tóm tắt trong RSS; người dùng muốn đọc toàn bài trong app và offline.
+- Quyết định: tải trang gốc qua proxy sẵn có, tách nội dung bằng Readability (thư viện chế độ đọc của Firefox, Apache-2.0, chunk tải lười ~11 KB gzip), ưu tiên thân bài `itemprop="articleBody"` (schema.org) nếu trang có, tự đổi URL tương đối thành tuyệt đối, rồi DOMPurify trước khi lưu và khi hiển thị. Toàn bài chỉ lưu trên máy; tuỳ chọn theo nguồn (`fullText`: khi mở / tải trước trên Wi-Fi, tối đa 20 bài mỗi lần làm mới) được đồng bộ. Fetcher giải mã theo charset của trang.
+- Phương án loại: tách trên proxy (chạy HTML lạ trên server, tốn tài nguyên), quy tắc riêng từng trang (dễ hỏng), nhúng iframe (báo chặn, không offline).
+- Hệ quả: trang cần đăng nhập / chỉ hiện bằng JavaScript không tách được → báo lỗi + mở bài gốc. Mỗi bài thêm một lượt qua proxy (giới hạn 60/phút/IP).
+
+## ADR-016 — Harden: IP thật sau Cloudflare, HSTS, backup PocketBase tự động  (2026-12-13)
+- Bối cảnh: mọi dịch vụ đứng sau Cloudflare + Traefik; rate limit theo X-Forwarded-For gộp người dùng theo IP edge, proxy lấy mục đầu XFF (client tự đặt được).
+- Quyết định: proxy và PocketBase lấy IP từ `CF-Connecting-IP`, không có thì mục cuối XFF. Thêm HSTS (1 năm) cho cả 3 dịch vụ. PocketBase backup hằng ngày, giữ 7 bản (migration `1765670400_harden.js`).
+- Hệ quả: nếu origin nhận traffic không qua Cloudflare thì header có thể bị giả để né rate limit → đã khoá bằng Traefik `ipAllowList` dải IP Cloudflare cho từng app Rivo (`scripts/cf-allowlist.py`, OPERATIONS.md) thay vì firewall máy chủ (không đụng Coolify/app khác trên cùng server). Backup cùng volume cho tới khi cấu hình S3.
+
+## ADR-015 — SDK `pocketbase` 0.29 tải lười; đồng bộ id cố định + bản sửa sau thắng  (2026-12-13)
+- Bối cảnh: cần đăng nhập email/Google, đẩy/kéo/realtime với PocketBase; app phải chạy đủ khi không đăng nhập.
+- Quyết định: dùng SDK chính thức `pocketbase` 0.29.0 (đã có trong stack G2), chỉ `import()` khi mở màn đăng nhập hoặc đã có phiên (chunk ~11 KB gzip). Engine đồng bộ (`core/sync`) không phụ thuộc SDK, test bằng server giả. Id bản ghi server = SHA-256(owner, collection, khoá) → upsert theo lô (≤ 50) không cần tra trước. Kéo theo con trỏ `updated >= cursor`; xung đột: `clientUpdatedAt` lớn hơn thắng, thay đổi chờ gửi cũ hơn bị bỏ. Nguồn trùng URL khác id được gộp về id của tài khoản.
+- Đăng xuất máy khác = xoá bản ghi `devices`; máy đó tự đăng xuất (qua realtime hoặc lần mở app sau). Token JWT vẫn hợp lệ tới khi hết hạn (đăng xuất mềm).
+- Phương án đã loại: tự viết client REST (phải tự làm OAuth2 popup + SSE realtime); CRDT (quá nặng cho dữ liệu đơn giản).
+- Hệ quả: lần gộp đầu gửi toàn bộ trạng thái bài (nhiều lô); Google cần `GOOGLE_CLIENT_ID/SECRET` trong env PocketBase (hook `pb_hooks/google.pb.js`).
+
+## ADR-014 — PocketBase 0.43.1 build từ mã nguồn qua Go module proxy  (2026-12-13)
+- Bối cảnh: PocketBase đã chuyển khỏi GitHub; module mới là `ganigeorgiev.com/pocketbase/pocketbase` (theo pocketbase.io), file zip tải từ ganigeorgiev.com. Không có image Docker chính thức.
+- Quyết định: Dockerfile nhiều bước `go install …/examples/base@v0.43.1` (Go 1.27, CGO tắt) qua proxy.golang.org, checksum do sum.golang.org xác minh; image chạy alpine 3.25, user không phải root, `--dev=false`, `--automigrate=false`, CORS chỉ domain app (`PB_ORIGINS`), mã hoá cài đặt bằng `PB_ENCRYPTION_KEY`.
+- Lược đồ + API rules nằm trong `pocketbase/pb_migrations/` (JS migration); superuser đầu tiên lấy từ env Coolify. Test quyền chạy trên PocketBase thật trong CI (job `pocketbase`).
+- Hệ quả: build image lâu hơn (~1 phút); nâng cấp = đổi `PB_VERSION`. Volume `/pb/pb_data` cần backup.
+
+## ADR-013 — Tự host font Inter + Source Serif 4 qua @fontsource-variable  (2026-12-12)
+- Bối cảnh: thiết kế dùng Inter (giao diện) và Source Serif 4 (nội dung bài). CSP `font-src 'self'` không cho tải Google Fonts, và app phải đọc được offline.
+- Quyết định: `@fontsource-variable/inter` 5.3 và `@fontsource-variable/source-serif-4` 5.3 (OFL-1.1). Font được Vite đóng gói cùng app; service worker chỉ precache bộ ký tự latin, latin-ext, vietnamese (~300 KB), bộ cyrillic/greek tải khi cần theo `unicode-range`.
+- Phương án đã loại: Google Fonts (vi phạm CSP, lộ IP người đọc cho bên thứ ba, không offline); tự tải file woff2 vào repo (khó cập nhật).
+- Hệ quả: thêm ~300 KB vào precache lần cài đầu. Font hệ thống vẫn là dự phòng.
+
+## ADR-012 — Cho phép script Cloudflare Web Analytics trong CSP  (2026-12-12)
+- Bối cảnh: Cloudflare tự chèn `beacon.min.js` vào domain; CSP `script-src 'self'` chặn nên báo lỗi console.
+- Quyết định (người dùng chọn): thêm `https://static.cloudflareinsights.com` vào `script-src`. Beacon gửi về `cloudflareinsights.com` đã nằm trong `connect-src https:`.
+- Phương án đã loại: tắt Web Analytics cho zone.
+- Hệ quả: thêm một nguồn script bên thứ ba (Cloudflare) được tin; số liệu truy cập đi qua Cloudflare. Xem lại khi phát hành (G3).
+
+## ADR-011 — Thư viện cho S1–S2: idb, dompurify, fake-indexeddb, jsdom  (2026-12-12)
+- Bối cảnh: S1 cần IndexedDB có kiểu và test được trong Node; S2 cần sanitize HTML và test parser/sanitizer đúng như trình duyệt.
+- Quyết định: `idb` 8 (wrapper Promise ~1 KB, đã chọn ở kiến trúc), `dompurify` 3.5 (ADR-003). Dev: `fake-indexeddb` 6 cho test store; `jsdom` 31 làm môi trường test cho `src/core/feed` (`// @vitest-environment jsdom`), vì happy-dom cho kết quả DOMPurify sai (mất phần tử đầu) — không tin được cho test bảo mật.
+- Phương án đã loại: chạy test sanitize trong Playwright — chậm, khó debug; giữ happy-dom cho các test UI còn lại vì nhanh hơn.
+- Hệ quả: test feed chạy dưới jsdom; e2e trên Chromium vẫn là lớp kiểm tra cuối.
+
+## ADR-009 — TypeScript 6.0 thay vì 7.0  (2026-12-12)
+- Bối cảnh: TypeScript 7.0 (bản viết lại bằng Go) đã ra, nhưng typescript-eslint 8.75 chỉ hỗ trợ TS < 6.1.
+- Quyết định: dùng `typescript@~6.0.3`; nâng lên 7 khi typescript-eslint hỗ trợ.
+- Hệ quả: không ảnh hưởng code; chỉ đổi phiên bản trong package.json.
+
+## ADR-010 — Tuỳ chọn giao diện tạm lưu localStorage  (2026-12-12)
+- Bối cảnh: cần đọc ngôn ngữ/chủ đề đồng bộ ngay khi khởi động để không nháy màu; IndexedDB là bất đồng bộ.
+- Quyết định: `rivo.prefs` trong localStorage (đã validate khi đọc); S1 ghi thêm vào store `settings` để đồng bộ tài khoản.
+- Hệ quả: localStorage là bản đệm khởi động, IndexedDB là nguồn sự thật từ S1.
+
 ## ADR-008 — Chỉ hỗ trợ nền tảng có RSS sẵn trong v1  (2026-12-12)
 - Bối cảnh: Facebook, Instagram, X, Threads, Telegram không có RSS công khai.
 - Quyết định: v1 chỉ hỗ trợ Reddit, YouTube, Mastodon, Bluesky, Medium, Substack, WordPress, Blogger, Tumblr, GitHub, Hacker News, DEV. Không hiện số like/upvote.

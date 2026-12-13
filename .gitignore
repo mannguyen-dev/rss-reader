@@ -8,3 +8,6 @@ coverage/
 playwright-report/
 __pycache__/
 .venv/
+dev-dist/
+test-results/
+*.tsbuildinfo
