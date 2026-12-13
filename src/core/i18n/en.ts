@@ -177,7 +177,6 @@ export const en: Messages = {
   'common.undo': 'Undo',
   'picker.title': 'Choose a stream',
   'picker.folders': 'Folders',
-  'picker.go': 'View {title}',
   'picker.feeds': 'Sources without folder',
   'reader.back': 'Back to list',
   'reader.display': 'Display options',

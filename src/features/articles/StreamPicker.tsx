@@ -1,4 +1,3 @@
-import { useState } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import { t } from '../../core/i18n';
 import { Icon, type IconName } from '../../core/ui/Icon';
@@ -30,22 +29,20 @@ function Row({ def, icon, avatar, selected, onSelect }: { def: StreamDef; icon?:
 /** Bảng chọn dòng tin (mobile/tablet): dòng thông minh, thư mục, nguồn lẻ. */
 export function StreamPicker({ current, onClose }: { current: StreamDef; onClose: () => void }) {
   const { route } = useLocation();
-  const [chosen, setChosen] = useState<StreamDef>(current);
   const smart = SMART.map((s) => ({ ...s, def: resolveStream(s.stream, undefined, feeds.value, folders.value)! }));
   const folderDefs = folders.value.map((f) => resolveStream('folder', f.id, feeds.value, folders.value)!);
   const loose = feeds.value.filter((f) => !f.folderId);
-  const pick = (def: StreamDef) => setChosen(def);
-  const go = () => {
+  // Chọn là mở luôn, không cần bước xác nhận.
+  const pick = (def: StreamDef) => {
     onClose();
-    route(chosen.href);
+    if (def.href !== current.href) route(def.href);
   };
-  const chosenTitle = chosen.titleKey ? t(chosen.titleKey) : (chosen.title ?? '');
   return (
     <Sheet title={t('picker.title')} onClose={onClose}>
       <p class="sheet-text">{syncShort.value}</p>
       <div role="radiogroup" aria-label={t('picker.title')} class="picker-list">
         {smart.map((s) => (
-          <Row key={s.def.id} def={s.def} icon={s.icon} selected={chosen.id === s.def.id} onSelect={() => pick(s.def)} />
+          <Row key={s.def.id} def={s.def} icon={s.icon} selected={current.id === s.def.id} onSelect={() => pick(s.def)} />
         ))}
         {folderDefs.length > 0 && (
           <div class="picker-section">
@@ -56,7 +53,7 @@ export function StreamPicker({ current, onClose }: { current: StreamDef; onClose
           </div>
         )}
         {folderDefs.map((d) => (
-          <Row key={d.id} def={d} icon="folder" selected={chosen.id === d.id} onSelect={() => pick(d)} />
+          <Row key={d.id} def={d} icon="folder" selected={current.id === d.id} onSelect={() => pick(d)} />
         ))}
         {loose.length > 0 && (
           <div class="picker-section">
@@ -65,17 +62,14 @@ export function StreamPicker({ current, onClose }: { current: StreamDef; onClose
         )}
         {loose.map((f) => {
           const d = resolveStream('feed', f.id, feeds.value, folders.value)!;
-          return <Row key={d.id} def={d} avatar={<FeedAvatar feed={f} size={20} />} selected={chosen.id === d.id} onSelect={() => pick(d)} />;
+          return <Row key={d.id} def={d} avatar={<FeedAvatar feed={f} size={20} />} selected={current.id === d.id} onSelect={() => pick(d)} />;
         })}
       </div>
       <div class="sheet-actions">
-        <a class="btn btn-outline" href="/feeds/add" onClick={onClose}>
+        <a class="btn btn-outline btn-block" href="/feeds/add" onClick={onClose}>
           <Icon name="plus" size={18} />
           {t('nav.addFeed')}
         </a>
-        <button type="button" class="btn btn-primary" onClick={go}>
-          {t('picker.go', { title: chosenTitle })}
-        </button>
       </div>
     </Sheet>
   );

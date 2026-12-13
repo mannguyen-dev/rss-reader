@@ -62,7 +62,7 @@ test('ẩn bài và bảng chọn dòng tin', async ({ page }) => {
   await page.getByRole('button', { name: /chọn dòng tin/ }).click();
   const sheet = page.getByRole('dialog', { name: 'Chọn dòng tin' });
   await sheet.getByRole('radio', { name: /Blog Công nghệ/ }).click();
-  await sheet.getByRole('button', { name: 'Xem Blog Công nghệ' }).click();
   await expect(page).toHaveURL(/\/s\/feed\//);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Blog Công nghệ');
+  await expect(sheet).toHaveCount(0);
 });

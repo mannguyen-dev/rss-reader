@@ -176,7 +176,6 @@ export const vi = {
   'common.undo': 'Hoàn tác',
   'picker.title': 'Chọn dòng tin',
   'picker.folders': 'Thư mục',
-  'picker.go': 'Xem {title}',
   'picker.feeds': 'Nguồn chưa xếp thư mục',
   'reader.back': 'Quay lại danh sách',
   'reader.display': 'Tuỳ chọn hiển thị',
