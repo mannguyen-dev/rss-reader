@@ -20,16 +20,12 @@ import { noteArticleRead } from '../install/install';
 import { ensureList, fetchFullText, fullText, neighbours, nextId, openArticle, readMinutes, reading, savePosition, setRead, toggleSaved } from './store';
 import { needsFullText } from '../../core/feed/fulltext';
 import { hideBroken } from '../../core/ui/img';
+import { scrollRatio, scrollToRatio } from '../../core/ui/scroll';
 
 function listHref(): string {
   const cur = currentStream.value;
   if (!cur) return '/';
   return cur.filter === cur.def.defaultFilter ? cur.def.href : `${cur.def.href}?filter=${cur.filter}`;
-}
-
-function scrollRatio(): number {
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  return max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 1;
 }
 
 function isTyping(e: KeyboardEvent): boolean {
@@ -103,7 +99,7 @@ export function ReaderPage() {
 
   useEffect(() => {
     restored.current = '';
-    window.scrollTo(0, 0);
+    scrollToRatio(0);
     setRatio(0);
     void openArticle(id);
     void ensureList();
@@ -123,8 +119,7 @@ export function ReaderPage() {
     const pos = item?.state?.position ?? 0;
     if (!item?.article.media && pos > 0.02 && pos < 0.98) {
       requestAnimationFrame(() => {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        window.scrollTo(0, pos * max);
+        scrollToRatio(pos);
       });
     }
   }, [ready, id]);
@@ -136,8 +131,9 @@ export function ReaderPage() {
 
   useEffect(() => {
     const onScroll = () => setRatio(scrollRatio());
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    // Sự kiện scroll của phần tử không nổi bọt: nghe ở pha capture để bắt cả khung `.content` lẫn cả trang.
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    return () => window.removeEventListener('scroll', onScroll, { capture: true });
   }, []);
 
   const nb = neighbours(id);

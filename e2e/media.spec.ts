@@ -92,3 +92,46 @@ test('podcast: phát, tua, tốc độ, mini player khi rời màn, nhớ vị t
   await mini.getByRole('button', { name: 'Tắt trình phát' }).click();
   await expect(mini).toBeHidden();
 });
+
+const LONG = `<?xml version="1.0"?><rss version="2.0"><channel><title>Blog Dài</title><link>https://long.example.com/</link>
+<item><title>Bài dài</title><link>https://long.example.com/1</link><guid>long-1</guid><pubDate>${new Date(Date.now() - 600_000).toUTCString()}</pubDate>
+<description>${Array.from({ length: 60 }, (_, k) => `&lt;p&gt;Đoạn ${k} của một bài rất dài để cuộn được trên mọi kích thước màn hình.&lt;/p&gt;`).join('')}</description></item>
+</channel></rss>`;
+
+test('màn đọc khi có trình phát: thanh chân ở đáy màn, trình phát không che chữ, tiến độ đọc cập nhật khi cuộn', async ({ page }) => {
+  await page.route('https://long.example.com/**', (r) => r.fulfill({ body: LONG, contentType: 'application/xml', headers: { 'access-control-allow-origin': '*' } }));
+  await setup(page, 'https://feeds.example.com/pod.xml', POD);
+  await page.goto('/feeds/add');
+  await page.getByLabel('URL trang web hoặc URL RSS').fill('https://long.example.com/rss');
+  await page.getByRole('button', { name: 'Tìm' }).click();
+  await expect(page).toHaveURL(/\/feeds$/);
+
+  await page.goto('/s/media');
+  await page.locator('.card-wrap').first().locator('a.a-card').click();
+  await page.locator('.audio-view').getByRole('button', { name: 'Phát', exact: true }).click();
+  // Đi trong app (không tải lại trang) để trình phát vẫn chạy.
+  await page.evaluate(() => {
+    const a = document.createElement('a');
+    a.href = '/';
+    document.body.append(a);
+    a.click();
+  });
+  await page.locator('.a-card', { hasText: 'Bài dài' }).click();
+  await expect(page.locator('.reader-title')).toHaveText('Bài dài');
+  const mini = page.getByRole('region', { name: 'Trình phát nhỏ' });
+  await expect(mini).toBeVisible();
+
+  const vh = page.viewportSize()!.height;
+  const foot = (await page.locator('.reader-foot').boundingBox())!;
+  const box = (await mini.boundingBox())!;
+  expect(Math.round(foot.y + foot.height)).toBeGreaterThanOrEqual(vh - 1);
+  expect(box.y).toBeGreaterThanOrEqual(foot.y);
+  // Nút trên thanh chân không bị trình phát che.
+  const next = (await page.getByRole('button', { name: 'Bài tiếp' }).boundingBox())!;
+  expect(next.y + next.height).toBeLessThanOrEqual(box.y);
+
+  await expect(page.locator('.reader-status')).toContainText('0%');
+  await page.locator('.reader-body p', { hasText: 'Đoạn 59' }).scrollIntoViewIfNeeded();
+  await expect(page.locator('.reader-status')).not.toContainText(/^0%/);
+  await expect(page.locator('.reader-status')).toContainText(/(9\d|100)%/);
+});

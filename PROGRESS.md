@@ -67,6 +67,7 @@ Phase 5 — Harden xong · chờ G3 (duyệt Release)
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Sửa: tiến độ đọc luôn 0% và không nhớ vị trí (app cuộn trong `.content`, code đọc window.scrollY); kéo để làm mới kích hoạt giữa danh sách; thanh chân màn đọc nổi lên giữa màn và bị trình phát nhỏ che. Thêm e2e màn đọc + trình phát (desktop, điện thoại).
 - 2026-12-13 — S14 tải toàn bài: thử trên bài thật Tuổi Trẻ, VnExpress; sửa lỗi ảnh tương đối trong Chrome (DOMParser không theo <base>). Migration PocketBase thêm trường `feeds.fullText`.
 - 2026-12-13 — Logo trong app và favicon trên tab đổi theo màu chủ đạo (sắc đậm, cả chủ đề tối). Icon màn hình chính (manifest) vẫn cố định màu teal.
 - 2026-12-13 — Cập nhật PWA: không tự tải lại nữa, hiện "Đã có bản mới · Cập nhật"; app tự hỏi bản mới khi mở lại từ nền (cách nhau ≥ 1 phút) và mỗi 60 phút. Kiểm tra trên trình duyệt thật với 2 bản build.

@@ -8,6 +8,7 @@ import { maybeOffer } from '../install/install';
 import { Icon } from '../../core/ui/Icon';
 import { EmptyState } from '../../core/ui/parts';
 import { showToast } from '../../core/ui/toast';
+import { atTop } from '../../core/ui/scroll';
 import {
   articlesVersion, feedById, feeds, folders, isOnboarded, lastRefreshAt, libraryReady, refreshAllFeeds, refreshing, stats
 } from '../feeds/store';
@@ -40,7 +41,7 @@ function usePullToRefresh(onRefresh: () => void) {
   const start = useRef<number | null>(null);
   useEffect(() => {
     const down = (e: TouchEvent) => {
-      start.current = window.scrollY <= 0 && e.touches.length === 1 ? e.touches[0]!.clientY : null;
+      start.current = atTop() && e.touches.length === 1 ? e.touches[0]!.clientY : null;
     };
     const move = (e: TouchEvent) => {
       if (start.current === null) return;
