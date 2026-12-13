@@ -60,12 +60,25 @@ export function useScrollMemory(path: string): void {
 // Đích của lần cuộn mượt gần nhất: bấm liên tiếp khi đang cuộn thì cộng dồn từ đích, không từ vị trí đang chạy dở.
 let pending: { el: Element; top: number; at: number } | undefined;
 
-/** Cuộn khung đọc một trang (85% chiều cao, chừa vài dòng để không mất mạch). dir: 1 xuống, -1 lên. */
-export function scrollPage(dir: 1 | -1): void {
+/** Bước cuộn của phím mũi tên trong trình duyệt (Chrome, Safari: 40 px). */
+export const ARROW_STEP = 40;
+
+/** Cuộn mượt khung đọc thêm `delta` px; bấm (hoặc giữ) liên tiếp thì cộng dồn từ đích của lần trước. */
+function scrollByAmount(delta: number): void {
   const el = scroller();
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const from = pending && pending.el === el && performance.now() - pending.at < 500 ? pending.top : el.scrollTop;
-  const top = Math.max(0, Math.min(el.scrollHeight - el.clientHeight, from + dir * Math.round(el.clientHeight * 0.85)));
+  const top = Math.max(0, Math.min(el.scrollHeight - el.clientHeight, from + delta));
   pending = { el, top, at: performance.now() };
   el.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+}
+
+/** Cuộn khung đọc một trang (85% chiều cao, chừa vài dòng để không mất mạch). dir: 1 xuống, -1 lên. */
+export function scrollPage(dir: 1 | -1): void {
+  scrollByAmount(dir * Math.round(scroller().clientHeight * 0.85));
+}
+
+/** Cuộn khung đọc một bước như phím mũi tên lên/xuống. dir: 1 xuống, -1 lên. */
+export function scrollStep(dir: 1 | -1): void {
+  scrollByAmount(dir * ARROW_STEP);
 }

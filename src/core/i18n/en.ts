@@ -36,6 +36,8 @@ export const en: Messages = {
   'keys.save': 'Save / unsave',
   'keys.scrollDown': 'Scroll down',
   'keys.scrollUp': 'Scroll up',
+  'keys.pageDown': 'Page down',
+  'keys.pageUp': 'Page up',
   'keys.mark': 'Mark read / unread',
   'keys.open': 'Open original',
   'keys.fullText': 'Load full article',

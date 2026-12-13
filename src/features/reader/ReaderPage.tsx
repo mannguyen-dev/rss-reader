@@ -21,7 +21,7 @@ import { ensureList, fetchFullText, fullText, neighbours, nextId, openArticle, r
 import { needsFullText, usableFullHtml } from '../../core/feed/fulltext';
 import { hideBroken } from '../../core/ui/img';
 import { MiniPlayer } from '../player/MiniPlayer';
-import { scrollPage, scrollRatio, scrollToRatio } from '../../core/ui/scroll';
+import { scrollPage, scrollRatio, scrollStep, scrollToRatio } from '../../core/ui/scroll';
 import { exitFocus, focusMode, toggleFocus } from './focus';
 
 function listHref(): string {
@@ -241,8 +241,8 @@ export function ReaderPage() {
       if (e.key === 'j') void goNext();
       else if (e.key === 'k') goPrev();
       // u/n nằm ngay trên/dưới j: cuộn bài mà không rời tay khỏi j/k.
-      else if (e.key === 'n') scrollPage(1);
-      else if (e.key === 'u') scrollPage(-1);
+      else if (e.key === 'n') scrollStep(1);
+      else if (e.key === 'u') scrollStep(-1);
       // Space như trình duyệt, nhưng không cướp Space khi đang đứng trên nút/liên kết (để còn bấm được).
       else if (e.key === ' ' && !(e.target as HTMLElement | null)?.closest?.('button, a, summary, [role="button"]')) scrollPage(e.shiftKey ? -1 : 1);
       else if (e.key === 's') void onSave();
