@@ -105,3 +105,54 @@ test('cuộn trong bài rồi quay lại: danh sách giữ đúng chỗ đã cu�
   await page.goto('/s/unread');
   await expect.poll(top).toBe(0);
 });
+
+test('đọc tập trung (desktop): ẩn khung app, giữ khi chuyển bài, thoát bằng Esc hoặc nút', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'Đọc tập trung chỉ có trên desktop');
+  await withFeed(page);
+  await page.locator('.card-wrap').first().locator('a.a-card').click();
+  await expect(page.locator('.reader-article h1')).toHaveText('Bài 1');
+  const sidebar = page.locator('.sidebar');
+  const listPane = page.locator('.list-pane');
+  await expect(sidebar).toBeVisible();
+
+  await page.locator('.reader-bar').getByRole('button', { name: 'Đọc tập trung' }).click();
+  await expect(sidebar).toBeHidden();
+  await expect(listPane).toBeHidden();
+  await expect(page.locator('.reader-bar')).toBeHidden();
+  const article = page.locator('.reader-article');
+  await expect(article).toHaveCSS('font-size', '19px');
+  expect((await article.boundingBox())!.width).toBeLessThanOrEqual(680);
+  const bar = page.locator('.focus-bar');
+  await expect(bar).toContainText('Blog Công nghệ');
+  await expect(bar).toContainText('bài 1/3');
+  // Thanh công cụ tự ẩn sau 2 giây, hiện lại khi rê chuột lên mép trên.
+  // (Chuột còn nằm trên thanh sau cú bấm thì thanh được giữ lại: đưa chuột xuống giữa bài trước.)
+  await page.mouse.move(700, 500);
+  await expect(bar).not.toHaveClass(/is-shown/, { timeout: 4000 });
+  await page.mouse.move(700, 20);
+  await expect(bar).toHaveClass(/is-shown/);
+
+  // j chuyển bài mà vẫn ở chế độ tập trung.
+  await page.keyboard.press('j');
+  await expect(page.locator('.reader-article h1')).toHaveText('Bài 2');
+  await expect(sidebar).toBeHidden();
+  await expect(bar).toContainText('bài 2/3');
+
+  await page.keyboard.press('Escape');
+  await expect(sidebar).toBeVisible();
+  await expect(page.locator('.reader-bar')).toBeVisible();
+
+  // Phím F bật lại; nút Thoát tập trung tắt.
+  await page.keyboard.press('f');
+  await expect(sidebar).toBeHidden();
+  await bar.getByRole('button', { name: 'Thoát tập trung' }).click();
+  await expect(sidebar).toBeVisible();
+
+  // Rời màn đọc thì tắt hẳn.
+  await page.keyboard.press('f');
+  await expect(sidebar).toBeHidden();
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(sidebar).toBeVisible();
+});

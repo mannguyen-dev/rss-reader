@@ -3162,3 +3162,99 @@ mark {
   object-fit: contain;
   background: var(--surface-2);
 }
+
+/* ---------- Đọc tập trung (desktop): ẩn khung app, chỉ còn cột bài giữa màn ---------- */
+.reader-focus,
+.focus-bar {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .reader-focus {
+    display: inline-flex;
+  }
+}
+.shell.focus-mode {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+.shell.focus-mode .sidebar,
+.shell.focus-mode .rail,
+.shell.focus-mode .bottom-nav,
+.shell.focus-mode .list-pane,
+.shell.focus-mode .reader-bar,
+.shell.focus-mode .reader-foot {
+  display: none;
+}
+.shell.focus-mode .reader-layout {
+  display: block;
+}
+/* Chỉ còn vạch tiến độ mảnh dính mép trên. */
+.shell.focus-mode .reader-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  height: 2px;
+  background: transparent;
+}
+.shell.focus-mode .reader-article {
+  padding-top: 64px;
+  padding-bottom: 96px;
+}
+.shell.focus-mode .focus-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--read-bg);
+  color: var(--read-text);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.08);
+  transform: translateY(-100%);
+  opacity: 0;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+.shell.focus-mode .focus-bar.is-shown {
+  transform: none;
+  opacity: 1;
+}
+.focus-status {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.focus-bar .btn-icon {
+  color: var(--text);
+}
+.focus-bar .btn-icon.is-on {
+  color: var(--accent);
+}
+.focus-bar .btn-icon.is-on svg path {
+  fill: currentColor;
+}
+.focus-exit kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell.focus-mode .focus-bar {
+    transition: none;
+  }
+}

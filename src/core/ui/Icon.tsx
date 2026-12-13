@@ -24,6 +24,8 @@ const PATHS = {
   share: 'M12 15V4M8 8l4-4 4 4M5 12v7h14v-7',
   external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
   minus: 'M5 12h14',
+  focus: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  unfocus: 'M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4',
   play: 'M8 5v14l11-7z',
   replay: 'M4.5 13a7.5 7.5 0 1 0 2.2-5.3L4 10.4M4 5v5.4h5.4',
   pause: 'M7 5h3v14H7zM14 5h3v14h-3z',

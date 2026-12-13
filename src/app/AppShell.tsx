@@ -11,6 +11,8 @@ import { resolveStream, streamUnread } from '../features/articles/streams';
 import { syncShort } from '../features/account/status';
 import { useScrollMemory } from '../core/ui/scroll';
 import { SideFeeds } from './SideFeeds';
+import { useEffect } from 'preact/hooks';
+import { exitFocus, focusMode, onFullscreenChange } from '../features/reader/focus';
 
 /** Số chưa đọc của mục điều hướng (Đã lưu: số bài đã lưu). */
 function navCount(id: string): number {
@@ -113,6 +115,15 @@ function BottomNav({ path }: { path: string }) {
 export function AppShell({ children }: { children: ComponentChildren }) {
   const { path } = useLocation();
   useScrollMemory(path);
+  const reading = path.startsWith('/a/');
+  // Rời màn đọc (quay lại danh sách, mở cài đặt...) thì tắt chế độ tập trung.
+  useEffect(() => {
+    if (!reading) exitFocus();
+  }, [reading]);
+  useEffect(() => {
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
   // Màn chào mừng chiếm toàn màn hình, không có điều hướng.
   if (path === '/welcome' || path === '/login') {
     return (
@@ -123,7 +134,7 @@ export function AppShell({ children }: { children: ComponentChildren }) {
     );
   }
   return (
-    <div class="shell">
+    <div class={`shell${reading && focusMode.value ? ' focus-mode' : ''}`}>
       <Sidebar path={path} />
       <Rail path={path} />
       <main class="content">{children}</main>

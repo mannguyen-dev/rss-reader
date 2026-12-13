@@ -22,6 +22,7 @@ import { needsFullText } from '../../core/feed/fulltext';
 import { hideBroken } from '../../core/ui/img';
 import { MiniPlayer } from '../player/MiniPlayer';
 import { scrollRatio, scrollToRatio } from '../../core/ui/scroll';
+import { exitFocus, focusMode, toggleFocus } from './focus';
 
 function listHref(): string {
   const cur = currentStream.value;
@@ -85,6 +86,71 @@ function FullTextBox() {
         {st.phase === 'error' ? t('common.retry') : t('reader.fullTextLoad')}
       </button>
     </div>
+  );
+}
+
+type FocusBarProps = {
+  status: string;
+  onDisplay: () => void;
+  saved: boolean;
+  onSave: () => void;
+  url: string | undefined;
+  canNext: boolean;
+  onNext: () => void;
+};
+
+/** Thanh công cụ của chế độ tập trung: hiện khi rê chuột lên mép trên hoặc bấm phím, tự ẩn sau 2 giây. */
+function FocusBar({ status, onDisplay, saved, onSave, url, canNext, onNext }: FocusBarProps) {
+  const [shown, setShown] = useState(true);
+  const barRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    let timer = 0;
+    const show = () => {
+      setShown(true);
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        // Đang trỏ chuột hoặc focus bàn phím trên thanh thì giữ nguyên.
+        const bar = barRef.current;
+        if (bar && (bar.matches(':hover') || bar.contains(document.activeElement))) show();
+        else setShown(false);
+      }, 2000);
+    };
+    const onMove = (e: MouseEvent) => {
+      if (e.clientY < 72) show();
+    };
+    show();
+    window.addEventListener('mousemove', onMove, { passive: true });
+    window.addEventListener('keydown', show);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('keydown', show);
+    };
+  }, []);
+  return (
+    <header ref={barRef} class={`focus-bar${shown ? ' is-shown' : ''}`} onFocusIn={() => setShown(true)}>
+      <button type="button" class="btn btn-outline btn-small focus-exit" onClick={exitFocus}>
+        <Icon name="unfocus" size={18} />
+        {t('reader.focusExit')}
+        <kbd>Esc</kbd>
+      </button>
+      <span class="focus-status">{status}</span>
+      <button type="button" class="reader-aa" aria-label={`Aa, ${t('reader.display')}`} aria-haspopup="dialog" onClick={onDisplay}>
+        Aa
+      </button>
+      <button type="button" class={`btn-icon${saved ? ' is-on' : ''}`} aria-label={saved ? t('article.unsave') : t('article.save')} aria-pressed={saved} onClick={onSave}>
+        <Icon name="saved" />
+      </button>
+      {url && (
+        <a class="btn-icon" href={url} target="_blank" rel="noopener noreferrer" aria-label={t('reader.open')}>
+          <Icon name="external" />
+        </a>
+      )}
+      <button type="button" class="btn btn-primary btn-small" disabled={!canNext} onClick={onNext}>
+        {t('reader.next')}
+        <Icon name="chevron" size={18} />
+      </button>
+    </header>
   );
 }
 
@@ -161,6 +227,8 @@ export function ReaderPage() {
       else if (e.key === 'k') goPrev();
       else if (e.key === 's') void onSave();
       else if (e.key === 'm') void onRead();
+      else if (e.key === 'f' || e.key === 'F') toggleFocus();
+      else if (e.key === 'Escape' && focusMode.value) exitFocus();
       else if (e.key === 'o' && article?.url) window.open(article.url, '_blank', 'noopener,noreferrer');
       else return;
       e.preventDefault();
@@ -180,6 +248,17 @@ export function ReaderPage() {
     <div class="reader-layout">
       <ListPane id={id} />
       <div class="reader" style={readerVars(p.readerTheme, p.accent)} data-font={p.readerFont}>
+        {focusMode.value && ready && article && (
+          <FocusBar
+            status={[feed?.title, !article.media ? t('reader.progress', { p: pct, m: left }) : '', nb.index >= 0 ? t('reader.position', { i: nb.index + 1, n: nb.total }) : ''].filter(Boolean).join(' · ')}
+            onDisplay={() => setDisplay(true)}
+            saved={saved}
+            onSave={() => void onSave()}
+            url={article.url}
+            canNext={nb.index >= 0 && (!!nb.next || hasMore.value)}
+            onNext={() => void goNext()}
+          />
+        )}
         <header class="reader-bar">
           <a class="btn-icon" href={listHref()} aria-label={t('reader.back')}>
             <Icon name="back" />
@@ -190,6 +269,9 @@ export function ReaderPage() {
             <>
               <button type="button" class="btn-icon" aria-label={item?.read ? t('article.markUnread') : t('article.markRead')} aria-pressed={!item?.read} onClick={() => void onRead()}>
                 <Icon name={item?.read ? 'unread' : 'check'} />
+              </button>
+              <button type="button" class="btn-icon reader-focus" aria-label={t('reader.focus')} title={`${t('reader.focus')} (F)`} onClick={toggleFocus}>
+                <Icon name="focus" />
               </button>
               {/* Tên đọc được phải chứa chữ đang hiện (WCAG 2.5.3) */}
               <button type="button" class="reader-aa" aria-label={`${t('reader.displayShort', { name: t(`reader.theme.${p.readerTheme}`) })}, ${t('reader.display')}`} aria-haspopup="dialog" onClick={() => setDisplay(true)}>
@@ -225,7 +307,7 @@ export function ReaderPage() {
         ) : article.media ? (
           <VideoView item={item!} {...(feed ? { feed } : {})} />
         ) : (
-          <article class="reader-article" style={{ fontSize: `${p.fontSize}px` }}>
+          <article class="reader-article" style={{ fontSize: `${p.fontSize + (focusMode.value ? 2 : 0)}px` }}>
             <div class="reader-meta">
               {feed && <FeedAvatar feed={feed} size={20} />}
               {feed && <a href={`/s/feed/${feed.id}`}>{feed.title}</a>}
