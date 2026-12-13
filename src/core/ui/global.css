@@ -3156,3 +3156,9 @@ mark {
     min-height: 44px;
   }
 }
+
+/* Icon thật của nguồn (favicon, logo kênh): nền nhạt cho ảnh trong suốt. */
+.feed-icon {
+  object-fit: contain;
+  background: var(--surface-2);
+}

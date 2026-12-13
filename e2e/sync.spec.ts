@@ -116,13 +116,16 @@ test('đăng ký, đồng bộ sang máy khác, gộp lần đầu, đăng xuấ
   await expect(others).toHaveCount(1);
 
   // Một trong B/C đã bị đăng xuất; máy còn lại vẫn đăng nhập.
-  const states = await Promise.all([b, c].map(async (p) => {
-    await p.goto('/settings');
-    await p.waitForTimeout(1500);
-    await p.goto('/settings');
-    return (await p.getByText('Đăng nhập để đồng bộ nhiều máy (không bắt buộc)').count()) > 0;
-  }));
-  expect(states.filter(Boolean)).toHaveLength(1);
+  // Máy bị đăng xuất chỉ biết khi lần đồng bộ tiếp theo bị từ chối: tải lại tới khi thấy, thay vì chờ cứng.
+  await expect(async () => {
+    const states = await Promise.all([b, c].map(async (p) => {
+      await p.goto('/settings');
+      await p.waitForTimeout(500);
+      await p.goto('/settings');
+      return (await p.getByText('Đăng nhập để đồng bộ nhiều máy (không bắt buộc)').count()) > 0;
+    }));
+    expect(states.filter(Boolean)).toHaveLength(1);
+  }).toPass({ timeout: 20_000 });
 
   // Xoá tài khoản từ A: dữ liệu trên máy giữ nguyên.
   await a.goto('/account');

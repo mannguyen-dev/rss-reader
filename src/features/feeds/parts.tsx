@@ -1,11 +1,77 @@
+import { useState } from 'preact/hooks';
 import { t, type MessageKey } from '../../core/i18n';
 import type { Feed, FeedErrorCode } from '../../core/db/schema';
 import type { AddResult } from '../../core/feed/service';
 import { ACCENTS } from '../../core/ui/tokens';
 import { resolvedTheme } from '../../core/ui/theme';
 
-/** Chữ cái đầu + màu cố định theo tên nguồn (lấy từ bảng màu chủ đạo để luôn đủ tương phản). */
-export function FeedAvatar({ feed, size = 28 }: { feed: Pick<Feed, 'title' | 'url'>; size?: number }) {
+/** Ảnh đã thử mà hỏng (404, không phải ảnh, quá dẹt): bỏ qua trong phiên này để khỏi tải lại mãi. */
+const badIcons = new Set<string>();
+
+function httpsUrl(raw: string | undefined, base?: string): string | undefined {
+  if (!raw) return undefined;
+  try {
+    const u = new URL(raw, base);
+    return u.protocol === 'https:' ? u.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Các ảnh có thể làm icon cho nguồn, theo thứ tự thử: ảnh của kênh trong feed (logo, bìa podcast),
+ * rồi favicon.ico của trang. Chỉ https (trang chạy https, ảnh http bị chặn).
+ */
+export function feedIconCandidates(feed: Pick<Feed, 'url'> & Partial<Pick<Feed, 'siteUrl' | 'iconUrl'>>): string[] {
+  const out: string[] = [];
+  const icon = httpsUrl(feed.iconUrl);
+  if (icon) out.push(icon);
+  const site = httpsUrl(feed.siteUrl, feed.url) ?? httpsUrl(feed.url);
+  if (site) out.push(new URL('/favicon.ico', site).href);
+  return [...new Set(out)];
+}
+
+/**
+ * Icon nguồn: ảnh thật nếu tải được, không thì chữ cái đầu + màu cố định theo tên
+ * (lấy từ bảng màu chủ đạo để luôn đủ tương phản).
+ */
+export function FeedAvatar({ feed, size = 28 }: { feed: Pick<Feed, 'title' | 'url'> & Partial<Pick<Feed, 'siteUrl' | 'iconUrl'>>; size?: number }) {
+  const candidates = feedIconCandidates(feed).filter((u) => !badIcons.has(u));
+  const [failed, setFailed] = useState<string[]>([]);
+  const src = candidates.find((u) => !failed.includes(u));
+  const drop = (url: string) => {
+    // Mất mạng thì chưa kết luận ảnh hỏng: lần sau có mạng thử lại.
+    if (navigator.onLine) badIcons.add(url);
+    setFailed((f) => [...f, url]);
+  };
+  if (src) {
+    return (
+      <img
+        key={src}
+        class="feed-avatar feed-icon"
+        src={src}
+        alt=""
+        aria-hidden="true"
+        width={size}
+        height={size}
+        loading="lazy"
+        decoding="async"
+        referrerpolicy="no-referrer"
+        style={{ width: `${size}px`, height: `${size}px` }}
+        onError={() => drop(src)}
+        onLoad={(e) => {
+          const img = e.currentTarget;
+          // Logo ngang (vd. banner báo) hay ảnh 1 px theo dõi không làm icon được: thử ảnh kế tiếp.
+          const ratio = img.naturalWidth / Math.max(1, img.naturalHeight);
+          if (img.naturalWidth < 8 || ratio < 0.6 || ratio > 1.7) drop(src);
+        }}
+      />
+    );
+  }
+  return <LetterAvatar feed={feed} size={size} />;
+}
+
+function LetterAvatar({ feed, size }: { feed: Pick<Feed, 'title' | 'url'>; size: number }) {
   const name = feed.title || feed.url;
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;

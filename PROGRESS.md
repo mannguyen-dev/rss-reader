@@ -67,6 +67,7 @@ Phase 5 — Harden xong · chờ G3 (duyệt Release)
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Icon nguồn tin: tải ảnh thật (ảnh kênh trong feed, rồi favicon.ico của trang; chỉ https, bỏ ảnh quá dẹt), hỏng thì về chữ cái như cũ. Sửa test đồng bộ chờ cứng 1,5 s (chập chờn) sang chờ tới khi có kết quả.
 - 2026-12-13 — Desktop: thanh bên có cây thư mục → nguồn tin (PA A trong mock, artboard 30): mở/thu gọn từng thư mục (nhớ trên máy), nhóm "Chưa xếp thư mục", ô "Lọc nguồn…" khi có hơn 6 nguồn, số chưa đọc từng nguồn. Đầu danh sách hiện "Thư mục ›" khi đang xem một nguồn trong thư mục.
 - 2026-12-13 — Video YouTube: thêm nút "Mở trên YouTube" (kèm mốc thời gian) dưới trình phát, làm đường dự phòng khi YouTube chặn trình phát nhúng ("Sign in to confirm you’re not a bot", thường do VPN/IP bị gắn cờ; đăng nhập không có tác dụng với youtube-nocookie).
 - 2026-12-13 — Sửa: quay lại từ bài về danh sách thì danh sách cuộn theo vị trí của bài (mọi màn dùng chung khung `.content`). Nhớ vị trí cuộn theo từng đường dẫn; màn mới lên đầu. Thêm e2e.
