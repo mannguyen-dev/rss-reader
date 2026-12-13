@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.2 — 2026-12-13
+
+- Sửa: bài "tải toàn bài" từ một số trang (vd. vneconomy.vn) hiện toàn ký tự rác. Máy chủ nén trang dù proxy xin không nén; proxy giờ tự giải nén (gzip, br, deflate, zstd; giới hạn 25 MB sau giải nén). Bản toàn bài hỏng đã lưu trên máy sẽ được tải lại.
+- Mới: phím tắt trên danh sách bài: j/k chọn bài, Enter/o mở (chưa chọn thì mở bài đầu), s lưu, m đã đọc/chưa đọc, Shift+A đánh dấu tất cả đã đọc, Esc bỏ chọn. Bảng phím tắt có mục "Danh sách bài".
+- Vận hành: bản preview deploy từ nhánh `main`, production từ nhánh `release`.
+
 ## v1.0.1 — 2026-12-13
 
 Hoàn tất các việc còn lại sau khi phát hành v1.0.0.
