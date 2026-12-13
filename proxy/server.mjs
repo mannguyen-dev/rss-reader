@@ -9,6 +9,7 @@ import http from 'node:http';
 import https from 'node:https';
 import dns from 'node:dns';
 import net from 'node:net';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 export const MAX_BYTES = 25 * 1024 * 1024;
@@ -120,6 +121,40 @@ async function readCapped(res) {
   return Buffer.concat(chunks);
 }
 
+// ---------- Giải nén ----------
+
+/**
+ * Giải nén thân phản hồi theo Content-Encoding. Proxy xin `identity` nhưng một số máy chủ (vd. IIS của vneconomy.vn)
+ * vẫn nén gzip; trước đây body nén bị chuyển nguyên mà mất header → trình duyệt hiện ký tự rác.
+ * Giới hạn kích thước SAU giải nén (chống bom nén). Không có header mà body bắt đầu bằng mã gzip (1f 8b) → cũng giải nén.
+ */
+export function decodeBody(body, encodingHeader) {
+  const opts = { maxOutputLength: MAX_BYTES };
+  let codings = String(encodingHeader ?? '').toLowerCase().split(',').map((s) => s.trim()).filter((s) => s && s !== 'identity');
+  if (!codings.length && body.length > 2 && body[0] === 0x1f && body[1] === 0x8b) codings = ['gzip'];
+  let out = body;
+  try {
+    // Nhiều lớp nén: lớp áp dụng sau cùng đứng cuối danh sách → gỡ từ cuối.
+    for (const c of codings.reverse()) {
+      if (c === 'gzip' || c === 'x-gzip') out = zlib.gunzipSync(out, opts);
+      else if (c === 'br') out = zlib.brotliDecompressSync(out, opts);
+      else if (c === 'deflate') {
+        try {
+          out = zlib.inflateSync(out, opts);
+        } catch (e) {
+          if (e?.code === 'ERR_BUFFER_TOO_LARGE') throw e;
+          out = zlib.inflateRawSync(out, opts); // nhiều máy chủ gửi deflate thô, không có header zlib
+        }
+      } else if (c === 'zstd' && typeof zlib.zstdDecompressSync === 'function') out = zlib.zstdDecompressSync(out, opts);
+      else throw new ProxyError('encoding', 502);
+    }
+  } catch (e) {
+    if (e instanceof ProxyError) throw e;
+    throw e?.code === 'ERR_BUFFER_TOO_LARGE' ? new ProxyError('too-large', 413) : new ProxyError('encoding', 502);
+  }
+  return out;
+}
+
 async function fetchUpstream(start, { lookup, conditional, timeoutMs, allowAnyPort }) {
   const signal = AbortSignal.timeout(timeoutMs);
   let u = start;
@@ -147,7 +182,7 @@ async function fetchUpstream(start, { lookup, conditional, timeoutMs, allowAnyPo
       continue;
     }
     try {
-      const body = status === 304 ? Buffer.alloc(0) : await readCapped(res);
+      const body = status === 304 ? Buffer.alloc(0) : decodeBody(await readCapped(res), res.headers['content-encoding']);
       return { status, headers: res.headers, body, finalUrl: u.href };
     } catch (e) {
       if (e instanceof ProxyError) throw e;

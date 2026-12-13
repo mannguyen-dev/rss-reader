@@ -21,9 +21,23 @@ const MIN_TEXT = 200;
 /** Feed đã có nội dung dài hơn tóm tắt này thì không cần tải toàn bài. */
 const SUMMARY_ONLY = 600;
 
+/**
+ * Văn bản là dữ liệu nhị phân bị đọc như chữ (vd. trang nén gzip mà proxy cũ không giải nén): đầy ký tự U+FFFD.
+ * Văn bản thật hầu như không có ký tự này.
+ */
+export function looksGarbled(text: string): boolean {
+  const bad = text.match(/\uFFFD/g)?.length ?? 0;
+  return bad >= 10 && bad / Math.max(1, text.length) > 0.01;
+}
+
+/** Toàn bài dùng được; bản đã lưu bị hỏng (tải trước bản sửa proxy) thì coi như chưa có để tải lại. */
+export function usableFullHtml(a: Pick<Article, 'fullHtml'>): string | undefined {
+  return a.fullHtml && !looksGarbled(a.fullHtml) ? a.fullHtml : undefined;
+}
+
 /** Bài chỉ có tóm tắt (feed không gửi nội dung đầy đủ) và có link gốc. */
 export function needsFullText(a: Pick<Article, 'contentHtml' | 'url' | 'media' | 'fullHtml'>): boolean {
-  if (a.fullHtml || !a.url || a.media) return false;
+  if (usableFullHtml(a) || !a.url || a.media) return false;
   return htmlToText(a.contentHtml).length < SUMMARY_ONLY;
 }
 
@@ -34,7 +48,7 @@ export async function extractArticle(html: string, pageUrl: string): Promise<str
   narrowToArticleBody(doc);
   const { Readability } = await import('@mozilla/readability');
   const parsed = new Readability(doc, { charThreshold: 300 }).parse();
-  if (!parsed?.content || (parsed.textContent ?? '').trim().length < MIN_TEXT) return undefined;
+  if (!parsed?.content || (parsed.textContent ?? '').trim().length < MIN_TEXT || looksGarbled(parsed.textContent ?? '')) return undefined;
   const clean = sanitizeHtml(parsed.content, pageUrl);
   return htmlToText(clean).length >= MIN_TEXT ? clean : undefined;
 }

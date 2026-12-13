@@ -1,10 +1,12 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import zlib from 'node:zlib';
 import { clientIp, createProxy, createRateLimiter, isPrivateIp, validateTarget, MAX_BYTES } from './server.mjs';
 
 const ORIGIN = 'https://rivo.example.com';
 const RSS = '<?xml version="1.0"?><rss><channel><title>t</title></channel></rss>';
+const HTML_VI = '<html><head><meta charset="utf-8"></head><body><p>Những lưu ý với cổ phiếu HNX chuyển sàn sang HOSE</p></body></html>';
 
 function listen(server) {
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));
@@ -66,6 +68,12 @@ describe('proxy HTTP', () => {
         '/big': () => { res.writeHead(200, { 'content-type': 'application/xml' }); res.end(Buffer.alloc(MAX_BYTES + 10, 'a')); },
         '/slow': () => { res.writeHead(200, { 'content-type': 'application/xml' }); res.write('<rss>'); },
         '/missing': () => { res.writeHead(404, { 'content-type': 'text/html' }); res.end('nope'); },
+        '/gzip': () => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'content-encoding': 'gzip' }); res.end(zlib.gzipSync(HTML_VI)); },
+        '/gzip-noheader': () => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(zlib.gzipSync(HTML_VI)); },
+        '/br': () => { res.writeHead(200, { 'content-type': 'application/rss+xml', 'content-encoding': 'br' }); res.end(zlib.brotliCompressSync(RSS)); },
+        '/deflate-raw': () => { res.writeHead(200, { 'content-type': 'application/xml', 'content-encoding': 'deflate' }); res.end(zlib.deflateRawSync(RSS)); },
+        '/bomb': () => { res.writeHead(200, { 'content-type': 'application/xml', 'content-encoding': 'gzip' }); res.end(zlib.gzipSync(Buffer.alloc(MAX_BYTES + 10, 'a'))); },
+        '/weird': () => { res.writeHead(200, { 'content-type': 'application/xml', 'content-encoding': 'compress' }); res.end('xx'); },
         '/cookie': () => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify({ cookie: req.headers.cookie ?? null, ua: req.headers['user-agent'] })); }
       };
       (routes[req.url] ?? routes['/missing'])();
@@ -96,6 +104,24 @@ describe('proxy HTTP', () => {
     assert.equal(r.headers.get('set-cookie'), null);
     assert.match(r.headers.get('content-security-policy'), /sandbox/);
     assert.ok(logs.every((l) => !l.includes('/feed')));
+  });
+
+  test('máy chủ nén dù đã xin identity (gzip, br, deflate thô, gzip không header) → trả nội dung đã giải nén', async () => {
+    for (const [path, want] of [['/gzip', HTML_VI], ['/gzip-noheader', HTML_VI], ['/br', RSS], ['/deflate-raw', RSS]]) {
+      const r = await via(path);
+      assert.equal(r.status, 200, path);
+      assert.equal(r.headers.get('content-encoding'), null, path);
+      assert.equal(await r.text(), want, path);
+    }
+  });
+
+  test('bom nén → 413 too-large; kiểu nén không hỗ trợ → 502 encoding', async () => {
+    const bomb = await via('/bomb');
+    assert.equal(bomb.status, 413);
+    assert.equal(bomb.headers.get('x-rivo-error'), 'too-large');
+    const weird = await via('/weird');
+    assert.equal(weird.status, 502);
+    assert.equal(weird.headers.get('x-rivo-error'), 'encoding');
   });
 
   test('không gửi cookie lên máy chủ feed', async () => {
