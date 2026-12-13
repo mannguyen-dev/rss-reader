@@ -139,6 +139,8 @@ export function ArticlesPage() {
   }
   const unreadN = streamUnread(def, stats.value);
   const name = title(def);
+  // Đang xem một nguồn trong thư mục: hiện tên thư mục phía trước để biết mình đang ở đâu.
+  const parent = def.id.startsWith('feed:') ? folders.value.find((d) => d.id === feeds.value.find((f) => `feed:${f.id}` === def.id)?.folderId)?.name : undefined;
 
   const markAll = async () => {
     const n = unreadN;
@@ -153,6 +155,7 @@ export function ArticlesPage() {
           <span class="page-sub">
             {online.value ? (
               <>
+                {parent && `${parent} › `}
                 {t('list.unreadCount', { n: unreadN })} · {syncShort.value}
               </>
             ) : (

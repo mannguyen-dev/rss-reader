@@ -10,6 +10,7 @@ import { feeds, folders, stats } from '../features/feeds/store';
 import { resolveStream, streamUnread } from '../features/articles/streams';
 import { syncShort } from '../features/account/status';
 import { useScrollMemory } from '../core/ui/scroll';
+import { SideFeeds } from './SideFeeds';
 
 /** Số chưa đọc của mục điều hướng (Đã lưu: số bài đã lưu). */
 function navCount(id: string): number {
@@ -43,18 +44,7 @@ function Sidebar({ path }: { path: string }) {
         <span>{t('nav.feeds')}</span>
         <a href="/feeds">{t('nav.manage')}</a>
       </div>
-      <nav class="side-list side-folders" aria-label={t('nav.feeds')}>
-        {folders.value.map((f) => {
-          const def = resolveStream('folder', f.id, feeds.value, folders.value)!;
-          return (
-            <a key={f.id} href={def.href} class="side-item" aria-current={path === def.href ? 'page' : undefined}>
-              <Icon name="folder" size={18} />
-              <span>{f.name}</span>
-              <Count n={streamUnread(def, stats.value)} />
-            </a>
-          );
-        })}
-      </nav>
+      <SideFeeds path={path} />
       <div class="side-foot">
         <span class="sync">{syncShort.value}</span>
         <div class="side-actions">

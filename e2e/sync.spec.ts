@@ -101,11 +101,11 @@ test('đăng ký, đồng bộ sang máy khác, gộp lần đầu, đăng xuấ
   await expect(sheet).toBeHidden({ timeout: 15_000 });
   await expect(c.getByRole('button', { name: /Tải bản sao lưu trước khi gộp/ })).toBeVisible();
   await c.goto('/feeds');
-  await expect(c.getByText('Blog', { exact: true })).toBeVisible();
-  await expect(c.getByText('Tin', { exact: true })).toBeVisible();
+  await expect(c.locator('.feeds-list').getByText('Blog', { exact: true })).toBeVisible();
+  await expect(c.locator('.feeds-list').getByText('Tin', { exact: true })).toBeVisible();
   await expect(async () => {
     await a.goto('/feeds');
-    await expect(a.getByText('Tin', { exact: true })).toBeVisible({ timeout: 2000 });
+    await expect(a.locator('.feeds-list').getByText('Tin', { exact: true })).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 20_000 });
 
   // A đăng xuất máy B; B tự đăng xuất khi mở lại app, dữ liệu vẫn còn.
@@ -131,7 +131,7 @@ test('đăng ký, đồng bộ sang máy khác, gộp lần đầu, đăng xuấ
   await expect(a).toHaveURL(/\/settings/);
   await expect(a.getByText('Đăng nhập để đồng bộ nhiều máy (không bắt buộc)')).toBeVisible();
   await a.goto('/feeds');
-  await expect(a.getByText('Blog', { exact: true })).toBeVisible();
+  await expect(a.locator('.feeds-list').getByText('Blog', { exact: true })).toBeVisible();
   await signIn(a, email, password);
   await expect(a.getByRole('alert')).toHaveText('Email hoặc mật khẩu không đúng.');
 });

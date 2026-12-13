@@ -46,7 +46,7 @@ test('thêm nguồn từ trang web có nhiều feed, chọn feed, vào thư mụ
   await expect(page.getByText('1 nguồn · 1 thư mục · 3 bài chưa đọc')).toBeVisible();
 
   // Bấm vào nguồn: mở danh sách bài của nguồn đó.
-  await page.getByRole('link', { name: /^Blog Công nghệ/ }).click();
+  await page.locator('.feeds-list').getByRole('link', { name: /^Blog Công nghệ/ }).click();
   await expect(page).toHaveURL(/\/s\/feed\/[\w-]+$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Blog Công nghệ');
   await page.goBack();
@@ -58,9 +58,9 @@ test('thêm nguồn từ trang web có nhiều feed, chọn feed, vào thư mụ
   await folder.getByRole('button', { name: 'Lưu' }).click();
   await expect(page.getByRole('status')).toContainText('Đã đổi tên thư mục');
   // Bấm tên thư mục: xem bài trong thư mục; nút mũi tên thu gọn được.
-  await page.getByRole('button', { name: 'Thu gọn Kỹ thuật' }).click();
-  await expect(page.getByRole('link', { name: /^Blog Công nghệ/ })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Mở rộng Kỹ thuật' }).click();
+  await page.locator('.feeds-list').getByRole('button', { name: 'Thu gọn Kỹ thuật' }).click();
+  await expect(page.locator('.feeds-list').getByRole('link', { name: /^Blog Công nghệ/ })).toHaveCount(0);
+  await page.locator('.feeds-list').getByRole('button', { name: 'Mở rộng Kỹ thuật' }).click();
   await page.locator('.feeds-list').getByRole('link', { name: /^Kỹ thuật/ }).click();
   await expect(page).toHaveURL(/\/s\/folder\/[\w-]+$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Kỹ thuật');
@@ -71,8 +71,8 @@ test('thêm nguồn từ trang web có nhiều feed, chọn feed, vào thư mụ
   page.once('dialog', (d) => d.accept());
   await folder.getByRole('button', { name: 'Xoá' }).click();
   await expect(page.getByRole('status')).toContainText('Đã xoá thư mục “Kỹ thuật”');
-  await expect(page.getByRole('button', { name: /^Chưa xếp thư mục/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /^Blog Công nghệ/ })).toBeVisible();
+  await expect(page.locator('.feeds-list').getByRole('button', { name: /^Chưa xếp thư mục/ })).toBeVisible();
+  await expect(page.locator('.feeds-list').getByRole('link', { name: /^Blog Công nghệ/ })).toBeVisible();
   await expect(page.getByText('1 nguồn · 0 thư mục · 3 bài chưa đọc')).toBeVisible();
 });
 
@@ -120,7 +120,7 @@ test('xuất OPML rồi nhập lại; màn chào mừng chọn gợi ý', async 
   await expect(page).toHaveURL(/\/$/);
 
   await page.goto('/feeds');
-  await expect(page.getByRole('link', { name: /^Hacker News/ })).toBeVisible();
+  await expect(page.locator('.feeds-list').getByRole('link', { name: /^Hacker News/ })).toBeVisible();
   await page.getByRole('button', { name: 'Nhập hoặc xuất OPML' }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Xuất file OPML' }).click();
@@ -129,4 +129,51 @@ test('xuất OPML rồi nhập lại; màn chào mừng chọn gợi ý', async 
   await page.getByRole('button', { name: 'Nhập hoặc xuất OPML' }).click();
   await page.getByLabel('Nhập file OPML').setInputFiles(file);
   await expect(page.getByRole('status')).toContainText('Đã nhập 0 nguồn (1 đã có)');
+});
+
+test('desktop: thanh bên có cây thư mục → nguồn tin, mở/thu gọn, lọc nguồn, đường dẫn thư mục', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'Thanh bên chỉ có trên desktop');
+  const cors = { 'access-control-allow-origin': '*' };
+  await page.route('https://feeds.example.com/**', (r) => {
+    const name = new URL(r.request().url()).pathname.slice(1).replace('.xml', '');
+    return r.fulfill({ body: RSS(`Nguồn ${name}`, 2), contentType: 'application/rss+xml', headers: cors });
+  });
+  await skipWelcome(page);
+  const outlines = (names: string[]) => names.map((n) => `<outline type="rss" text="Nguồn ${n}" xmlUrl="https://feeds.example.com/${n}.xml"/>`).join('');
+  const opml = `<?xml version="1.0"?><opml version="2.0"><head><title>x</title></head><body>
+<outline text="Công nghệ">${outlines(['Java', 'Spring', 'Kafka'])}</outline>${outlines(['Một', 'Hai', 'Ba', 'Bốn'])}</body></opml>`;
+  await page.goto('/feeds');
+  await page.getByRole('main').getByLabel('Nhập file OPML').setInputFiles({ name: 'feeds.opml', mimeType: 'text/x-opml', buffer: Buffer.from(opml) });
+  await expect(page.getByRole('status')).toContainText('Đã nhập 7 nguồn');
+
+  const side = page.getByRole('navigation', { name: 'Nguồn tin' }).first();
+  await expect(side.getByRole('link', { name: /^Công nghệ/ })).toBeVisible();
+  // Thư mục mặc định thu gọn; "Chưa xếp thư mục" mở sẵn.
+  await expect(side.getByRole('link', { name: /^Nguồn Java/ })).toHaveCount(0);
+  await expect(side.getByRole('link', { name: /^Nguồn Một/ })).toBeVisible();
+
+  await side.getByRole('button', { name: 'Mở rộng Công nghệ' }).click();
+  await side.getByRole('link', { name: /^Nguồn Java/ }).click();
+  await expect(page).toHaveURL(/\/s\/feed\/[\w-]+$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Nguồn Java');
+  await expect(page.locator('.list-header .page-sub')).toContainText('Công nghệ ›');
+  await expect(side.getByRole('link', { name: /^Nguồn Java/ })).toHaveAttribute('aria-current', 'page');
+
+  // Nhớ thư mục đang mở sau khi tải lại.
+  await page.goto('/');
+  await expect(side.getByRole('link', { name: /^Nguồn Spring/ })).toBeVisible();
+
+  // Lọc: chỉ còn nguồn khớp, thư mục chứa nó tự mở.
+  await side.getByRole('button', { name: 'Thu gọn Công nghệ' }).click();
+  await page.getByLabel('Lọc nguồn tin').fill('kafka');
+  await expect(side.getByRole('link', { name: /^Nguồn Kafka/ })).toBeVisible();
+  await expect(side.getByRole('link', { name: /^Nguồn Java/ })).toHaveCount(0);
+  await expect(side.getByRole('link', { name: /^Nguồn Một/ })).toHaveCount(0);
+  await page.getByLabel('Lọc nguồn tin').fill('không có');
+  await expect(side.getByText('Không có nguồn nào khớp')).toBeVisible();
+
+  // Bấm tên thư mục: xem cả thư mục.
+  await page.getByLabel('Lọc nguồn tin').fill('');
+  await side.getByRole('link', { name: /^Công nghệ/ }).click();
+  await expect(page).toHaveURL(/\/s\/folder\/[\w-]+$/);
 });
