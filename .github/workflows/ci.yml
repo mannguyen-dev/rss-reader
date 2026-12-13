@@ -16,6 +16,8 @@ permissions:
 
 jobs:
   check:
+    # PR từ main (vd. main → release): commit đã được kiểm tra khi push lên main, không chạy lại.
+    if: github.event_name != 'pull_request' || github.head_ref != 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +41,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   pocketbase:
+    # PR từ main (vd. main → release): commit đã được kiểm tra khi push lên main, không chạy lại.
+    if: github.event_name != 'pull_request' || github.head_ref != 'main'
     # Test API rules (chặn IDOR) trên PocketBase thật, build từ Go module proxy như Dockerfile.
     runs-on: ubuntu-latest
     steps:

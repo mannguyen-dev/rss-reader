@@ -67,6 +67,7 @@ Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — CI: PR có nguồn là `main` (vd. main → release) không chạy lại CI vì commit đã được kiểm tra khi push lên main (job bị bỏ qua, vẫn hiện trạng thái).
 - 2026-12-13 — Chuẩn bị v1.0.4: CHANGELOG + version (phím n / u cuộn như mũi tên, CI không chạy trùng).
 - 2026-12-13 — CI: bỏ chạy khi push nhánh `claude/**` (đã chạy qua PR, trước đây mỗi commit chạy 2 lượt); thêm concurrency huỷ lượt cũ khi PR có commit mới.
 - 2026-12-13 — Phím n / u trong màn đọc cuộn từng bước 40 px như phím ↓ / ↑ (giữ phím thì cuộn liên tục); Space / Shift+Space vẫn cuộn một trang. Bảng phím tắt tách "Cuộn xuống/lên" (n ↓, u ↑) và "Cuộn một trang" (Space). E2E so sánh trực tiếp với phím ↓.
