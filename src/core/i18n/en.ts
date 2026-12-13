@@ -62,6 +62,8 @@ export const en: Messages = {
   'folder.options': 'Folder options',
   'folder.optionsFor': 'Options for folder {name}',
   'folder.name': 'Folder name',
+  'folder.collapse': 'Collapse {name}',
+  'folder.expand': 'Expand {name}',
   'folder.view': 'View articles in folder',
   'folder.deleteConfirm': 'Delete folder “{name}”? Its sources move to “No folder” and are not deleted.',
   'folder.renamed': 'Folder renamed',

@@ -83,12 +83,26 @@ function FolderSection({ folder, id, name, list }: { folder?: Folder; id: string
   return (
     <section class="folder card-flat">
       <div class="folder-bar">
-        <button type="button" class="folder-head" aria-expanded={open} aria-controls={`folder-${id}`} onClick={() => setOpen(!open)}>
-          <Icon name="folder" size={18} />
-          <span class="folder-name">{name}</span>
-          {n > 0 && <span class="count">{n}</span>}
-          <Icon name={open ? 'chevronDown' : 'chevron'} size={16} />
-        </button>
+        {folder ? (
+          // Bấm tên thư mục: xem bài trong thư mục; mũi tên: thu gọn/mở rộng; ⋮: chỉnh sửa.
+          <>
+            <a class="folder-head" href={`/s/folder/${folder.id}`}>
+              <Icon name="folder" size={18} />
+              <span class="folder-name">{name}</span>
+              {n > 0 && <span class="count">{n}</span>}
+            </a>
+            <button type="button" class="btn-icon folder-toggle" aria-expanded={open} aria-controls={`folder-${id}`} aria-label={t(open ? 'folder.collapse' : 'folder.expand', { name })} onClick={() => setOpen(!open)}>
+              <Icon name={open ? 'chevronDown' : 'chevron'} size={16} />
+            </button>
+          </>
+        ) : (
+          <button type="button" class="folder-head" aria-expanded={open} aria-controls={`folder-${id}`} onClick={() => setOpen(!open)}>
+            <Icon name="folder" size={18} />
+            <span class="folder-name">{name}</span>
+            {n > 0 && <span class="count">{n}</span>}
+            <Icon name={open ? 'chevronDown' : 'chevron'} size={16} />
+          </button>
+        )}
         {folder && (
           <button type="button" class="btn-icon feed-row-more" aria-label={t('folder.optionsFor', { name })} onClick={() => setEditing(true)}>
             <Icon name="more" size={20} />

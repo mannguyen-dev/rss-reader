@@ -885,6 +885,9 @@ select.input {
   flex-grow: 1;
   min-width: 0;
 }
+.folder-toggle {
+  color: var(--muted);
+}
 .feed-row {
   display: flex;
   align-items: center;

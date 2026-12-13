@@ -61,6 +61,8 @@ export const vi = {
   'folder.options': 'Tùy chọn thư mục',
   'folder.optionsFor': 'Tùy chọn thư mục {name}',
   'folder.name': 'Tên thư mục',
+  'folder.collapse': 'Thu gọn {name}',
+  'folder.expand': 'Mở rộng {name}',
   'folder.view': 'Xem bài trong thư mục',
   'folder.deleteConfirm': 'Xoá thư mục “{name}”? Các nguồn bên trong chuyển sang “Chưa xếp thư mục”, không bị xoá.',
   'folder.renamed': 'Đã đổi tên thư mục',

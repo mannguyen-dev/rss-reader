@@ -42,7 +42,7 @@ test('thêm nguồn từ trang web có nhiều feed, chọn feed, vào thư mụ
 
   await expect(page).toHaveURL(/\/feeds$/);
   await expect(page.getByRole('status')).toContainText('Đã thêm “Blog Công nghệ” · 3 bài');
-  await expect(page.getByRole('button', { name: /^Công nghệ/ })).toBeVisible();
+  await expect(page.locator('.feeds-list').getByRole('link', { name: /^Công nghệ/ })).toBeVisible();
   await expect(page.getByText('1 nguồn · 1 thư mục · 3 bài chưa đọc')).toBeVisible();
 
   // Bấm vào nguồn: mở danh sách bài của nguồn đó.
@@ -57,7 +57,15 @@ test('thêm nguồn từ trang web có nhiều feed, chọn feed, vào thư mụ
   await folder.getByLabel('Tên thư mục').fill('Kỹ thuật');
   await folder.getByRole('button', { name: 'Lưu' }).click();
   await expect(page.getByRole('status')).toContainText('Đã đổi tên thư mục');
-  await expect(page.getByRole('button', { name: /^Kỹ thuật/ })).toBeVisible();
+  // Bấm tên thư mục: xem bài trong thư mục; nút mũi tên thu gọn được.
+  await page.getByRole('button', { name: 'Thu gọn Kỹ thuật' }).click();
+  await expect(page.getByRole('link', { name: /^Blog Công nghệ/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Mở rộng Kỹ thuật' }).click();
+  await page.locator('.feeds-list').getByRole('link', { name: /^Kỹ thuật/ }).click();
+  await expect(page).toHaveURL(/\/s\/folder\/[\w-]+$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Kỹ thuật');
+  await page.goBack();
+
 
   await page.getByRole('button', { name: 'Tùy chọn thư mục Kỹ thuật' }).click();
   page.once('dialog', (d) => d.accept());

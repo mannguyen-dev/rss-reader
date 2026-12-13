@@ -67,6 +67,7 @@ Phase 5 — Harden xong · chờ G3 (duyệt Release)
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Màn Nguồn tin: bấm tên thư mục mở danh sách bài của thư mục (`/s/folder/:id`); nút mũi tên riêng để thu gọn/mở rộng.
 - 2026-12-13 — Bảng chọn dòng tin: chọn một mục là mở luôn (bỏ nút "Xem …").
 - 2026-12-13 — Màn Nguồn tin: bấm vào nguồn mở danh sách bài của nguồn (`/s/feed/:id`), nút ⋮ mới mở bảng chỉnh sửa. Thư mục có nút ⋮: đổi tên, xem bài trong thư mục, xoá (nguồn chuyển sang "Chưa xếp thư mục", đồng bộ qua outbox). Thư mục rỗng vẫn hiện để quản lý được.
 - 2026-12-13 — Trình phát trên màn đọc: desktop/tablet gộp thành một hàng dẹp trong thanh chân (trình phát phẳng · tiến độ · nút, vạch tiến độ nghe ở mép trên); điện thoại giữ trình phát dưới các nút như trước. Trình phát nổi ở các màn khác trên desktop gọn hơn (340 px).
