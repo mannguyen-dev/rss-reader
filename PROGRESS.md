@@ -67,6 +67,7 @@ Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Tag v1.0.1 (b4e50cc) đã có trên GitHub. Phase 7: Vận hành & cải tiến.
 - 2026-12-13 — Phát hành v1.0.1: CHANGELOG, version 1.0.1 (legal, Sentry, OG, backup R2, chỉ nhận traffic Cloudflare).
 - 2026-12-13 — Ảnh Open Graph 1200×630 + thẻ og/twitter, canonical, title đầy đủ; ảnh không vào precache. Test `deploy/og.test.ts`.
 - 2026-12-13 — Chỉ nhận traffic từ Cloudflare: 6 app Rivo có middleware Traefik `ipAllowList` dải IP Cloudflare (`scripts/cf-allowlist.py`). Đã kiểm: middleware chặn được (thử dải 127.0.0.1 → 403 qua Cloudflare), dải thật → 200; production app/proxy/PB/Google OAuth OK sau restart; nhãn giữ nguyên sau deploy.
