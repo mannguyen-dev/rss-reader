@@ -53,6 +53,9 @@ Phase 5 — Harden xong · chờ G3 (duyệt Release)
 - [x] **S13 — Sync engine: outbox, pull, realtime, xung đột.** → US-6
   - Kéo theo con trỏ `updated`, đẩy theo lô với id cố định, realtime, bản sửa sau thắng (bỏ thay đổi chờ gửi cũ hơn), gộp nguồn trùng URL, bỏ qua bản ghi server từ chối, lỗi mạng giữ outbox; e2e 3 trình duyệt với PocketBase thật.
 
+### Bổ sung trước G3
+- [x] **S14 — Tải toàn bài** (ADR-017): nút "Tải toàn bài" khi nguồn chỉ có tóm tắt; tuỳ chọn theo nguồn: tự tải khi mở / tải sẵn để đọc offline (Wi-Fi, ≤ 20 bài mỗi lần làm mới), đồng bộ giữa các máy; Readability + `articleBody` schema.org, DOMPurify, URL tuyệt đối; lỗi/offline có thông báo + thử lại. Fetcher giải mã theo charset.
+
 ### Phase 5 — Harden
 - [x] **H1 — Bảo mật:** HSTS trên app/proxy/PocketBase; IP thật sau Cloudflare (`CF-Connecting-IP`) cho rate limit proxy + PocketBase (ADR-016); iframe YouTube có `sandbox`; thêm 10 payload XSS vào test sanitize; Dependabot; audit prod 0 lỗi.
 - [x] **H2 — Dữ liệu:** backup PocketBase tự động 03:17 hằng ngày, giữ 7 bản; đã thử restore trên PocketBase cục bộ; runbook `docs/OPERATIONS.md`.
@@ -64,6 +67,7 @@ Phase 5 — Harden xong · chờ G3 (duyệt Release)
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — S14 tải toàn bài: thử trên bài thật Tuổi Trẻ, VnExpress; sửa lỗi ảnh tương đối trong Chrome (DOMParser không theo <base>). Migration PocketBase thêm trường `feeds.fullText`.
 - 2026-12-13 — Logo trong app và favicon trên tab đổi theo màu chủ đạo (sắc đậm, cả chủ đề tối). Icon màn hình chính (manifest) vẫn cố định màu teal.
 - 2026-12-13 — Cập nhật PWA: không tự tải lại nữa, hiện "Đã có bản mới · Cập nhật"; app tự hỏi bản mới khi mở lại từ nền (cách nhau ≥ 1 phút) và mỗi 60 phút. Kiểm tra trên trình duyệt thật với 2 bản build.
 - 2026-12-13 — Sửa lỗi đồng bộ "Server từ chối" trên máy thật: rate limit mặc định của PocketBase (`*:create` 20/5 giây) tính từng bản ghi trong lô → lô 50 bị 429 ở bản ghi 21. Thêm rule riêng cho collection đồng bộ (người đã đăng nhập, 600/10 giây, create + update); client nhận 429 trong lô, engine chờ 1→16 giây rồi gửi lại. E2E tắt rate limit nên không bắt được; đã thêm test trên PocketBase thật bật rate limit.

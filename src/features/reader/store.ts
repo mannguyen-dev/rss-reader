@@ -5,20 +5,50 @@ import type { StreamItem } from '../../core/db/repo';
 import { feeds, folders } from '../feeds/store';
 import * as list from '../articles/store';
 import { resolveStream } from '../articles/streams';
+import { PROXY_URL } from '../../core/config';
+import { FullTextFailure, loadFullText, needsFullText, type FullTextError } from '../../core/feed/fulltext';
 
 // Bài đang mở trên màn đọc. undefined = đang tải, null = không tìm thấy.
 export const reading = signal<StreamItem | null | undefined>(undefined);
 
+/** Trạng thái tải toàn bài của bài đang mở. */
+export type FullTextState = { phase: 'idle' } | { phase: 'loading' } | { phase: 'error'; error: FullTextError };
+export const fullText = signal<FullTextState>({ phase: 'idle' });
+
 let seq = 0;
 
-/** Mở bài: nạp từ IndexedDB và đánh dấu đã đọc. */
+/** Mở bài: nạp từ IndexedDB và đánh dấu đã đọc. Nguồn bật "tải toàn bài" thì tự tải. */
 export async function openArticle(id: string): Promise<void> {
   const mine = ++seq;
-  if (reading.value?.article.id !== id) reading.value = undefined;
+  if (reading.value?.article.id !== id) {
+    reading.value = undefined;
+    fullText.value = { phase: 'idle' };
+  }
   const item = await repo.getStreamItem(await getDb(), id);
   if (mine !== seq) return;
   reading.value = item ?? null;
+  // Đọc từ IndexedDB: mở thẳng link bài sau khi tải lại trang thì danh sách nguồn có thể chưa nạp xong.
+  const feed = item ? (feeds.value.find((f) => f.id === item.article.feedId) ?? (await repo.getFeed(await getDb(), item.article.feedId))) : undefined;
+  if (mine !== seq) return;
+  if (item && feed?.fullText && needsFullText(item.article)) void fetchFullText();
   if (item && !item.read) await setRead(true);
+}
+
+/** Tải toàn bài từ trang gốc cho bài đang mở. */
+export async function fetchFullText(): Promise<void> {
+  const it = reading.value;
+  if (!it || fullText.value.phase === 'loading') return;
+  const id = it.article.id;
+  fullText.value = { phase: 'loading' };
+  try {
+    const article = await loadFullText({ db: await getDb(), ...(PROXY_URL ? { proxyUrl: PROXY_URL } : {}) }, it.article);
+    if (reading.value?.article.id !== id) return;
+    patch({ article });
+    fullText.value = { phase: 'idle' };
+  } catch (e) {
+    if (reading.value?.article.id !== id) return;
+    fullText.value = { phase: 'error', error: e instanceof FullTextFailure ? e.code : 'network' };
+  }
 }
 
 function patch(p: Partial<StreamItem>) {

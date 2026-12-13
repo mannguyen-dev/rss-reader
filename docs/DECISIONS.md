@@ -2,6 +2,12 @@
 
 <!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
 
+## ADR-017 — Tải toàn bài bằng `@mozilla/readability` 0.6.0 trên máy người dùng  (2026-12-13)
+- Bối cảnh: nhiều báo (Tuổi Trẻ…) chỉ gửi tóm tắt trong RSS; người dùng muốn đọc toàn bài trong app và offline.
+- Quyết định: tải trang gốc qua proxy sẵn có, tách nội dung bằng Readability (thư viện chế độ đọc của Firefox, Apache-2.0, chunk tải lười ~11 KB gzip), ưu tiên thân bài `itemprop="articleBody"` (schema.org) nếu trang có, tự đổi URL tương đối thành tuyệt đối, rồi DOMPurify trước khi lưu và khi hiển thị. Toàn bài chỉ lưu trên máy; tuỳ chọn theo nguồn (`fullText`: khi mở / tải trước trên Wi-Fi, tối đa 20 bài mỗi lần làm mới) được đồng bộ. Fetcher giải mã theo charset của trang.
+- Phương án loại: tách trên proxy (chạy HTML lạ trên server, tốn tài nguyên), quy tắc riêng từng trang (dễ hỏng), nhúng iframe (báo chặn, không offline).
+- Hệ quả: trang cần đăng nhập / chỉ hiện bằng JavaScript không tách được → báo lỗi + mở bài gốc. Mỗi bài thêm một lượt qua proxy (giới hạn 60/phút/IP).
+
 ## ADR-016 — Harden: IP thật sau Cloudflare, HSTS, backup PocketBase tự động  (2026-12-13)
 - Bối cảnh: mọi dịch vụ đứng sau Cloudflare + Traefik; rate limit theo X-Forwarded-For gộp người dùng theo IP edge, proxy lấy mục đầu XFF (client tự đặt được).
 - Quyết định: proxy và PocketBase lấy IP từ `CF-Connecting-IP`, không có thì mục cuối XFF. Thêm HSTS (1 năm) cho cả 3 dịch vụ. PocketBase backup hằng ngày, giữ 7 bản (migration `1765670400_harden.js`).

@@ -3,7 +3,7 @@ import { useLocation, useRoute } from 'preact-iso';
 import { t } from '../../core/i18n';
 import { relativeTime } from '../../core/i18n/format';
 import { PROXY_URL } from '../../core/config';
-import type { Feed } from '../../core/db/schema';
+import type { Feed, FullTextMode } from '../../core/db/schema';
 import type { FeedLink } from '../../core/feed/discover';
 import { nextRetryAt } from '../../core/feed/service';
 import { Icon } from '../../core/ui/Icon';
@@ -13,6 +13,9 @@ import { FolderSelect } from './AddFeedSheet';
 import { FeedsPage } from './FeedsPage';
 import { FeedAvatar, errorText, shortUrl } from './parts';
 import { changeUrl, createFolder, feedById, libraryReady, refreshOne, removeFeed, suggestNewUrl, updateFeed } from './store';
+
+/** Nguồn có nội dung riêng (video, mạng xã hội) thì không tải trang gốc. */
+const fullTextApplies = (feed: Feed) => !['youtube', 'reddit', 'mastodon', 'bluesky'].includes(feed.platform ?? '');
 
 function ErrorDetails({ feed }: { feed: Feed }) {
   const [moved, setMoved] = useState<FeedLink>();
@@ -64,6 +67,7 @@ function FeedSheet({ feed }: { feed: Feed }) {
   const [title, setTitle] = useState(feed.title);
   const [folder, setFolder] = useState(feed.folderId ?? '');
   const [folderName, setFolderName] = useState('');
+  const [fullText, setFullText] = useState<FullTextMode | ''>(feed.fullText ?? '');
   const [editUrl, setEditUrl] = useState(false);
   const [url, setUrl] = useState(feed.url);
   const [busy, setBusy] = useState(false);
@@ -72,7 +76,7 @@ function FeedSheet({ feed }: { feed: Feed }) {
   const save = async () => {
     let folderId: string | undefined = folder || undefined;
     if (folder === '__new__') folderId = folderName.trim() ? (await createFolder(folderName)).id : feed.folderId;
-    await updateFeed(feed, { title, folderId });
+    await updateFeed(feed, { title, folderId, fullText: fullText || undefined });
     if (editUrl && url.trim() !== feed.url) {
       const r = await changeUrl({ ...feed, title, ...(folderId ? { folderId } : {}) }, url);
       showToast('error' in r ? errorText(r.error) : t('feed.reloaded', { n: r.newArticles }));
@@ -128,6 +132,21 @@ function FeedSheet({ feed }: { feed: Feed }) {
         <FolderSelect id="feed-folder" value={folder} onChange={setFolder} />
         {folder === '__new__' && (
           <input class="input" aria-label={t('add.newFolderName')} placeholder={t('add.newFolderName')} maxLength={100} value={folderName} onInput={(e) => setFolderName(e.currentTarget.value)} />
+        )}
+        {fullTextApplies(feed) && (
+          <>
+            <label class="label" for="feed-fulltext">
+              {t('feed.fullText')}
+            </label>
+            <select id="feed-fulltext" class="input" value={fullText} onChange={(e) => setFullText(e.currentTarget.value as FullTextMode | '')} aria-describedby="feed-fulltext-hint">
+              <option value="">{t('feed.fullText.off')}</option>
+              <option value="open">{t('feed.fullText.open')}</option>
+              <option value="prefetch">{t('feed.fullText.prefetch')}</option>
+            </select>
+            <small id="feed-fulltext-hint" class="hint">
+              {t('feed.fullText.hint')}
+            </small>
+          </>
         )}
         {editUrl && (
           <>

@@ -34,9 +34,13 @@ export interface Feed {
   errorCount: number;
   lastError?: FeedErrorCode;
   viaProxy: boolean;
+  /** Tải toàn bài từ trang gốc (đồng bộ): 'open' = khi mở bài, 'prefetch' = tải sẵn khi làm mới. Không có = chỉ khi bấm. */
+  fullText?: FullTextMode;
   updatedAt: number;
   deletedAt?: number;
 }
+
+export type FullTextMode = 'open' | 'prefetch';
 
 export interface Media {
   type: 'video' | 'audio';
@@ -62,6 +66,9 @@ export interface Article {
   media?: Media;
   thumbUrl?: string;
   fetchedAt: number;
+  /** Toàn bài tách từ trang gốc (Readability), đã qua DOMPurify. Chỉ ở máy. */
+  fullHtml?: string;
+  fullAt?: number;
 }
 
 export interface ItemState {

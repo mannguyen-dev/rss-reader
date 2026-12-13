@@ -7,6 +7,7 @@ import type { Feed, Folder } from '../../core/db/schema';
 import { buildOpml, parseOpml } from '../../core/feed/opml';
 import * as service from '../../core/feed/service';
 import type { AddResult, FeedDeps, RefreshResult } from '../../core/feed/service';
+import { prefetchFullText } from '../../core/feed/fulltext';
 
 // Store dùng chung cho nguồn tin và thư mục. Component đọc signal, gọi hàm ở đây; không gọi IndexedDB trực tiếp.
 
@@ -68,10 +69,11 @@ export async function createFolder(name: string): Promise<Folder> {
   return folder;
 }
 
-export async function updateFeed(feed: Feed, patch: Partial<Pick<Feed, 'title' | 'folderId'>>): Promise<void> {
+export async function updateFeed(feed: Feed, patch: Partial<Pick<Feed, 'title' | 'folderId' | 'fullText'>>): Promise<void> {
   const next = { ...feed, ...patch };
   if (patch.title !== undefined) next.title = patch.title.trim().slice(0, 200) || feed.title;
   if ('folderId' in patch && !patch.folderId) delete next.folderId;
+  if ('fullText' in patch && !patch.fullText) delete next.fullText;
   await repo.saveFeed(await getDb(), next);
   await reloadLibrary();
 }
@@ -106,6 +108,10 @@ export async function refreshAllFeeds(force = false): Promise<number | undefined
     const results = await service.refreshAll(await deps(), { force });
     lastRefreshAt.value = Date.now();
     await afterWrite();
+    // Tải sẵn toàn bài cho nguồn bật "tải trước" (chạy nền, không giữ trạng thái đang làm mới).
+    void deps().then((d) => prefetchFullText(d, feeds.value)).then(async (n) => {
+      if (n) await articlesChanged();
+    });
     return results.reduce((n, r) => n + ('newArticles' in r ? r.newArticles : 0), 0);
   } finally {
     refreshing.value = false;

@@ -44,9 +44,27 @@ function statusError(status: number): FeedFetchError {
 async function readBody(res: Response): Promise<string> {
   const len = Number(res.headers.get('content-length') ?? 0);
   if (len > MAX_BYTES) throw new FeedFetchError('too-large');
-  const text = await res.text();
-  if (text.length > MAX_BYTES) throw new FeedFetchError('too-large');
-  return text;
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.length > MAX_BYTES) throw new FeedFetchError('too-large');
+  return decodeBody(buf, res.headers.get('content-type') ?? '');
+}
+
+/**
+ * Giải mã theo bảng mã của tài liệu (Response.text() luôn coi là UTF-8): charset trong Content-Type,
+ * rồi <meta charset> / <?xml encoding> ở đầu tệp, mặc định UTF-8. Nhãn lạ thì dùng UTF-8.
+ */
+export function decodeBody(buf: Uint8Array, contentType: string): string {
+  const head = new TextDecoder('latin1').decode(buf.subarray(0, 2048));
+  const label =
+    /charset=["']?([\w-]+)/i.exec(contentType)?.[1] ??
+    /<meta[^>]+charset=["']?([\w-]+)/i.exec(head)?.[1] ??
+    /<\?xml[^>]+encoding=["']([\w-]+)/i.exec(head)?.[1] ??
+    'utf-8';
+  try {
+    return new TextDecoder(label).decode(buf);
+  } catch {
+    return new TextDecoder().decode(buf);
+  }
 }
 
 const PROXY_ERRORS: Record<string, FeedErrorCode> = {

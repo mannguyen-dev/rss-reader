@@ -133,7 +133,7 @@ describe('snapshot, đếm, xoá, sao lưu', () => {
     expect(await snapshotToOutbox(db)).toBe(5);
     const box = await repo.peekOutbox(db);
     expect(box.map((e) => `${e.collection}:${e.recordId}`).sort()).toEqual(['feeds:f1', 'folders:d1', 'item_states:a1', 'settings:ui.prefs', 'watermarks:f1']);
-    expect(box.find((e) => e.collection === 'feeds')?.payload).toEqual({ url: 'https://example.com/feed.xml', title: 'Example', folderId: 'd1', updatedAt: 3 });
+    expect(box.find((e) => e.collection === 'feeds')?.payload).toEqual({ url: 'https://example.com/feed.xml', title: 'Example', folderId: 'd1', fullText: null, updatedAt: 3 });
   });
 
   it('localCounts, backupJson, wipeSyncable (giữ bài)', async () => {

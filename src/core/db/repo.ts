@@ -68,13 +68,17 @@ export async function deleteFolder(db: Db, id: string): Promise<void> {
 // ---------- Nguồn ----------
 
 /** Phần cấu hình được đồng bộ; trạng thái tải (lỗi, qua proxy…) chỉ ở máy. */
-function feedPayload(f: Feed): Record<string, unknown> {
-  return { url: f.url, title: f.title, folderId: f.folderId ?? null, updatedAt: f.updatedAt };
+export function feedPayload(f: Feed): Record<string, unknown> {
+  return { url: f.url, title: f.title, folderId: f.folderId ?? null, fullText: f.fullText ?? null, updatedAt: f.updatedAt };
 }
 
 export async function listFeeds(db: Db): Promise<Feed[]> {
   const all = await db.getAll('feeds');
   return all.filter((f) => !f.deletedAt).sort((a, b) => a.title.localeCompare(b.title));
+}
+
+export function getFeed(db: Db, id: string): Promise<Feed | undefined> {
+  return db.get('feeds', id);
 }
 
 export async function findFeedByUrl(db: Db, url: string): Promise<Feed | undefined> {
@@ -141,10 +145,23 @@ export async function putArticles(db: Db, articles: Article[]): Promise<number> 
   for (const a of articles) {
     const old = await tx.store.get(a.id);
     if (!old) added++;
-    await tx.store.put(old ? { ...a, fetchedAt: old.fetchedAt, publishedAt: old.publishedAt } : a);
+    // Giữ toàn bài đã tải: feed chỉ gửi lại phần tóm tắt.
+    const kept = old?.fullHtml ? { fullHtml: old.fullHtml, ...(old.fullAt ? { fullAt: old.fullAt } : {}) } : {};
+    await tx.store.put(old ? { ...a, ...kept, fetchedAt: old.fetchedAt, publishedAt: old.publishedAt } : a);
   }
   await tx.done;
   return added;
+}
+
+/** Lưu toàn bài đã tách (HTML đã sanitize). Chỉ ở máy, không đồng bộ. */
+export async function setFullText(db: Db, id: string, fullHtml: string): Promise<Article | undefined> {
+  const tx = db.transaction('articles', 'readwrite');
+  const a = await tx.store.get(id);
+  if (!a) return undefined;
+  const next: Article = { ...a, fullHtml, fullAt: clock.now() };
+  await tx.store.put(next);
+  await tx.done;
+  return next;
 }
 
 export function getArticle(db: Db, id: string): Promise<Article | undefined> {

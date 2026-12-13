@@ -1,4 +1,4 @@
-import type { Feed, Folder, ItemState, OutboxEntry, Setting, SyncCollection, Watermark } from '../db/schema';
+import type { Feed, Folder, FullTextMode, ItemState, OutboxEntry, Setting, SyncCollection, Watermark } from '../db/schema';
 
 // Ánh xạ giữa bản ghi trên máy (IndexedDB) và bản ghi PocketBase (pocketbase/pb_migrations).
 // Id trên server suy ra từ (chủ sở hữu, collection, khoá) nên đẩy lên bằng upsert, không cần tra trước.
@@ -30,6 +30,7 @@ export async function remoteId(owner: string, collection: SyncCollection | 'devi
 
 const num = (v: unknown): number | undefined => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
 const str = (v: unknown, max: number): string => (typeof v === 'string' ? v.slice(0, max) : '');
+const fullTextMode = (v: unknown): FullTextMode | undefined => (v === 'open' || v === 'prefetch' ? v : undefined);
 const int = (v: unknown): number => Math.max(0, Math.round(num(v) ?? 0));
 
 /** Mục outbox → nội dung gửi lên. Trả về undefined nếu mục không đủ dữ liệu để tạo bản ghi (bỏ qua). */
@@ -47,7 +48,7 @@ export async function toRemote(owner: string, e: Pick<OutboxEntry, 'collection' 
       if (!/^https?:\/\/\S+$/.test(url)) return undefined;
       return {
         collection: 'feeds', id,
-        body: { ...base, clientId: e.recordId, url, title: str(p.title, 300), folderClientId: str(p.folderId, 64), deleted }
+        body: { ...base, clientId: e.recordId, url, title: str(p.title, 300), folderClientId: str(p.folderId, 64), fullText: fullTextMode(p.fullText) ?? '', deleted }
       };
     }
     case 'item_states':
@@ -68,7 +69,7 @@ export async function toRemote(owner: string, e: Pick<OutboxEntry, 'collection' 
 /** Bản ghi trên máy dựng từ bản ghi server (chỉ phần được đồng bộ). */
 export type LocalFromRemote =
   | { collection: 'folders'; key: string; updatedAt: number; deleted: boolean; value: Pick<Folder, 'id' | 'name' | 'order'> }
-  | { collection: 'feeds'; key: string; updatedAt: number; deleted: boolean; value: Pick<Feed, 'id' | 'url' | 'title'> & { folderId?: string } }
+  | { collection: 'feeds'; key: string; updatedAt: number; deleted: boolean; value: Pick<Feed, 'id' | 'url' | 'title'> & { folderId?: string; fullText?: FullTextMode } }
   | { collection: 'item_states'; key: string; updatedAt: number; deleted: false; value: ItemState }
   | { collection: 'watermarks'; key: string; updatedAt: number; deleted: boolean; value: Watermark }
   | { collection: 'settings'; key: string; updatedAt: number; deleted: false; value: Setting };
@@ -90,7 +91,11 @@ export function fromRemote(collection: SyncCollection, r: RemoteRecord): LocalFr
       const url = str(r.url, 2048);
       if (!/^https?:\/\/\S+$/.test(url)) return undefined;
       const folderId = str(r.folderClientId, 64);
-      return { collection, key, updatedAt, deleted, value: { id: key, url, title: str(r.title, 300) || url, ...(folderId ? { folderId } : {}) } };
+      const fullText = fullTextMode(r.fullText);
+      return {
+        collection, key, updatedAt, deleted,
+        value: { id: key, url, title: str(r.title, 300) || url, ...(folderId ? { folderId } : {}), ...(fullText ? { fullText } : {}) }
+      };
     }
     case 'item_states': {
       const saved = r.saved === true;

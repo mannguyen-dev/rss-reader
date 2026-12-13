@@ -2929,3 +2929,21 @@ mark {
 .account .card + .section-title {
   margin-top: 14px;
 }
+
+/* S14 — tải toàn bài */
+.fulltext-box {
+  margin-top: 16px;
+  font-size: 15px;
+}
+.fulltext-box .spin {
+  display: inline-flex;
+}
+.notice.fulltext-box[role='status'] {
+  flex-direction: row;
+  align-items: center;
+}
+.reader-fulltext-note {
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}

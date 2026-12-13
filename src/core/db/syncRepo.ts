@@ -1,6 +1,6 @@
 import type { Db } from './db';
 import type { Feed, ItemState, OutboxEntry, SyncCollection } from './schema';
-import { clock } from './repo';
+import { clock, feedPayload } from './repo';
 import type { LocalFromRemote } from '../sync/remote';
 
 // Ghi dữ liệu nhận từ server vào máy. Khác repo.ts: KHÔNG tạo mục outbox (tránh đẩy ngược lại),
@@ -94,6 +94,8 @@ export async function applyRemote(db: Db, items: LocalFromRemote[], opts: { unio
           };
           if (it.value.folderId) next.folderId = it.value.folderId;
           else delete next.folderId;
+          if (it.value.fullText) next.fullText = it.value.fullText;
+          else delete next.fullText;
           delete next.deletedAt;
           if (!alive) res.newFeeds.push(it.key);
           await store.put(next);
@@ -135,10 +137,6 @@ export async function applyRemote(db: Db, items: LocalFromRemote[], opts: { unio
   }
   await tx.done;
   return res;
-}
-
-function feedPayload(f: Feed): Record<string, unknown> {
-  return { url: f.url, title: f.title, folderId: f.folderId ?? null, updatedAt: f.updatedAt };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- transaction nhiều store của idb khó gõ kiểu gọn; chỉ dùng nội bộ file này

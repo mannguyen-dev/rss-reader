@@ -17,7 +17,8 @@ import { DisplaySheet, readerVars } from './DisplaySheet';
 import { AudioView } from '../player/AudioView';
 import { VideoView } from '../player/VideoView';
 import { noteArticleRead } from '../install/install';
-import { ensureList, neighbours, nextId, openArticle, readMinutes, reading, savePosition, setRead, toggleSaved } from './store';
+import { ensureList, fetchFullText, fullText, neighbours, nextId, openArticle, readMinutes, reading, savePosition, setRead, toggleSaved } from './store';
+import { needsFullText } from '../../core/feed/fulltext';
 import { hideBroken } from '../../core/ui/img';
 
 function listHref(): string {
@@ -66,6 +67,30 @@ async function share(title: string, url: string) {
   }
 }
 
+/** Bài chỉ có tóm tắt: nút tải toàn bài, trạng thái đang tải và lỗi. */
+function FullTextBox() {
+  const st = fullText.value;
+  if (st.phase === 'loading') {
+    return (
+      <p class="notice fulltext-box" role="status" aria-live="polite">
+        <span class="spin" aria-hidden="true">
+          <Icon name="refresh" size={18} />
+        </span>
+        {t('reader.fullTextLoading')}
+      </p>
+    );
+  }
+  return (
+    <div class="notice fulltext-box" role={st.phase === 'error' ? 'alert' : undefined}>
+      <span>{st.phase === 'error' ? t(`reader.fullTextError.${st.error}`) : t('reader.summaryOnly')}</span>
+      <button type="button" class="btn btn-primary btn-small" onClick={() => void fetchFullText()}>
+        <Icon name={st.phase === 'error' ? 'refresh' : 'download'} size={18} />
+        {st.phase === 'error' ? t('common.retry') : t('reader.fullTextLoad')}
+      </button>
+    </div>
+  );
+}
+
 export function ReaderPage() {
   const { params } = useRoute();
   const { route } = useLocation();
@@ -103,6 +128,11 @@ export function ReaderPage() {
       });
     }
   }, [ready, id]);
+
+  // Toàn bài vừa tải xong: tính lại thời gian đọc.
+  useEffect(() => {
+    if (ready && article?.fullHtml) setMinutes(readMinutes(bodyRef.current?.textContent ?? ''));
+  }, [ready, article?.fullHtml]);
 
   useEffect(() => {
     const onScroll = () => setRatio(scrollRatio());
@@ -210,15 +240,16 @@ export function ReaderPage() {
             {article.author && <p class="reader-author">{t('reader.by', { name: feed?.platform === 'reddit' ? (redditUser(article.author) ?? article.author) : article.author })}</p>}
             {hero && <img class="reader-hero" src={hero} alt="" referrerpolicy="no-referrer" onError={hideBroken} />}
             <div ref={bodyRef}>
-              {hasBody ? (
+              {article.fullHtml ? (
+                <SafeHtml class="reader-body" html={article.fullHtml} {...(article.url ? { base: article.url } : {})} />
+              ) : hasBody ? (
                 <SafeHtml class="reader-body" html={article.contentHtml} {...(article.url ? { base: article.url } : {})} />
               ) : (
-                <div class="reader-body">
-                  {article.summary && <p>{article.summary}</p>}
-                  <p class="notice">{t('reader.summaryOnly')}</p>
-                </div>
+                <div class="reader-body">{article.summary && <p>{article.summary}</p>}</div>
               )}
             </div>
+            {article.fullHtml && <p class="reader-fulltext-note">{t('reader.fullTextFrom')}</p>}
+            {!article.fullHtml && needsFullText(article) && <FullTextBox />}
             {feed?.platform === 'reddit' && article.url && redditCommentsFeed(article.url) && <RedditComments postUrl={article.url} />}
           </article>
         )}

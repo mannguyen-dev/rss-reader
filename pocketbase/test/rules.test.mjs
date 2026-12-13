@@ -219,6 +219,17 @@ describe('PocketBase API rules', { skip: !BIN && 'cần PB_BIN' }, () => {
     assert.ok(s.json.rateLimits.rules.some((r) => r.label === 'item_states:create' && r.audience === '@auth'));
   });
 
+  it('nguồn: tuỳ chọn toàn bài chỉ nhận rỗng / open / prefetch', async () => {
+    const u = await signup('fulltext@test.local');
+    const make = (clientId, fullText) => api('/api/collections/feeds/records', {
+      token: u.token, method: 'POST', body: { owner: u.id, clientId, url: 'https://tuoitre.vn/rss/home.rss', title: 'TT', fullText }
+    });
+    const ok = await make('f-ok', 'prefetch');
+    assert.equal(ok.status, 200, JSON.stringify(ok.json));
+    assert.equal(ok.json.fullText, 'prefetch');
+    assert.equal((await make('f-bad', '<script>')).status, 400);
+  });
+
   it('header bảo mật: HSTS, nosniff', async () => {
     const res = await fetch(BASE + '/api/health');
     assert.equal(res.headers.get('strict-transport-security'), 'max-age=31536000');

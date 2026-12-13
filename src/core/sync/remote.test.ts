@@ -22,6 +22,13 @@ describe('toRemote', () => {
     expect(w).toMatchObject({ collection: 'feeds', body: { owner: 'u1', clientUpdatedAt: 5, clientId: 'f1', url: 'https://a.com/f', title: 'A', folderClientId: 'd1', deleted: false } });
   });
 
+  it('nguồn: tuỳ chọn toàn bài chỉ nhận open/prefetch, còn lại gửi rỗng', async () => {
+    const on = await toRemote('u1', entry({ payload: { url: 'https://a.com/f', fullText: 'prefetch', updatedAt: 1 } }));
+    expect(on?.body.fullText).toBe('prefetch');
+    const off = await toRemote('u1', entry({ payload: { url: 'https://a.com/f', fullText: '<script>', updatedAt: 1 } }));
+    expect(off?.body.fullText).toBe('');
+  });
+
   it('bỏ qua nguồn không có URL hợp lệ; xoá có URL thì gửi deleted', async () => {
     expect(await toRemote('u1', entry({ op: 'delete', payload: { deleted: true, updatedAt: 1 } }))).toBeUndefined();
     expect(await toRemote('u1', entry({ payload: { url: 'javascript:alert(1)' } }))).toBeUndefined();
@@ -45,6 +52,11 @@ describe('fromRemote', () => {
     expect(fromRemote('feeds', { ...base, clientId: 'f1', url: 'https://a.com', title: '', folderClientId: '' })).toEqual({
       collection: 'feeds', key: 'f1', updatedAt: 7, deleted: false, value: { id: 'f1', url: 'https://a.com', title: 'https://a.com' }
     });
+  });
+
+  it('nguồn: tuỳ chọn toàn bài từ server', () => {
+    expect(fromRemote('feeds', { ...base, clientId: 'f1', url: 'https://a.com', fullText: 'open' })?.value).toMatchObject({ fullText: 'open' });
+    expect(fromRemote('feeds', { ...base, clientId: 'f1', url: 'https://a.com', fullText: 'x' })?.value).not.toHaveProperty('fullText');
   });
 
   it('trạng thái bài: savedAt chỉ khi đã lưu, position âm bị chặn', () => {
