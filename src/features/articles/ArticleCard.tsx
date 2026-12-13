@@ -54,7 +54,7 @@ export function mediaProgress(item: StreamItem): { pct?: number; text: string } 
  * Thẻ bài. Trên màn cảm ứng: vuốt phải = đã đọc/chưa đọc, vuốt trái = mở khay Ẩn/Lưu.
  * Các nút trong khay luôn có trong DOM (bàn phím, trình đọc màn hình); trên máy có chuột thì hiện khi rê chuột.
  */
-export function ArticleCard({ item, feed, active, note }: { item: StreamItem; feed?: Feed; active?: boolean; note?: ComponentChildren }) {
+export function ArticleCard({ item, feed, active, selected, note }: { item: StreamItem; feed?: Feed; active?: boolean; selected?: boolean; note?: ComponentChildren }) {
   const a = item.article;
   const saved = !!item.state?.saved;
   const [dx, setDx] = useState(0);
@@ -103,7 +103,7 @@ export function ArticleCard({ item, feed, active, note }: { item: StreamItem; fe
   const social = feed?.platform && SOCIAL_CARD_PLATFORMS.has(feed.platform) ? feed : undefined;
   const dot = <span class={item.read ? 'dot dot-read' : 'dot'} aria-label={item.read ? t('article.read') : t('article.unread')} role="img" />;
   return (
-    <article class={`card-wrap${item.read ? ' is-read' : ''}${dx > 0 ? ' swiping-right' : dx < 0 ? ' swiping-left' : ''}`} aria-current={active ? 'true' : undefined}>
+    <article class={`card-wrap${item.read ? ' is-read' : ''}${selected ? ' is-selected' : ''}${dx > 0 ? ' swiping-right' : dx < 0 ? ' swiping-left' : ''}`} aria-current={active ? 'true' : undefined}>
       <span class="swipe-read" aria-hidden="true">
         <Icon name="check" size={20} />
         {item.read ? t('article.unread') : t('article.read')}
