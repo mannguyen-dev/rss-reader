@@ -9,6 +9,7 @@ import { Icon } from '../../core/ui/Icon';
 import { FeedAvatar } from '../feeds/parts';
 import { moreFromFeed, saveMediaPosition } from '../reader/store';
 import { resumeAt } from './store';
+import { hideBroken } from '../../core/ui/img';
 
 const YT_ORIGIN = 'https://www.youtube-nocookie.com';
 const SAVE_EVERY = 15;
@@ -106,7 +107,7 @@ export function VideoView({ item, feed }: { item: StreamItem; feed?: Feed }) {
         {media.youtubeId ? (
           start === undefined ? (
             <button type="button" class="video-poster" aria-label={`${t('media.play')}: ${a.title}`} onClick={() => play()}>
-              {a.thumbUrl && <img src={a.thumbUrl} alt="" referrerpolicy="no-referrer" />}
+              {a.thumbUrl && <img src={a.thumbUrl} alt="" referrerpolicy="no-referrer" onError={hideBroken} />}
               <span class="video-play">
                 <Icon name="play" size={28} />
               </span>
@@ -119,6 +120,8 @@ export function VideoView({ item, feed }: { item: StreamItem; feed?: Feed }) {
               title={t('media.videoTitle', { title: a.title })}
               allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
               allowFullScreen
+              // YouTube cần script + cùng origin của chính nó; popup để mở "Xem trên YouTube".
+              sandbox="allow-scripts allow-same-origin allow-presentation allow-popups allow-popups-to-escape-sandbox"
               referrerpolicy="strict-origin-when-cross-origin"
               onLoad={listen}
             />
@@ -173,7 +176,7 @@ export function VideoView({ item, feed }: { item: StreamItem; feed?: Feed }) {
             {more.map((m) => (
               <a key={m.article.id} class="more-item" href={`/a/${m.article.id}`}>
                 <span class="more-thumb">
-                  {m.article.thumbUrl && <img src={m.article.thumbUrl} alt="" loading="lazy" referrerpolicy="no-referrer" />}
+                  {m.article.thumbUrl && <img src={m.article.thumbUrl} alt="" loading="lazy" referrerpolicy="no-referrer" onError={hideBroken} />}
                   {m.article.media?.duration ? <span class="video-badge">{formatClock(m.article.media.duration)}</span> : null}
                 </span>
                 <span class="choice-text">

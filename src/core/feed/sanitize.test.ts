@@ -16,6 +16,22 @@ describe('sanitizeHtml', () => {
     expect(out).toContain('<p>Hi</p>');
   });
 
+  it.each([
+    ['data: URL', '<a href="data:text/html,<script>alert(1)</script>">x</a>'],
+    ['javascript: viết hoa + entity', '<a href="JaVa&#x53;cript:alert(1)">x</a>'],
+    ['mXSS qua noscript', '<noscript><p title="</noscript><img src=x onerror=alert(1)>">'],
+    ['SVG + xlink', '<svg><a xlink:href="javascript:alert(1)"><text>x</text></a></svg>'],
+    ['math', '<math><mtext><table><mglyph><style><img src=x onerror=alert(1)>'],
+    ['iframe srcdoc', '<iframe srcdoc="<script>alert(1)</script>"></iframe>'],
+    ['base + meta refresh', '<base href="https://evil.example.com/"><meta http-equiv="refresh" content="0;url=javascript:alert(1)">'],
+    ['srcset javascript', '<img srcset="javascript:alert(1) 1x">'],
+    ['form action', '<form action="https://evil.example.com"><button formaction="javascript:alert(1)">x</button></form>'],
+    ['embed / link / style', '<embed src="x.swf"><link rel="stylesheet" href="x.css"><style>body{}</style>']
+  ])('payload XSS: %s', (_name, html) => {
+    const out = sanitizeHtml(html, base);
+    expect(out).not.toMatch(/javascript:|data:text|onerror|<script|srcdoc|<base|<meta|<embed|<link|<style|<form|formaction|xlink:href/i);
+  });
+
   it('đổi URL tương đối thành tuyệt đối, link mở tab mới an toàn', () => {
     const out = sanitizeHtml('<a href="/about">x</a><img src="pic.jpg">', base);
     expect(out).toContain('href="https://blog.example.com/about"');

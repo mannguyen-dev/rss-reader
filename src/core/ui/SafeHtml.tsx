@@ -10,5 +10,9 @@ export function SafeHtml({ html, base, class: cls }: { html: string; base?: stri
   useLayoutEffect(() => {
     if (ref.current) ref.current.innerHTML = sanitizeHtml(html, base);
   }, [html, base]);
-  return <div ref={ref} class={cls} />;
+  // Sự kiện error của ảnh không nổi bọt: nghe ở pha capture để ẩn ảnh hỏng trong bài.
+  const onError = (e: Event) => {
+    if (e.target instanceof HTMLImageElement) e.target.hidden = true;
+  };
+  return <div ref={ref} class={cls} onErrorCapture={onError} />;
 }

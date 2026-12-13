@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import type { Article, Feed, Platform } from '../../core/db/schema';
 import { hasOwnTitle, socialHeader, socialText } from '../../core/feed/social';
+import { hideBroken } from '../../core/ui/img';
 
 /** Tên nền tảng: tên riêng, giống nhau ở mọi ngôn ngữ. */
 export const PLATFORM_NAMES: Record<Platform, string> = {
@@ -35,11 +36,11 @@ export function SocialBody({ article, feed }: { article: Article; feed: Feed }) 
   const text = socialText(article, feed.platform);
   return (
     <>
-      {titled ? <h3 class="card-title">{article.title}</h3> : <h3 class="visually-hidden">{article.title}</h3>}
+      {titled ? <h2 class="card-title">{article.title}</h2> : <h2 class="visually-hidden">{article.title}</h2>}
       {text && (!titled || text !== article.title) && <p class={titled ? 'social-text clamp-2' : 'social-text'}>{text}</p>}
       {article.thumbUrl && (
         <span class="social-img">
-          <img src={article.thumbUrl} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+          <img src={article.thumbUrl} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError={(e) => hideBroken(e, true)} />
         </span>
       )}
     </>

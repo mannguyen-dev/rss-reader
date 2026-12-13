@@ -12,6 +12,7 @@ import { playItem, playing, track } from '../player/store';
 import { setHidden, setRead, setSaved } from './store';
 import { SOCIAL_CARD_PLATFORMS, redditCommentsFeed } from '../../core/feed/social';
 import { PLATFORM_NAMES, SocialBody, SocialHead } from '../social/parts';
+import { hideBroken } from '../../core/ui/img';
 
 const READ_AT = 96; // px vuốt phải để đánh dấu đọc
 const OPEN_AT = 72; // px vuốt trái để mở khay Ẩn/Lưu
@@ -156,7 +157,7 @@ export function ArticleCard({ item, feed, active, note }: { item: StreamItem; fe
                   </span>
                 )}
               </div>
-              <h3 class="card-title">{a.title}</h3>
+              <h2 class="card-title">{a.title}</h2>
               {note ?? (progress ? (
                 <span class="card-note">
                   {progress.text}
@@ -172,7 +173,7 @@ export function ArticleCard({ item, feed, active, note }: { item: StreamItem; fe
             </div>
             {a.thumbUrl && (
               <span class="card-thumb">
-                <img src={a.thumbUrl} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+                <img src={a.thumbUrl} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onError={(e) => hideBroken(e, !a.media)} />
                 {a.media?.duration ? (
                   <span class="video-badge">{formatClock(a.media.duration)}</span>
                 ) : a.media ? (

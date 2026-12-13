@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Current phase
-Phase 4 — Build loop · Bước 3.5 xong (S11–S13), chờ duyệt Phase 5 (Harden → G3)
+Phase 5 — Harden xong · chờ G3 (duyệt Release)
 
 ## Gates
 - [x] G1 — PRD duyệt (tính năng duyệt 2026-12-12; PRD viết lại từ các quyết định đã duyệt)
@@ -53,11 +53,18 @@ Phase 4 — Build loop · Bước 3.5 xong (S11–S13), chờ duyệt Phase 5 (H
 - [x] **S13 — Sync engine: outbox, pull, realtime, xung đột.** → US-6
   - Kéo theo con trỏ `updated`, đẩy theo lô với id cố định, realtime, bản sửa sau thắng (bỏ thay đổi chờ gửi cũ hơn), gộp nguồn trùng URL, bỏ qua bản ghi server từ chối, lỗi mạng giữ outbox; e2e 3 trình duyệt với PocketBase thật.
 
-### Phase 5–6
-- [ ] Harden theo `docs/SECURITY.md` + `docs/RELEASE.md` → G3
+### Phase 5 — Harden
+- [x] **H1 — Bảo mật:** HSTS trên app/proxy/PocketBase; IP thật sau Cloudflare (`CF-Connecting-IP`) cho rate limit proxy + PocketBase (ADR-016); iframe YouTube có `sandbox`; thêm 10 payload XSS vào test sanitize; Dependabot; audit prod 0 lỗi.
+- [x] **H2 — Dữ liệu:** backup PocketBase tự động 03:17 hằng ngày, giữ 7 bản; đã thử restore trên PocketBase cục bộ; runbook `docs/OPERATIONS.md`.
+- [x] **H3 — UI/UX:** Lighthouse 99–100 (Perf/A11y/BP), sửa thứ tự heading, nhãn nút Aa, ảnh hỏng tự ẩn, `/search` tràn ở 360 px, robots.txt; quét responsive + bàn phím.
+- [x] **H4 — Tổng kết:** cập nhật `SECURITY.md`, `RELEASE.md`, `OPERATIONS.md`, ADR-016.
+
+### Phase 6 — Release (sau G3)
+- [ ] Chốt domain production, env, Google OAuth, backup S3, firewall chỉ nhận IP Cloudflare, error tracking, privacy policy, ảnh OG, CHANGELOG + tag v0.1.0, deploy + smoke test.
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Phase 5 Harden: HSTS 3 dịch vụ, IP thật sau Cloudflare, backup PB hằng ngày + thử restore, sandbox iframe, test XSS mở rộng, Dependabot, sửa a11y/responsive theo Lighthouse. 187 unit + 35 proxy + 12 quyền PB + 48 e2e xanh.
 - 2026-12-13 — Bước 3.5: S11 PocketBase (schema, rule, Docker, 10 test quyền, deploy rivo-pb.mndev.io), S12 đăng nhập/gộp/màn Tài khoản, S13 engine đồng bộ. 176 unit + 34 proxy + 10 quyền PB + 48 e2e xanh (có e2e đồng bộ 3 máy). Còn: bật Google (cần OAuth client), backup volume PB, rate limit sau Cloudflare (IP).
 - 2026-12-13 — Bước 3.4: S9 video/podcast/mini player, S10 mạng xã hội + bình luận Reddit + thêm từ nền tảng. 148 unit test + 34 test proxy + 47 e2e xanh (1 bỏ qua có chủ đích). Deploy lại preview.
 - 2026-12-12 — Bước 3.3: S4–S8 (quản lý nguồn + OPML, danh sách bài + vuốt, màn đọc, đã lưu/tìm kiếm/offline/cài app, cài đặt đọc + hạn giữ bài). 134 unit test + 34 test proxy + 39 e2e xanh (1 bỏ qua có chủ đích). JS ~59 KB gzip. Deploy lại preview.
@@ -68,7 +75,7 @@ Phase 4 — Build loop · Bước 3.5 xong (S11–S13), chờ duyệt Phase 5 (H
 - 2026-12-12 — Duyệt tính năng, stack, mock UI (29 màn + logo): https://claude.ai/artifact/JGCoG1Zuk3m59EEaKCtBM2
 
 ## Next step
-Bước 3.5 (chờ duyệt): S11 PocketBase (collections, API rules, test quyền) → S12 đăng nhập + gộp dữ liệu → S13 sync engine.
+G3 (chờ duyệt): chốt các việc Phase 6 (domain, OAuth Google, backup S3, firewall, error tracking, privacy policy) rồi deploy production.
 
 ## Backlog / Ideas (ngoài MVP)
 - RSSHub cho Facebook/Instagram/X/Threads/Telegram.
@@ -79,14 +86,14 @@ Bước 3.5 (chờ duyệt): S11 PocketBase (collections, API rules, test quyề
 - Chưa chốt domain chính thức cho app, proxy, PocketBase (preview đang dùng rivo-preview.mndev.io).
 - Đồng bộ: đăng xuất máy khác là đăng xuất mềm (JWT còn hạn vẫn dùng được tới khi hết hạn); lần gộp đầu gửi toàn bộ trạng thái bài (nhiều lô 50).
 - Google đăng nhập chưa bật trên preview: cần OAuth client Google (redirect `https://rivo-pb.mndev.io/api/oauth2-redirect`) + `GOOGLE_CLIENT_ID/SECRET` trong env Coolify của `rivo-pb-preview`.
-- PocketBase sau Cloudflare + Traefik: rate limit có thể tính theo IP edge của Cloudflare (X-Forwarded-For phải cùng) → Harden: dùng `CF-Connecting-IP` và chỉ nhận từ dải IP Cloudflare.
-- Volume `rivo-pb-data` chưa có backup định kỳ (Harden/Release).
+- Rate limit dựa vào `CF-Connecting-IP`: nếu máy chủ nhận traffic không qua Cloudflare thì header này giả được → khoá firewall theo dải IP Cloudflare (Release).
+- Backup PocketBase hằng ngày nằm cùng volume `rivo-pb-data`; cần cấu hình S3 để có bản ngoài máy chủ.
+- `pnpm audit`: 7 lỗi moderate ở công cụ build (workbox-build, preset-vite), không vào bundle; chờ bản cập nhật upstream.
 - Ghi IndexedDB là lạc quan: tải lại trang ngay sau khi bấm (trong vài ms) có thể mất thao tác đó.
 - Trong container cloud không có Docker daemon → Dockerfile proxy chỉ kiểm tra qua build của Coolify.
 - Reddit chặn IP máy chủ (429/404) nên proxy không tải được feed Reddit. Feed và bình luận Reddit chỉ chạy khi trình duyệt tải thẳng được (Reddit có gửi CORS cho .rss tuỳ thời điểm); lỗi thì hiện thông báo + nút mở Reddit. Chưa có cách khác không cần RSSHub.
 - Bình luận Reddit không lưu offline; Hacker News mục Mới/Hay nhất/Ask/Show dùng hnrss.org (dịch vụ bên thứ ba, không phải RSSHub).
 - Ảnh trong bài chưa được cache offline (chỉ chữ); bài đã lưu đọc offline được phần chữ.
 - Tuỳ chọn "Lưu nội dung để đọc offline" trong mock chưa làm: nội dung bài luôn được lưu trên máy.
-- Mục "Đăng nhập để đồng bộ" trong Cài đặt để S12.
 - Coolify không tự deploy khi push: gọi `POST /api/v1/deploy` sau mỗi bước.
 - Playwright trong repo 1.66; container cloud có Chromium của 1.63 → chạy e2e với `PW_CHROMIUM_PATH`.

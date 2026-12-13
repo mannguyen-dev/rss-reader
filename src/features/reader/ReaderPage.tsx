@@ -18,6 +18,7 @@ import { AudioView } from '../player/AudioView';
 import { VideoView } from '../player/VideoView';
 import { noteArticleRead } from '../install/install';
 import { ensureList, neighbours, nextId, openArticle, readMinutes, reading, savePosition, setRead, toggleSaved } from './store';
+import { hideBroken } from '../../core/ui/img';
 
 function listHref(): string {
   const cur = currentStream.value;
@@ -163,7 +164,8 @@ export function ReaderPage() {
               <button type="button" class="btn-icon" aria-label={item?.read ? t('article.markUnread') : t('article.markRead')} aria-pressed={!item?.read} onClick={() => void onRead()}>
                 <Icon name={item?.read ? 'unread' : 'check'} />
               </button>
-              <button type="button" class="reader-aa" aria-label={t('reader.display')} aria-haspopup="dialog" onClick={() => setDisplay(true)}>
+              {/* Tên đọc được phải chứa chữ đang hiện (WCAG 2.5.3) */}
+              <button type="button" class="reader-aa" aria-label={`${t('reader.displayShort', { name: t(`reader.theme.${p.readerTheme}`) })}, ${t('reader.display')}`} aria-haspopup="dialog" onClick={() => setDisplay(true)}>
                 {t('reader.displayShort', { name: t(`reader.theme.${p.readerTheme}`) })}
               </button>
               <button type="button" class={`btn-icon${saved ? ' is-on' : ''}`} aria-label={saved ? t('article.unsave') : t('article.save')} aria-pressed={saved} onClick={() => void onSave()}>
@@ -206,7 +208,7 @@ export function ReaderPage() {
             </div>
             <h1 class="reader-title">{article.title}</h1>
             {article.author && <p class="reader-author">{t('reader.by', { name: feed?.platform === 'reddit' ? (redditUser(article.author) ?? article.author) : article.author })}</p>}
-            {hero && <img class="reader-hero" src={hero} alt="" referrerpolicy="no-referrer" />}
+            {hero && <img class="reader-hero" src={hero} alt="" referrerpolicy="no-referrer" onError={hideBroken} />}
             <div ref={bodyRef}>
               {hasBody ? (
                 <SafeHtml class="reader-body" html={article.contentHtml} {...(article.url ? { base: article.url } : {})} />

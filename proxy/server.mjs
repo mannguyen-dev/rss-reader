@@ -159,6 +159,20 @@ async function fetchUpstream(start, { lookup, conditional, timeoutMs, allowAnyPo
 
 // ---------- Rate limit ----------
 
+/**
+ * IP người gọi để giới hạn tần suất. Sau Cloudflare: `CF-Connecting-IP` (Cloudflare luôn ghi đè).
+ * Không có thì lấy mục CUỐI của X-Forwarded-For (do proxy gần nhất thêm); mục đầu do client tự đặt được.
+ */
+export function clientIp(req, trustProxy) {
+  if (trustProxy) {
+    const cf = String(req.headers['cf-connecting-ip'] ?? '').trim();
+    if (cf && net.isIP(cf)) return cf;
+    const xff = String(req.headers['x-forwarded-for'] ?? '').split(',').map((s) => s.trim()).filter((s) => net.isIP(s));
+    if (xff.length) return xff[xff.length - 1];
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
+
 export function createRateLimiter(limit, windowMs = 60_000, now = Date.now) {
   const hits = new Map();
   return (key) => {
@@ -198,6 +212,7 @@ export function createProxy(opts) {
         'x-content-type-options': 'nosniff',
         'content-security-policy': "default-src 'none'; sandbox",
         'referrer-policy': 'no-referrer',
+        'strict-transport-security': 'max-age=31536000',
         ...(origin && allowed.has(origin) ? {
           'access-control-allow-origin': origin,
           'access-control-expose-headers': 'X-Rivo-Error, X-Final-Url, ETag, Last-Modified',
@@ -221,8 +236,7 @@ export function createProxy(opts) {
     }
     if (req.method !== 'GET') return fail(405, 'method');
 
-    const forwarded = opts.trustProxy ? String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() : '';
-    if (!rateOk(forwarded || req.socket.remoteAddress || 'unknown')) return fail(429, 'rate');
+    if (!rateOk(clientIp(req, opts.trustProxy))) return fail(429, 'rate');
 
     const target = validateTarget(url.searchParams.get('url'), { allowAnyPort: allowPrivate });
     if (target.error) return fail(target.error === 'blocked' ? 403 : 400, target.error);

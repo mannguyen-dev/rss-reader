@@ -1,0 +1,43 @@
+# Vận hành (runbook)
+
+## Dịch vụ (Coolify, project Rivo)
+| App Coolify | Domain preview | Thư mục build | Health |
+|---|---|---|---|
+| `rivo-preview` (nginx, bản build tĩnh) | https://rivo-preview.mndev.io | `/` (`Dockerfile`) | `/` |
+| `rivo-proxy-preview` (CORS proxy Node) | https://rivo-proxy.mndev.io | `/proxy` | `/health` |
+| `rivo-pb-preview` (PocketBase 0.43.1) | https://rivo-pb.mndev.io | `/pocketbase` | `/api/health` |
+
+Coolify không tự deploy khi push: deploy bằng nút Deploy hoặc API `POST /api/v1/deploy {"uuid": …}`.
+
+## Biến môi trường (không commit giá trị thật)
+| App | Biến | Ghi chú |
+|---|---|---|
+| frontend | `VITE_PROXY_URL`, `VITE_PB_URL` | build-time, URL công khai |
+| proxy | `PROXY_ALLOWED_ORIGINS` | domain app, phân tách bằng dấu phẩy |
+| PocketBase | `PB_ORIGINS` (bắt buộc), `PB_APP_URL`, `PB_ADMIN_EMAIL`, `PB_ADMIN_PASSWORD`, `PB_ENCRYPTION_KEY` | 3 biến cuối là secret, chỉ ở Coolify |
+| PocketBase | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | tuỳ chọn; có thì bật nút Google (hook `pb_hooks/google.pb.js`) |
+
+## Bật đăng nhập Google
+1. Google Cloud Console → APIs & Services → Credentials → OAuth client ID (Web application).
+2. Authorized redirect URI: `https://<domain PocketBase>/api/oauth2-redirect`.
+3. Thêm `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` vào env của app PocketBase → Deploy lại.
+
+## Backup & restore PocketBase
+- Tự động: 03:17 UTC hằng ngày, giữ 7 bản, trong `pb_data/backups` (cùng volume `rivo-pb-data`).
+- **Chưa có bản ngoài máy chủ**: cấu hình S3 (Cài đặt → Backups → S3 trong trang admin `/_/`) trước khi lên production.
+- Thủ công: admin `/_/` → Settings → Backups → "Initialize new backup"; tải file zip về.
+- Restore: admin `/_/` → Backups → chọn bản → Restore (PocketBase tự khởi động lại). Đã thử cục bộ: tạo backup → xoá dữ liệu → restore → dữ liệu trở lại (2026-12-13).
+- Restore từ file ngoài: upload zip trong trang Backups rồi Restore.
+
+## Rollback
+- Frontend / proxy: Coolify → app → Deployments → chọn bản trước → Redeploy (image cũ còn trong cache), hoặc deploy commit trước.
+- PocketBase: migration chỉ thêm, không phá huỷ. Nếu bản mới lỗi: deploy lại commit trước; dữ liệu hỏng thì restore backup gần nhất.
+- Người dùng PWA tự nhận bản mới ở lần mở sau (service worker `autoUpdate`).
+
+## Rate limit & IP
+- Cloudflare → Traefik → dịch vụ. Proxy và PocketBase lấy IP người dùng từ `CF-Connecting-IP`, không có thì mục cuối `X-Forwarded-For`.
+- Giả định: máy chủ chỉ nhận traffic qua Cloudflare (nếu origin mở trực tiếp, ai đó có thể đặt `CF-Connecting-IP` để né rate limit; không ảnh hưởng phân quyền). Nên khoá firewall cổng 80/443 chỉ cho dải IP Cloudflare.
+
+## Kiểm tra sau deploy (smoke)
+- `/api/health` của PocketBase 200; `/health` của proxy 200; trang chủ 200 có CSP + HSTS.
+- Đăng ký tài khoản thử → đồng bộ sang trình duyệt thứ hai → xoá tài khoản.

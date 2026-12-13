@@ -7,6 +7,7 @@ import { Icon } from '../../core/ui/Icon';
 import { SafeHtml } from '../../core/ui/SafeHtml';
 import { FeedAvatar } from '../feeds/parts';
 import { currentTime, cycleRate, cycleSleep, duration, playError, playItem, playing, rate, seekBy, seekTo, sleep, toggle, track } from './store';
+import { hideBroken } from '../../core/ui/img';
 
 export function rateLabel(r: number): string {
   return `${new Intl.NumberFormat(lang.value, { maximumFractionDigits: 2 }).format(r)}×`;
@@ -31,7 +32,7 @@ export function AudioView({ item, feed }: { item: StreamItem; feed?: Feed }) {
   return (
     <div class="audio-view">
       <div class="audio-art">
-        {a.thumbUrl ? <img src={a.thumbUrl} alt="" referrerpolicy="no-referrer" /> : feed ? <FeedAvatar feed={feed} size={120} /> : <Icon name="media" size={64} />}
+        {a.thumbUrl ? <img src={a.thumbUrl} alt="" referrerpolicy="no-referrer" onError={hideBroken} /> : feed ? <FeedAvatar feed={feed} size={120} /> : <Icon name="media" size={64} />}
       </div>
       <div class="audio-head">
         <span class="audio-kicker">{active ? t('media.nowPlaying') : t('media.podcast')}</span>

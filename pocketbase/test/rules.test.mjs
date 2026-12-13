@@ -20,10 +20,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const tokens = {};
 const ids = {};
 
-async function api(path, { token, method = 'GET', body } = {}) {
+async function api(path, { token, method = 'GET', body, headers = {} } = {}) {
   const res = await fetch(BASE + path, {
     method,
-    headers: { 'content-type': 'application/json', ...(token ? { authorization: token } : {}) },
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: token } : {}), ...headers },
     ...(body ? { body: JSON.stringify(body) } : {})
   });
   const text = await res.text();
@@ -169,7 +169,10 @@ describe('PocketBase API rules', { skip: !BIN && 'cần PB_BIN' }, () => {
     assert.equal(s.json.rateLimits.enabled, true);
     assert.equal(s.json.batch.enabled, true);
     assert.equal(s.json.meta.appName, 'Rivo');
-    assert.deepEqual(s.json.trustedProxy.headers, ['X-Forwarded-For']);
+    assert.deepEqual(s.json.trustedProxy.headers, ['CF-Connecting-IP', 'X-Forwarded-For']);
+    assert.equal(s.json.trustedProxy.useLeftmostIP, false);
+    assert.equal(s.json.backups.cron, '17 3 * * *');
+    assert.equal(s.json.backups.cronMaxKeep, 7);
     assert.equal(s.json.logs.logIP, false);
     // Người dùng thường không đọc được cài đặt.
     assert.equal((await api('/api/settings', { token: tokens.a })).status, 403);
@@ -183,5 +186,22 @@ describe('PocketBase API rules', { skip: !BIN && 'cần PB_BIN' }, () => {
       codes.push(r.status);
     }
     assert.ok(codes.includes(429), codes.join(','));
+  });
+
+  it('rate limit tính theo IP thật sau Cloudflare (CF-Connecting-IP), không gộp mọi người chung một IP', async () => {
+    await sleep(3200);
+    const login = (ip) => api('/api/collections/users/auth-with-password', {
+      method: 'POST', headers: { 'CF-Connecting-IP': ip }, body: { identity: 'a@test.local', password: 'sai-mat-khau' }
+    });
+    const codes = [];
+    for (let i = 0; i < 4; i++) codes.push((await login('203.0.113.1')).status);
+    assert.ok(codes.includes(429), codes.join(','));
+    assert.equal((await login('203.0.113.2')).status, 400);
+  });
+
+  it('header bảo mật: HSTS, nosniff', async () => {
+    const res = await fetch(BASE + '/api/health');
+    assert.equal(res.headers.get('strict-transport-security'), 'max-age=31536000');
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
   });
 });

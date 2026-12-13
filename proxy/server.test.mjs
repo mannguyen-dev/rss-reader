@@ -1,7 +1,7 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { createProxy, createRateLimiter, isPrivateIp, validateTarget, MAX_BYTES } from './server.mjs';
+import { clientIp, createProxy, createRateLimiter, isPrivateIp, validateTarget, MAX_BYTES } from './server.mjs';
 
 const ORIGIN = 'https://rivo.example.com';
 const RSS = '<?xml version="1.0"?><rss><channel><title>t</title></channel></rss>';
@@ -171,5 +171,16 @@ describe('proxy HTTP', () => {
     for (let i = 0; i < 3; i++) statuses.push((await get(port, '/fetch?url=bad')).status);
     limited.close();
     assert.deepEqual(statuses, [400, 400, 429]);
+  });
+});
+
+describe('clientIp', () => {
+  const req = (headers) => ({ headers, socket: { remoteAddress: '10.0.0.5' } });
+  test('ưu tiên CF-Connecting-IP, rồi mục cuối X-Forwarded-For; không tin header khi tắt trustProxy', () => {
+    assert.equal(clientIp(req({ 'cf-connecting-ip': '203.0.113.7', 'x-forwarded-for': '1.1.1.1, 198.51.100.2' }), true), '203.0.113.7');
+    // Mục đầu do client tự đặt: không được dùng (giả IP để né rate limit).
+    assert.equal(clientIp(req({ 'x-forwarded-for': '1.1.1.1, 198.51.100.2' }), true), '198.51.100.2');
+    assert.equal(clientIp(req({ 'cf-connecting-ip': 'not-an-ip', 'x-forwarded-for': 'junk' }), true), '10.0.0.5');
+    assert.equal(clientIp(req({ 'cf-connecting-ip': '203.0.113.7' }), false), '10.0.0.5');
   });
 });
