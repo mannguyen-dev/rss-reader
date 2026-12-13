@@ -67,6 +67,9 @@ Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Chuẩn bị v1.0.3: CHANGELOG + version (sửa ảnh bìa lỗi / lặp ảnh).
+- 2026-12-13 — Sửa ảnh bìa lỗi (vd. vneconomy.vn: máy chủ ảnh trả 403 cho kích thước thumbnail mà chính feed ghi): ảnh hỏng thử lại một lần bằng ảnh gốc (bỏ tham số thu phóng) rồi mới ẩn; quy tắc `[hidden]` thắng `display` của class (trước đây ảnh bìa hỏng không ẩn được); không hiện ảnh bìa khi toàn bài đã có ảnh. Unit + e2e.
+- 2026-12-13 — Phát hành v1.0.2 lên production (release 5c9b1bf): deploy rivo-proxy + rivo; smoke test: bài vneconomy qua proxy 0 ký tự lỗi, bundle 1.0.2, health 200 (app, proxy, PB). Preview chạy main bdc8985.
 - 2026-12-13 — Chuẩn bị v1.0.2: CHANGELOG + version (sửa ký tự rác khi tải toàn bài, phím tắt danh sách bài).
 - 2026-12-13 — Sửa lỗi ký tự rác khi tải toàn bài (vd. vneconomy.vn): máy chủ nén gzip dù proxy xin identity; proxy giờ giải nén gzip/br/deflate/zstd (giới hạn 25 MB sau giải nén), app bỏ qua bản toàn bài hỏng đã lưu để tải lại.
 - 2026-12-13 — Phím tắt danh sách bài: j/k chọn, Enter/o mở (chưa chọn thì bài đầu), s lưu, m đã đọc, Shift+A đọc hết, Esc bỏ chọn; quay lại từ màn đọc thì chọn sẵn bài vừa đọc. Bảng phím tắt có mục "Danh sách bài". Unit + e2e (desktop, mobile).
