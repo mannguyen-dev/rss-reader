@@ -4,6 +4,7 @@ import type { Feed, FeedErrorCode } from '../../core/db/schema';
 import type { AddResult } from '../../core/feed/service';
 import { ACCENTS } from '../../core/ui/tokens';
 import { resolvedTheme } from '../../core/ui/theme';
+import { prefs } from '../../core/prefs';
 
 /** Ảnh đã thử mà hỏng (404, không phải ảnh, quá dẹt): bỏ qua trong phiên này để khỏi tải lại mãi. */
 const badIcons = new Set<string>();
@@ -36,7 +37,7 @@ export function feedIconCandidates(feed: Pick<Feed, 'url'> & Partial<Pick<Feed, 
  * (lấy từ bảng màu chủ đạo để luôn đủ tương phản).
  */
 export function FeedAvatar({ feed, size = 28 }: { feed: Pick<Feed, 'title' | 'url'> & Partial<Pick<Feed, 'siteUrl' | 'iconUrl'>>; size?: number }) {
-  const candidates = feedIconCandidates(feed).filter((u) => !badIcons.has(u));
+  const candidates = prefs.value.feedIcons ? feedIconCandidates(feed).filter((u) => !badIcons.has(u)) : [];
   const [failed, setFailed] = useState<string[]>([]);
   const src = candidates.find((u) => !failed.includes(u));
   const drop = (url: string) => {

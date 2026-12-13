@@ -15,5 +15,7 @@ describe('parsePrefs', () => {
     expect(parsePrefs(JSON.stringify({ fontSize: 16.5 }))).toEqual(DEFAULT_PREFS);
     expect(parsePrefs(JSON.stringify({ autoRefresh: 'no', keepDays: 45 }))).toEqual(DEFAULT_PREFS);
     expect(parsePrefs(JSON.stringify({ autoRefresh: false, keepDays: 7 }))).toEqual({ ...DEFAULT_PREFS, autoRefresh: false, keepDays: 7 });
+    expect(parsePrefs(JSON.stringify({ feedIcons: false })).feedIcons).toBe(false);
+    expect(parsePrefs(JSON.stringify({ feedIcons: 'no' })).feedIcons).toBe(true);
   });
 });

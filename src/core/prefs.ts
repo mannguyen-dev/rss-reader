@@ -22,6 +22,8 @@ export interface Prefs {
   autoRefresh: boolean;
   /** Số ngày giữ bài đã đọc trên máy. */
   keepDays: KeepDays;
+  /** Hiện icon thật của nguồn (favicon, logo kênh); tắt thì dùng chữ cái đầu. */
+  feedIcons: boolean;
 }
 
 export type KeepDays = 7 | 30 | 90;
@@ -37,7 +39,7 @@ const READER_THEMES: readonly ReaderTheme[] = ['auto', 'light', 'sepia', 'dark']
 const READER_FONTS: readonly ReaderFont[] = ['serif', 'sans'];
 const ACCENT_IDS: readonly AccentId[] = ['teal', 'blue', 'indigo', 'purple', 'pink', 'orange', 'green', 'graphite'];
 
-export const DEFAULT_PREFS: Prefs = { lang: 'vi', theme: 'auto', accent: 'teal', readerTheme: 'auto', readerFont: 'serif', fontSize: 17, autoRefresh: true, keepDays: 30 };
+export const DEFAULT_PREFS: Prefs = { lang: 'vi', theme: 'auto', accent: 'teal', readerTheme: 'auto', readerFont: 'serif', fontSize: 17, autoRefresh: true, keepDays: 30, feedIcons: true };
 
 function pick<T>(list: readonly T[], v: unknown, fallback: T): T {
   return list.includes(v as T) ? (v as T) : fallback;
@@ -59,7 +61,8 @@ export function parsePrefs(raw: string | null): Prefs {
           ? v.fontSize
           : DEFAULT_PREFS.fontSize,
       autoRefresh: typeof v.autoRefresh === 'boolean' ? v.autoRefresh : DEFAULT_PREFS.autoRefresh,
-      keepDays: pick(KEEP_DAYS, v.keepDays, DEFAULT_PREFS.keepDays)
+      keepDays: pick(KEEP_DAYS, v.keepDays, DEFAULT_PREFS.keepDays),
+      feedIcons: typeof v.feedIcons === 'boolean' ? v.feedIcons : DEFAULT_PREFS.feedIcons
     };
   } catch {
     return { ...DEFAULT_PREFS };

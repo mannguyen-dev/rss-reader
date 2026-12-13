@@ -3,6 +3,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { describe, expect, it } from 'vitest';
 import { FeedAvatar, feedIconCandidates } from './parts';
+import { prefs } from '../../core/prefs';
 
 describe('feedIconCandidates', () => {
   it('ảnh kênh trước, rồi favicon của trang; chỉ https', () => {
@@ -28,5 +29,14 @@ describe('FeedAvatar', () => {
     await act(() => void root.querySelector('img')!.dispatchEvent(new Event('error')));
     expect(root.querySelector('img')).toBeNull();
     expect(root.textContent).toBe('B');
+  });
+
+  it('tắt icon trong Cài đặt: luôn dùng chữ cái đầu', async () => {
+    const root = document.createElement('div');
+    prefs.value = { ...prefs.value, feedIcons: false };
+    await act(() => render(<FeedAvatar feed={{ title: 'Hai', url: 'https://two.example.com/feed', iconUrl: 'https://cdn.example.com/two.png' }} />, root));
+    expect(root.querySelector('img')).toBeNull();
+    expect(root.textContent).toBe('H');
+    prefs.value = { ...prefs.value, feedIcons: true };
   });
 });

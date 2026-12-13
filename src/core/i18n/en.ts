@@ -266,6 +266,8 @@ export const en: Messages = {
   'settings.font.sans': 'Sans-serif',
   'settings.storage': 'Reading & storage',
   'settings.autoRefresh': 'Refresh when the app opens',
+  'settings.feedIcons': 'Source icons',
+  'settings.feedIconsHint': 'Show each site’s logo; off uses the first letter',
   'settings.autoRefreshHint': 'Fetch new articles on every launch',
   'settings.keep': 'Keep read articles',
   'settings.keepHint': 'Saved articles are kept until you unsave them',

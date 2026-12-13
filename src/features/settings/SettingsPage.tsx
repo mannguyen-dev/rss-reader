@@ -121,6 +121,7 @@ export function SettingsPage() {
               })}
             </div>
           </div>
+          <Switch label={t('settings.feedIcons')} hint={t('settings.feedIconsHint')} on={p.feedIcons} onChange={(v) => setPref('feedIcons', v)} />
         </section>
         <h2 class="section-title">{t('settings.reading')}</h2>
         <section class="card stack">

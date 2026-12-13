@@ -265,6 +265,8 @@ export const vi = {
   'settings.font.sans': 'Không chân (Sans)',
   'settings.storage': 'Đọc và lưu trữ',
   'settings.autoRefresh': 'Tự làm mới khi mở app',
+  'settings.feedIcons': 'Icon của nguồn tin',
+  'settings.feedIconsHint': 'Hiện logo của trang; tắt thì dùng chữ cái đầu',
   'settings.autoRefreshHint': 'Tải bài mới mỗi lần mở',
   'settings.keep': 'Giữ bài đã đọc',
   'settings.keepHint': 'Bài đã lưu được giữ cho tới khi bỏ lưu',
