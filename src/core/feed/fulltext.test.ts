@@ -5,7 +5,7 @@ import { openRivoDb, type Db } from '../db/db';
 import * as repo from '../db/repo';
 import type { Article, Feed } from '../db/schema';
 import { decodeBody } from './fetcher';
-import { extractArticle, FullTextFailure, loadFullText, needsFullText, prefetchFullText } from './fulltext';
+import { extractArticle, FullTextFailure, loadFullText, looksGarbled, needsFullText, prefetchFullText, usableFullHtml } from './fulltext';
 import { htmlToText } from './sanitize';
 
 const PROXY = 'https://proxy.test';
@@ -152,5 +152,29 @@ describe('prefetchFullText', () => {
     expect(f.calls.map((u) => decodeURIComponent(u).split('/').pop())).toEqual(['p3.htm', 'p2.htm']);
     expect((await repo.getArticle(db, 'p2'))!.fullHtml).toBeTruthy();
     expect((await repo.getArticle(db, 'o1'))!.fullHtml).toBeUndefined();
+  });
+});
+
+describe('nội dung hỏng do dữ liệu nén bị đọc như chữ', () => {
+  const garbled = '<p>' + '��u0�;4�|jM��'.repeat(40) + '</p>';
+  const real = '<p>' + 'Những lưu ý với cổ phiếu HNX chuyển sàn sang HOSE. '.repeat(30) + '</p>';
+
+  it('looksGarbled nhận ra văn bản đầy U+FFFD, bỏ qua văn bản thật có lẻ tẻ một ký tự', () => {
+    expect(looksGarbled(garbled)).toBe(true);
+    expect(looksGarbled(real)).toBe(false);
+    expect(looksGarbled(real + '�')).toBe(false);
+  });
+
+  it('toàn bài hỏng đã lưu bị bỏ qua để tải lại', () => {
+    const a = { contentHtml: '<p>Tóm tắt ngắn.</p>', url: 'https://vneconomy.vn/a.htm', fullHtml: garbled };
+    expect(usableFullHtml(a)).toBeUndefined();
+    expect(needsFullText(a)).toBe(true);
+    expect(usableFullHtml({ fullHtml: real })).toBe(real);
+    expect(needsFullText({ ...a, fullHtml: real })).toBe(false);
+  });
+
+  it('extractArticle từ chối trang hỏng', async () => {
+    const page = `<!doctype html><html><head><title>x</title></head><body><article>${garbled}${garbled}</article></body></html>`;
+    expect(await extractArticle(page, 'https://vneconomy.vn/a.htm')).toBeUndefined();
   });
 });
