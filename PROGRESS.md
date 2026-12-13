@@ -67,6 +67,7 @@ Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Backup R2 chạy trên production: S3 bật (bucket rivo-backups, region auto), lịch 03:17 UTC giữ 7 bản, bản thử test.zip (~346 KB) có trên R2.
 - 2026-12-13 — Backup PocketBase lên Cloudflare R2: hook `backups.pb.js` bật S3 từ env `BACKUP_S3_*` (khoá chỉ ở Coolify), test với S3 giả (cấu hình + upload thật + từ chối thiếu biến/http). Chờ người dùng tạo bucket + token R2.
 - 2026-12-13 — Trang Chính sách quyền riêng tư & Điều khoản sử dụng (`/privacy`, `/terms`, vi/en), link ở Chào mừng/Đăng nhập/Cài đặt, dòng đồng ý khi đăng ký; e2e legal.spec. Nội dung cần người dùng soát lại (không phải tư vấn pháp lý).
 - 2026-12-13 — G3 duyệt. Phát hành v1.0.0: tạo 3 app production trên Coolify (rivo → rivo.mndev.io, rivo-proxy → rivo-fetch.mndev.io, rivo-pb → rivo-api.mndev.io, volume riêng), secret PB sinh ngẫu nhiên chỉ ở Coolify; CHANGELOG, tag v1.0.0.
@@ -111,7 +112,7 @@ G3 (chờ duyệt): chốt các việc Phase 6 (domain, OAuth Google, backup S3,
 - Đồng bộ: đăng xuất máy khác là đăng xuất mềm (JWT còn hạn vẫn dùng được tới khi hết hạn); lần gộp đầu gửi toàn bộ trạng thái bài (nhiều lô 50).
 - Google đăng nhập chưa bật trên preview: cần OAuth client Google (redirect `https://rivo-pb.mndev.io/api/oauth2-redirect`) + `GOOGLE_CLIENT_ID/SECRET` trong env Coolify của `rivo-pb-preview`.
 - Rate limit dựa vào `CF-Connecting-IP`: nếu máy chủ nhận traffic không qua Cloudflare thì header này giả được → khoá firewall theo dải IP Cloudflare (Release).
-- Backup PocketBase hằng ngày nằm cùng volume `rivo-pb-data`; cần cấu hình S3 để có bản ngoài máy chủ.
+- Backup PocketBase hằng ngày lên Cloudflare R2 (bucket `rivo-backups`).
 - `pnpm audit`: 7 lỗi moderate ở công cụ build (workbox-build, preset-vite), không vào bundle; chờ bản cập nhật upstream.
 - Ghi IndexedDB là lạc quan: tải lại trang ngay sau khi bấm (trong vài ms) có thể mất thao tác đó.
 - Trong container cloud không có Docker daemon → Dockerfile proxy chỉ kiểm tra qua build của Coolify.

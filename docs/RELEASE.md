@@ -8,12 +8,12 @@ Lần chạy gần nhất: 2026-12-13 (Phase 5 xong, chờ G3). `[x]` = đạt, 
 - [x] Lighthouse: Performance ≥ 90, Accessibility ≥ 90, Best Practices ≥ 90 — 99–100 ở mọi màn đã đo (chào mừng, danh sách, đọc, đã lưu, tìm, thêm nguồn, cài đặt, đăng nhập)
 - [x] Responsive 360 / 768 / 1280px, dark mode, keyboard navigation — quét 13 route × 3 cỡ × sáng/tối không tràn ngang; mọi phần tử focus có viền
 - [x] Trạng thái loading / empty / error ở mọi màn hình
-- [ ] `docs/SECURITY.md` đã tick hết — backup R2: code xong, chờ khoá R2 trong Coolify
+- [ ] `docs/SECURITY.md` đã tick hết — backup ngoài máy chủ lên R2 đã chạy (2026-12-13)
 
 ## Hạ tầng
 - [x] Env vars production đã cấu hình trên nền tảng deploy — `rivo`, `rivo-proxy`, `rivo-pb` (xem `docs/OPERATIONS.md`)
 - [x] Migration DB đã chạy thử trên bản sao / staging — chạy trong test quyền (CI) và trên preview
-- [ ] Backup tự động + đã thử restore — tự động hằng ngày, giữ 7 bản, đã thử restore; bản ngoài máy chủ lên Cloudflare R2 qua env `BACKUP_S3_*` (chờ khoá)
+- [ ] Backup tự động + đã thử restore — tự động hằng ngày, giữ 7 bản, đã thử restore; bản ngoài máy chủ lên Cloudflare R2 qua env `BACKUP_S3_*` — đã bật và kiểm tra trên production
 - [ ] Error tracking (Sentry) + health check endpoint — health có (proxy `/health`, PocketBase `/api/health`); chưa có error tracking
 - [x] Domain + HTTPS — https://rivo.mndev.io (HSTS, CSP); API https://rivo-api.mndev.io, proxy https://rivo-fetch.mndev.io
 - [x] Trang 404/500 thân thiện — trang 404 trong app; lỗi tải hiện thông báo i18n
