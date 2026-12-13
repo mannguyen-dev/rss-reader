@@ -11,11 +11,11 @@ Lần chạy gần nhất: 2026-12-13 (Phase 5 xong, chờ G3). `[x]` = đạt, 
 - [ ] `docs/SECURITY.md` đã tick hết — còn backup ngoài máy chủ (S3)
 
 ## Hạ tầng
-- [ ] Env vars production đã cấu hình trên nền tảng deploy — preview đã có; production chờ chốt domain (xem `docs/OPERATIONS.md`)
+- [x] Env vars production đã cấu hình trên nền tảng deploy — `rivo`, `rivo-proxy`, `rivo-pb` (xem `docs/OPERATIONS.md`)
 - [x] Migration DB đã chạy thử trên bản sao / staging — chạy trong test quyền (CI) và trên preview
 - [ ] Backup tự động + đã thử restore — tự động hằng ngày, giữ 7 bản, đã thử restore; chưa có bản ngoài máy chủ
 - [ ] Error tracking (Sentry) + health check endpoint — health có (proxy `/health`, PocketBase `/api/health`); chưa có error tracking
-- [ ] Domain + HTTPS, redirect www/non-www — HTTPS + HSTS có trên preview; domain production chưa chốt
+- [x] Domain + HTTPS — https://rivo.mndev.io (HSTS, CSP); API https://rivo-api.mndev.io, proxy https://rivo-fetch.mndev.io
 - [x] Trang 404/500 thân thiện — trang 404 trong app; lỗi tải hiện thông báo i18n
 
 ## Nội dung & pháp lý
@@ -24,7 +24,7 @@ Lần chạy gần nhất: 2026-12-13 (Phase 5 xong, chờ G3). `[x]` = đạt, 
 - [x] Analytics tôn trọng quyền riêng tư — không cookie theo dõi; Cloudflare Web Analytics đã tắt (script vẫn được CSP cho phép nếu bật lại)
 
 ## Phát hành
-- [ ] Cập nhật CHANGELOG, tag `vX.Y.Z`
-- [ ] Deploy production (sau khi người dùng xác nhận G3)
-- [ ] Smoke test trên production — các bước trong `docs/OPERATIONS.md`
+- [x] Cập nhật CHANGELOG, tag `v1.0.0` (tag tạo ở máy; cần đẩy lên GitHub từ máy người dùng)
+- [x] Deploy production (G3 duyệt 2026-12-13)
+- [x] Smoke test trên production (2026-12-13): health 200, CSP + HSTS, proxy chặn origin lạ, tài khoản thử đăng ký → ghi nguồn → khách không đọc được → xoá; thêm nguồn và đọc trên trình duyệt
 - [x] Kế hoạch rollback đã rõ — `docs/OPERATIONS.md`
