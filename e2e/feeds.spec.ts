@@ -177,3 +177,51 @@ test('desktop: thanh bên có cây thư mục → nguồn tin, mở/thu gọn, l
   await side.getByRole('link', { name: /^Công nghệ/ }).click();
   await expect(page).toHaveURL(/\/s\/folder\/[\w-]+$/);
 });
+
+test('ẩn bài của một nguồn khỏi Tất cả bài và thư mục; dòng riêng vẫn đọc được; hoàn tác; hiện lại trong tuỳ chọn', async ({ page }) => {
+  await mockSites(page);
+  await skipWelcome(page);
+  const opml = `<?xml version="1.0"?><opml version="2.0"><body><outline text="Công nghệ">
+<outline type="rss" text="Blog Công nghệ" xmlUrl="https://blog.example.com/feed.xml"/><outline type="rss" text="Bình luận" xmlUrl="https://blog.example.com/comments.xml"/>
+</outline></body></opml>`;
+  await page.goto('/feeds');
+  await page.getByRole('main').getByLabel('Nhập file OPML').setInputFiles({ name: 'feeds.opml', mimeType: 'text/x-opml', buffer: Buffer.from(opml) });
+  await expect(page.locator('.feeds-list').getByRole('link', { name: /^Bình luận/ })).toBeVisible();
+  const cards = page.locator('main .card-wrap');
+
+  await page.goto('/');
+  await expect(cards).toHaveCount(4);
+
+  // Ẩn từ đầu trang dòng tin của nguồn.
+  await page.goto('/feeds');
+  await page.locator('.feeds-list').getByRole('link', { name: /^Bình luận/ }).click();
+  await page.getByRole('button', { name: 'Ẩn khỏi Tất cả bài và thư mục' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Đã ẩn Bình luận khỏi dòng chung' })).toBeVisible();
+  await expect(page.locator('.muted-banner')).toContainText('đang ẩn khỏi Tất cả bài và thư mục');
+  await expect(cards).toHaveCount(1);
+
+  // Hoàn tác rồi ẩn lại.
+  await page.getByRole('button', { name: 'Hoàn tác' }).click();
+  await expect(page.locator('.muted-banner')).toBeHidden();
+  await page.getByRole('button', { name: 'Ẩn khỏi Tất cả bài và thư mục' }).click();
+  await expect(page.locator('.muted-banner')).toBeVisible();
+
+  await page.goto('/');
+  await expect(cards).toHaveCount(3);
+  await expect(page.locator('.page-sub')).toContainText('3 bài chưa đọc');
+  await page.goto('/feeds');
+  await page.locator('.feeds-list').getByRole('link', { name: /^Công nghệ/ }).click();
+  await expect(cards).toHaveCount(3);
+
+  // Trang Nguồn tin đánh dấu nguồn đang ẩn; công tắc trong tuỳ chọn nguồn hiện lại.
+  await page.goto('/feeds');
+  await expect(page.locator('.feeds-list .feed-row-main.is-muted')).toHaveCount(1);
+  await page.getByRole('link', { name: 'Tùy chọn nguồn Bình luận' }).click();
+  const show = page.getByRole('switch', { name: /Hiện trong Tất cả bài và thư mục/ });
+  await expect(show).toHaveAttribute('aria-checked', 'false');
+  await show.click();
+  await page.getByRole('button', { name: 'Lưu' }).click();
+  await expect(page).toHaveURL(/\/feeds$/);
+  await page.goto('/');
+  await expect(cards).toHaveCount(4);
+});

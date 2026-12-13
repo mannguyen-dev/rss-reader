@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { StreamItem } from '../../core/db/repo';
 import type { Feed } from '../../core/db/schema';
 import { formatClock, parseChapters, type Chapter } from '../../core/feed/chapters';
@@ -8,7 +8,7 @@ import { relativeTime } from '../../core/i18n/format';
 import { Icon } from '../../core/ui/Icon';
 import { FeedAvatar } from '../feeds/parts';
 import { moreFromFeed, saveMediaPosition } from '../reader/store';
-import { resumeAt } from './store';
+import { registerPageMedia, resumeAt } from './store';
 import { hideBroken } from '../../core/ui/img';
 
 const YT_ORIGIN = 'https://www.youtube-nocookie.com';
@@ -37,11 +37,13 @@ export function VideoView({ item, feed }: { item: StreamItem; feed?: Feed }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const videoEl = useRef<HTMLVideoElement>(null);
   const pos = useRef(item.state?.position ?? 0);
+  const ytState = useRef(-1);
   const saved = useRef(pos.current);
   const description = htmlToLines(a.contentHtml || a.summary);
   const chapters: Chapter[] = parseChapters(description);
 
-  useEffect(() => {
+  // Layout effect: reset trước khi màn hiện ra, để lệnh phát (bấm p ngay khi mở) không bị reset đè lên.
+  useLayoutEffect(() => {
     void moreFromFeed(a.feedId, a.id).then(setMore);
     setStart(undefined);
     pos.current = item.state?.position ?? 0;
@@ -65,8 +67,13 @@ export function VideoView({ item, feed }: { item: StreamItem; feed?: Feed }) {
     const onMsg = (e: MessageEvent) => {
       if (e.origin !== YT_ORIGIN || e.source !== frame.current?.contentWindow || typeof e.data !== 'string') return;
       try {
-        const data = JSON.parse(e.data) as { event?: string; info?: { currentTime?: number } };
-        if (data.event === 'infoDelivery' && typeof data.info?.currentTime === 'number') track(data.info.currentTime);
+        const data = JSON.parse(e.data) as { event?: string; info?: number | { currentTime?: number; playerState?: number } };
+        const info = data.info;
+        if (data.event === 'onStateChange' && typeof info === 'number') ytState.current = info;
+        else if (data.event === 'infoDelivery' && info && typeof info === 'object') {
+          if (typeof info.currentTime === 'number') track(info.currentTime);
+          if (typeof info.playerState === 'number') ytState.current = info.playerState;
+        }
       } catch {
         // Tin nhắn không phải JSON: bỏ qua.
       }
@@ -91,6 +98,22 @@ export function VideoView({ item, feed }: { item: StreamItem; feed?: Feed }) {
       }
     }
   };
+
+  // Phím p: chưa phát thì phát; đang phát thì tạm dừng; tạm dừng thì phát tiếp.
+  const togglePlay = () => {
+    if (start === undefined) return play();
+    if (media.youtubeId) {
+      // 1 = đang phát (mã trạng thái của trình phát YouTube).
+      send(frame.current, ytState.current === 1 ? 'pauseVideo' : 'playVideo');
+      return;
+    }
+    const v = videoEl.current;
+    if (v) void (v.paused ? v.play().catch(() => undefined) : v.pause());
+  };
+  const togglePlayRef = useRef(togglePlay);
+  togglePlayRef.current = togglePlay;
+  // Layout effect: đăng ký ngay khi màn vẽ xong, phím p bấm sớm vẫn có tác dụng.
+  useLayoutEffect(() => registerPageMedia(() => togglePlayRef.current()), []);
 
   const listen = () => {
     // Đăng ký nhận sự kiện từ trình phát nhúng.

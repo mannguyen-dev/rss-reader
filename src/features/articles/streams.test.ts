@@ -38,4 +38,19 @@ describe('streams', () => {
     const all = resolveStream(undefined, undefined, list, folders)!;
     expect(socialPlatforms(all, list)).toEqual([]);
   });
+
+  it('nguồn đã ẩn: không góp bài/số chưa đọc vào dòng gộp, dòng riêng vẫn còn', () => {
+    const muted = feeds.map((f) => (f.id === 'b' || f.id === 'r' ? { ...f, muted: true } : f));
+    const all = resolveStream('', undefined, muted, folders)!;
+    expect(all.feedIds).toEqual(['y']);
+    expect(streamUnread(all, stats)).toBe(4);
+    expect(resolveStream('unread', undefined, muted, folders)?.feedIds).toEqual(['y']);
+    expect(resolveStream('social', undefined, muted, folders)?.feedIds).toEqual([]);
+    const folder = resolveStream('folder', 'd', muted, folders)!;
+    expect(folder.feedIds).toEqual([]);
+    expect(streamUnread(folder, stats)).toBe(0);
+    expect(resolveStream('feed', 'b', muted, folders)?.feedIds).toEqual(['b']);
+    // Không nguồn nào ẩn: giữ nguyên "mọi nguồn" (không liệt kê).
+    expect(resolveStream('', undefined, feeds, folders)?.feedIds).toBeUndefined();
+  });
 });

@@ -26,23 +26,26 @@ export const SAVED_STREAM: StreamDef = { id: 'saved', titleKey: 'nav.saved', def
 
 /** Từ tham số URL /s/:stream/:id → định nghĩa dòng tin. Nguồn/thư mục không tồn tại → undefined. */
 export function resolveStream(stream: string | undefined, id: string | undefined, feeds: Feed[], folders: Folder[]): StreamDef | undefined {
+  // Nguồn đã ẩn không góp bài vào các dòng gộp; chỉ dòng riêng của nguồn còn hiện bài của nó.
+  const shown = feeds.filter((f) => !f.muted);
+  const allShown = shown.length === feeds.length ? {} : { feedIds: shown.map((f) => f.id) };
   switch (stream) {
     case undefined:
     case '':
-      return { id: 'all', titleKey: 'nav.all', defaultFilter: 'all', href: '/' };
+      return { id: 'all', titleKey: 'nav.all', defaultFilter: 'all', href: '/', ...allShown };
     case 'unread':
-      return { id: 'unread', titleKey: 'nav.unread', defaultFilter: 'unread', href: '/s/unread' };
+      return { id: 'unread', titleKey: 'nav.unread', defaultFilter: 'unread', href: '/s/unread', ...allShown };
     case 'media':
-      return { id: 'media', titleKey: 'nav.media', mediaOnly: true, defaultFilter: 'all', href: '/s/media' };
+      return { id: 'media', titleKey: 'nav.media', mediaOnly: true, defaultFilter: 'all', href: '/s/media', ...allShown };
     case 'social':
       return {
         id: 'social', titleKey: 'nav.social', defaultFilter: 'all', href: '/s/social',
-        feedIds: feeds.filter((f) => f.platform && SOCIAL_PLATFORMS.has(f.platform)).map((f) => f.id)
+        feedIds: shown.filter((f) => f.platform && SOCIAL_PLATFORMS.has(f.platform)).map((f) => f.id)
       };
     case 'folder': {
       const folder = folders.find((f) => f.id === id);
       if (!folder) return undefined;
-      return { id: `folder:${folder.id}`, title: folder.name, defaultFilter: 'all', href: `/s/folder/${folder.id}`, feedIds: feeds.filter((f) => f.folderId === folder.id).map((f) => f.id) };
+      return { id: `folder:${folder.id}`, title: folder.name, defaultFilter: 'all', href: `/s/folder/${folder.id}`, feedIds: shown.filter((f) => f.folderId === folder.id).map((f) => f.id) };
     }
     case 'feed': {
       const feed = feeds.find((f) => f.id === id);

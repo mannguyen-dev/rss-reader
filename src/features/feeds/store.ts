@@ -7,6 +7,8 @@ import type { Feed, Folder } from '../../core/db/schema';
 import { buildOpml, parseOpml } from '../../core/feed/opml';
 import * as service from '../../core/feed/service';
 import type { AddResult, FeedDeps, RefreshResult } from '../../core/feed/service';
+import { t } from '../../core/i18n';
+import { showToast } from '../../core/ui/toast';
 import { prefetchFullText } from '../../core/feed/fulltext';
 
 // Store dùng chung cho nguồn tin và thư mục. Component đọc signal, gọi hàm ở đây; không gọi IndexedDB trực tiếp.
@@ -80,13 +82,23 @@ export async function removeFolder(id: string): Promise<void> {
   await reloadLibrary();
 }
 
-export async function updateFeed(feed: Feed, patch: Partial<Pick<Feed, 'title' | 'folderId' | 'fullText'>>): Promise<void> {
+export async function updateFeed(feed: Feed, patch: Partial<Pick<Feed, 'title' | 'folderId' | 'fullText' | 'muted'>>): Promise<void> {
   const next = { ...feed, ...patch };
   if (patch.title !== undefined) next.title = patch.title.trim().slice(0, 200) || feed.title;
   if ('folderId' in patch && !patch.folderId) delete next.folderId;
   if ('fullText' in patch && !patch.fullText) delete next.fullText;
+  if ('muted' in patch && !patch.muted) delete next.muted;
   await repo.saveFeed(await getDb(), next);
   await reloadLibrary();
+}
+
+/** Ẩn/hiện bài của nguồn trong các dòng gộp; báo kèm nút hoàn tác. */
+export async function setFeedMuted(feed: Feed, muted: boolean): Promise<void> {
+  await updateFeed(feed, { muted });
+  showToast(t(muted ? 'feed.mutedToast' : 'feed.unmutedToast', { title: feed.title }), {
+    label: t('common.undo'),
+    run: () => void updateFeed({ ...feed, ...(muted ? { muted: true } : {}) }, { muted: !muted })
+  });
 }
 
 export async function removeFeed(id: string): Promise<void> {

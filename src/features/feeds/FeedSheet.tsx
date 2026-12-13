@@ -12,6 +12,7 @@ import { showToast } from '../../core/ui/toast';
 import { FolderSelect } from './AddFeedSheet';
 import { FeedsPage } from './FeedsPage';
 import { FeedAvatar, errorText, shortUrl } from './parts';
+import { Switch } from '../../core/ui/parts';
 import { changeUrl, createFolder, feedById, libraryReady, refreshOne, removeFeed, suggestNewUrl, updateFeed } from './store';
 
 /** Nguồn có nội dung riêng (video, mạng xã hội) thì không tải trang gốc. */
@@ -68,6 +69,7 @@ function FeedSheet({ feed }: { feed: Feed }) {
   const [folder, setFolder] = useState(feed.folderId ?? '');
   const [folderName, setFolderName] = useState('');
   const [fullText, setFullText] = useState<FullTextMode | ''>(feed.fullText ?? '');
+  const [muted, setMuted] = useState(!!feed.muted);
   const [editUrl, setEditUrl] = useState(false);
   const [url, setUrl] = useState(feed.url);
   const [busy, setBusy] = useState(false);
@@ -76,7 +78,7 @@ function FeedSheet({ feed }: { feed: Feed }) {
   const save = async () => {
     let folderId: string | undefined = folder || undefined;
     if (folder === '__new__') folderId = folderName.trim() ? (await createFolder(folderName)).id : feed.folderId;
-    await updateFeed(feed, { title, folderId, fullText: fullText || undefined });
+    await updateFeed(feed, { title, folderId, fullText: fullText || undefined, muted });
     if (editUrl && url.trim() !== feed.url) {
       const r = await changeUrl({ ...feed, title, ...(folderId ? { folderId } : {}) }, url);
       showToast('error' in r ? errorText(r.error) : t('feed.reloaded', { n: r.newArticles }));
@@ -133,6 +135,7 @@ function FeedSheet({ feed }: { feed: Feed }) {
         {folder === '__new__' && (
           <input class="input" aria-label={t('add.newFolderName')} placeholder={t('add.newFolderName')} maxLength={100} value={folderName} onInput={(e) => setFolderName(e.currentTarget.value)} />
         )}
+        <Switch label={t('feed.showInStreams')} hint={t('feed.showInStreamsHint')} on={!muted} onChange={(v) => setMuted(!v)} />
         {fullTextApplies(feed) && (
           <>
             <label class="label" for="feed-fulltext">

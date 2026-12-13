@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useLocation } from 'preact-iso';
+import { ShortcutsSheet, shortcutsOpen, useNavShortcuts } from './shortcuts';
 import { t } from '../core/i18n';
 import { Icon, Logo } from '../core/ui/Icon';
 import { MOBILE_NAV, STREAMS, activeMobileTab, activeStream } from './nav';
@@ -34,11 +35,14 @@ function Sidebar({ path }: { path: string }) {
         <span>Rivo</span>
       </a>
       <nav class="side-list">
-        {STREAMS.map((s) => (
-          <a key={s.id} href={s.href} class="side-item" aria-current={active === s.id ? 'page' : undefined}>
+        {STREAMS.map((s, i) => (
+          <a key={s.id} href={s.href} class="side-item" aria-current={active === s.id ? 'page' : undefined} aria-keyshortcuts={String(i + 1)}>
             <Icon name={s.icon} size={18} />
             <span>{t(s.label)}</span>
             <Count n={navCount(s.id)} />
+            <kbd class="side-key" aria-hidden="true">
+              {i + 1}
+            </kbd>
           </a>
         ))}
       </nav>
@@ -48,7 +52,12 @@ function Sidebar({ path }: { path: string }) {
       </div>
       <SideFeeds path={path} />
       <div class="side-foot">
-        <span class="sync">{syncShort.value}</span>
+        <div class="side-foot-top">
+          <span class="sync">{syncShort.value}</span>
+          <button type="button" class="side-keys" aria-label={t('keys.title')} title={`${t('keys.title')} (?)`} aria-keyshortcuts="?" onClick={() => (shortcutsOpen.value = true)}>
+            <Icon name="keyboard" size={18} />
+          </button>
+        </div>
         <div class="side-actions">
           <a class="btn btn-outline" href="/feeds/add">
             <Icon name="plus" size={18} />
@@ -113,8 +122,9 @@ function BottomNav({ path }: { path: string }) {
 }
 
 export function AppShell({ children }: { children: ComponentChildren }) {
-  const { path } = useLocation();
+  const { path, route } = useLocation();
   useScrollMemory(path);
+  useNavShortcuts(route);
   const reading = path.startsWith('/a/');
   // Rời màn đọc (quay lại danh sách, mở cài đặt...) thì tắt chế độ tập trung.
   useEffect(() => {
@@ -143,6 +153,7 @@ export function AppShell({ children }: { children: ComponentChildren }) {
       <BottomNav path={path} />
       <Toaster />
       <InstallSheet />
+      <ShortcutsSheet />
     </div>
   );
 }

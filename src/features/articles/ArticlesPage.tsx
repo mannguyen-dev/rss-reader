@@ -10,7 +10,7 @@ import { EmptyState } from '../../core/ui/parts';
 import { showToast } from '../../core/ui/toast';
 import { atTop } from '../../core/ui/scroll';
 import {
-  articlesVersion, feedById, feeds, folders, isOnboarded, lastRefreshAt, libraryReady, refreshAllFeeds, refreshing, stats
+  articlesVersion, feedById, feeds, folders, isOnboarded, lastRefreshAt, libraryReady, refreshAllFeeds, refreshing, setFeedMuted, stats
 } from '../feeds/store';
 import { ArticleCard } from './ArticleCard';
 import { StreamPicker } from './StreamPicker';
@@ -121,18 +121,6 @@ export function ArticlesPage() {
   // Quay về danh sách sau vài bài đã đọc: lúc phù hợp để mời cài app.
   useEffect(() => maybeOffer(), []);
 
-  // Phím "/" mở tìm kiếm (desktop).
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null;
-      if (e.key !== '/' || e.metaKey || e.ctrlKey || el?.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
-      e.preventDefault();
-      route('/search');
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
   if (!libraryReady.value) return <p class="list-status">{t('common.loading')}</p>;
   if (!def) {
     return <EmptyState icon="alert" title={t('list.notFound')} text="" />;
@@ -140,6 +128,7 @@ export function ArticlesPage() {
   const unreadN = streamUnread(def, stats.value);
   const name = title(def);
   // Đang xem một nguồn trong thư mục: hiện tên thư mục phía trước để biết mình đang ở đâu.
+  const ownFeed = def.id.startsWith('feed:') ? feeds.value.find((f) => `feed:${f.id}` === def.id) : undefined;
   const parent = def.id.startsWith('feed:') ? folders.value.find((d) => d.id === feeds.value.find((f) => `feed:${f.id}` === def.id)?.folderId)?.name : undefined;
 
   const markAll = async () => {
@@ -173,6 +162,18 @@ export function ArticlesPage() {
           </h1>
         </div>
         <div class="page-actions">
+          {ownFeed && (
+            <button
+              type="button"
+              class="btn-icon"
+              aria-label={t(ownFeed.muted ? 'feed.unmute' : 'feed.mute')}
+              title={t(ownFeed.muted ? 'feed.unmute' : 'feed.mute')}
+              aria-pressed={!!ownFeed.muted}
+              onClick={() => void setFeedMuted(ownFeed, !ownFeed.muted)}
+            >
+              <Icon name={ownFeed.muted ? 'eye' : 'eyeOff'} />
+            </button>
+          )}
           <a class="btn-icon" href="/search" aria-label={t('nav.search')} title={t('search.shortcut')}>
             <Icon name="search" />
           </a>
@@ -191,6 +192,15 @@ export function ArticlesPage() {
         </EmptyState>
       ) : (
         <>
+          {ownFeed?.muted && (
+            <div class="notice muted-banner" role="status">
+              <Icon name="eyeOff" size={18} />
+              <span>{t('feed.mutedBanner')}</span>
+              <button type="button" class="btn btn-outline btn-small" onClick={() => void setFeedMuted(ownFeed, false)}>
+                {t('feed.unmute')}
+              </button>
+            </div>
+          )}
           {platforms.length > 1 && base && (
             <div class="list-tools platform-row">
               <nav class="chips" aria-label={t('social.byPlatform')}>

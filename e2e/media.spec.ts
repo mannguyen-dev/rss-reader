@@ -65,6 +65,12 @@ test('video YouTube: chỉ nhúng khi bấm phát, có chương, nhúng qua yout
   // Đường dự phòng khi YouTube chặn trình phát nhúng.
   await expect(page.getByRole('link', { name: 'Mở trên YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abcdefghij1&t=90s');
   await expect(page.locator('.more-media').getByRole('link', { name: /Video 2/ })).toBeVisible();
+
+  // Phím p bắt đầu phát video chưa phát (nhúng trình phát).
+  await page.locator('.more-media').getByRole('link', { name: /Video 2/ }).click();
+  await expect(page.getByRole('button', { name: 'Phát: Video 2' })).toBeVisible();
+  await page.keyboard.press('p');
+  await expect(page.locator('.video-frame iframe')).toHaveAttribute('src', /embed\/abcdefghij2\?/);
 });
 
 test('podcast: phát, tua, tốc độ, mini player khi rời màn, nhớ vị trí', async ({ page }) => {
@@ -76,6 +82,11 @@ test('podcast: phát, tua, tốc độ, mini player khi rời màn, nhớ vị t
   const view = page.locator('.audio-view');
   await expect(view.getByText('Ghi chú tập 43.')).toBeVisible();
 
+  // Phím p: phát / tạm dừng tập đang mở.
+  await page.keyboard.press('p');
+  await expect(view.getByRole('button', { name: 'Tạm dừng', exact: true })).toBeVisible();
+  await page.keyboard.press('p');
+  await expect(view.getByRole('button', { name: 'Phát', exact: true })).toBeVisible();
   await view.getByRole('button', { name: 'Phát', exact: true }).click();
   await expect(view.getByRole('button', { name: 'Tạm dừng', exact: true })).toBeVisible();
   await view.getByRole('button', { name: 'Tới 30 giây' }).click();
@@ -89,6 +100,12 @@ test('podcast: phát, tua, tốc độ, mini player khi rời màn, nhớ vị t
   const mini = page.getByRole('region', { name: 'Trình phát nhỏ' });
   await expect(mini).toContainText('Tập 43: Định giá');
   await mini.getByRole('button', { name: 'Tạm dừng' }).click();
+  await expect(mini.getByRole('button', { name: 'Phát', exact: true })).toBeVisible();
+  // Ở màn khác, phím p điều khiển trình phát nhỏ.
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press('p');
+  await expect(mini.getByRole('button', { name: 'Tạm dừng' })).toBeVisible();
+  await page.keyboard.press('p');
   await expect(mini.getByRole('button', { name: 'Phát', exact: true })).toBeVisible();
   await expect(page.locator('.card-wrap').first()).toContainText(/Còn [12] phút/);
   await mini.getByRole('button', { name: 'Tắt trình phát' }).click();

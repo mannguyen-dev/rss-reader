@@ -3276,3 +3276,136 @@ mark {
     display: inline-block;
   }
 }
+
+/* ---------- Phím tắt điều hướng ---------- */
+.side-key {
+  display: none;
+  min-width: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--muted);
+}
+/* Số phím chỉ hiện khi rê chuột vào mục (thay chỗ số đếm) để thanh bên vẫn gọn. */
+@media (hover: hover) and (pointer: fine) {
+  .side-item:hover .side-key {
+    display: inline-block;
+    margin-left: auto;
+  }
+  .side-item:hover .count:has(+ .side-key) {
+    display: none;
+  }
+}
+.keys-sheet {
+  display: grid;
+  gap: 16px;
+}
+.keys-section h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.keys-section dl {
+  margin: 0;
+}
+.keys-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  border-bottom: 1px solid var(--line);
+}
+.keys-row dt {
+  font-size: 14px;
+}
+.keys-row dd {
+  margin: 0;
+}
+.keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.keys kbd {
+  min-width: 24px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.keys-then {
+  font-size: 12px;
+  color: var(--muted);
+}
+@media (min-width: 768px) {
+  .keys-sheet {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+}
+
+/* ---------- Nguồn đang ẩn khỏi dòng chung ---------- */
+.is-muted > span:not(.count),
+.is-muted .feed-row-text,
+.is-muted .feed-avatar {
+  opacity: 0.55;
+}
+.muted-mark {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  color: var(--muted);
+  vertical-align: -2px;
+}
+.is-muted .muted-mark {
+  opacity: 1;
+}
+.muted-banner span {
+  flex: 1 1 auto;
+}
+.notice.muted-banner {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  text-align: left;
+  margin: 12px 16px 0;
+}
+.side-foot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.side-keys {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.side-keys:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+@media (pointer: coarse) {
+  .side-keys {
+    width: var(--tap);
+    height: var(--tap);
+  }
+}

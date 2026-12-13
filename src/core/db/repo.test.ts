@@ -39,7 +39,7 @@ describe('ghi có đồng bộ → outbox', () => {
     const box = await repo.peekOutbox(db);
     expect(box).toHaveLength(1);
     expect(box[0]).toMatchObject({ collection: 'feeds', recordId: 'f1', op: 'upsert' });
-    expect(box[0]?.payload).toEqual({ url: 'https://example.com/feed.xml', title: 'Example', folderId: null, fullText: null, updatedAt: now });
+    expect(box[0]?.payload).toEqual({ url: 'https://example.com/feed.xml', title: 'Example', folderId: null, fullText: null, muted: false, updatedAt: now });
   });
 
   it('updateFeedStatus không tạo mục outbox', async () => {

@@ -126,6 +126,31 @@ export async function playItem(item: StreamItem, feedTitle: string): Promise<voi
   await toggle(true);
 }
 
+// Màn đang mở một video/podcast thì phím p điều khiển chính nó; còn lại p điều khiển trình phát nền (mini player).
+// Giữ danh sách chứ không một biến: lúc chuyển bài, màn cũ còn vẽ lại một nhịp rồi mới gỡ, không được xoá đăng ký của màn mới.
+const pageMedia: Array<() => void> = [];
+
+/** Đăng ký hàm phát/tạm dừng của màn hiện tại; trả về hàm huỷ đăng ký. */
+export function registerPageMedia(fn: () => void): () => void {
+  pageMedia.push(fn);
+  return () => {
+    const i = pageMedia.indexOf(fn);
+    if (i >= 0) pageMedia.splice(i, 1);
+  };
+}
+
+/** Phím tắt phát/tạm dừng. Trả về false nếu không có gì để phát. */
+export function togglePlayback(): boolean {
+  const own = pageMedia[pageMedia.length - 1];
+  if (own) {
+    own();
+    return true;
+  }
+  if (!track.value) return false;
+  void toggle();
+  return true;
+}
+
 export async function toggle(play?: boolean): Promise<void> {
   if (!audio || !track.value) return;
   const shouldPlay = play ?? audio.paused;

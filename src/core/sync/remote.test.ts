@@ -57,6 +57,8 @@ describe('fromRemote', () => {
   it('nguồn: tuỳ chọn toàn bài từ server', () => {
     expect(fromRemote('feeds', { ...base, clientId: 'f1', url: 'https://a.com', fullText: 'open' })?.value).toMatchObject({ fullText: 'open' });
     expect(fromRemote('feeds', { ...base, clientId: 'f1', url: 'https://a.com', fullText: 'x' })?.value).not.toHaveProperty('fullText');
+    expect(fromRemote('feeds', { ...base, clientId: 'f1', url: 'https://a.com', muted: true })?.value).toMatchObject({ muted: true });
+    expect(fromRemote('feeds', { ...base, clientId: 'f1', url: 'https://a.com', muted: 'yes' })?.value).not.toHaveProperty('muted');
   });
 
   it('trạng thái bài: savedAt chỉ khi đã lưu, position âm bị chặn', () => {

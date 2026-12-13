@@ -38,3 +38,18 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
     </div>
   );
 }
+
+/** Hàng công tắc bật/tắt (role=switch) có nhãn và dòng giải thích. */
+export function Switch({ label, hint, on, onChange }: { label: string; hint: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} class="switch-row" onClick={() => onChange(!on)}>
+      <span class="choice-text">
+        <span class="choice-title">{label}</span>
+        <span class="choice-meta">{hint}</span>
+      </span>
+      <span class="switch" aria-hidden="true">
+        <span />
+      </span>
+    </button>
+  );
+}

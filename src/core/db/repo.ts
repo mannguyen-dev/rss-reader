@@ -69,7 +69,7 @@ export async function deleteFolder(db: Db, id: string): Promise<void> {
 
 /** Phần cấu hình được đồng bộ; trạng thái tải (lỗi, qua proxy…) chỉ ở máy. */
 export function feedPayload(f: Feed): Record<string, unknown> {
-  return { url: f.url, title: f.title, folderId: f.folderId ?? null, fullText: f.fullText ?? null, updatedAt: f.updatedAt };
+  return { url: f.url, title: f.title, folderId: f.folderId ?? null, fullText: f.fullText ?? null, muted: f.muted === true, updatedAt: f.updatedAt };
 }
 
 export async function listFeeds(db: Db): Promise<Feed[]> {

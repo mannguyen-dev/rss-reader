@@ -67,6 +67,8 @@ Phase 5 — Harden xong · chờ G3 (duyệt Release)
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Ẩn nguồn khỏi dòng chung (trường `muted` đồng bộ, migration PB chỉ thêm trường): bật/tắt bằng nút mắt ở đầu dòng tin của nguồn, công tắc trong tuỳ chọn nguồn, hoàn tác trên thông báo. Nguồn ẩn không góp bài/số chưa đọc vào Tất cả, Chưa đọc, Media, MXH, thư mục; dòng riêng vẫn đọc được (có dải báo + Hiện lại); Đã lưu và Tìm kiếm vẫn có.
+- 2026-12-13 — Phím tắt: 1–5 dòng tin, g f/g s/g a, / tìm kiếm, ? bảng phím tắt (cũng có trong Cài đặt), n/u/Space cuộn bài, p phát/tạm dừng video-podcast; cột danh sách desktop cuộn theo bài khi j/k.
 - 2026-12-13 — Phím tắt T: tải toàn bài (hoặc thử lại khi lỗi) cho bài chỉ có tóm tắt; nút hiện gợi ý phím T trên máy có chuột.
 - 2026-12-13 — Đọc tập trung (desktop ≥1024 px): nút trên thanh màn đọc hoặc phím F; ẩn thanh bên, cột danh sách, thanh chân; cột bài 680 px, chữ lớn hơn một bậc; xin toàn màn hình nếu được; thanh công cụ trên tự ẩn sau 2 giây (rê chuột lên mép trên/bấm phím để hiện); thoát bằng Esc, F, nút "Thoát tập trung" hoặc khi rời màn đọc.
 - 2026-12-13 — Cài đặt › Giao diện: công tắc "Icon của nguồn tin" (mặc định bật; tắt thì dùng chữ cái đầu). Đồng bộ theo tuỳ chọn giao diện như các mục khác.

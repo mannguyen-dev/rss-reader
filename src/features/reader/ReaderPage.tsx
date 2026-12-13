@@ -21,7 +21,7 @@ import { ensureList, fetchFullText, fullText, neighbours, nextId, openArticle, r
 import { needsFullText } from '../../core/feed/fulltext';
 import { hideBroken } from '../../core/ui/img';
 import { MiniPlayer } from '../player/MiniPlayer';
-import { scrollRatio, scrollToRatio } from '../../core/ui/scroll';
+import { scrollPage, scrollRatio, scrollToRatio } from '../../core/ui/scroll';
 import { exitFocus, focusMode, toggleFocus } from './focus';
 
 function listHref(): string {
@@ -37,8 +37,20 @@ function isTyping(e: KeyboardEvent): boolean {
 
 /** Cột danh sách bên trái trên desktop (≥1200 px). */
 function ListPane({ id }: { id: string }) {
+  const ref = useRef<HTMLElement>(null);
+  // Chuyển bài (j/k, Bài tiếp) thì cột danh sách cuộn theo để bài đang đọc luôn trong tầm nhìn.
+  useEffect(() => {
+    const pane = ref.current;
+    const card = pane?.querySelector<HTMLElement>('.card-wrap[aria-current="true"]');
+    if (!pane || !card || pane.offsetParent === null) return;
+    const p = pane.getBoundingClientRect();
+    const c = card.getBoundingClientRect();
+    if (c.top >= p.top && c.bottom <= p.bottom) return;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    pane.scrollBy({ top: c.top - p.top - (p.height - c.height) / 2, behavior: reduce ? 'auto' : 'smooth' });
+  }, [id, items.value.length]);
   return (
-    <aside class="list-pane" aria-label={t('nav.articles')}>
+    <aside ref={ref} class="list-pane" aria-label={t('nav.articles')}>
       <div class="article-list">
         {items.value.map((it) => (
           <ArticleCard key={it.article.id} item={it} feed={feedById.value.get(it.article.feedId)} active={it.article.id === id} />
@@ -228,11 +240,21 @@ export function ReaderPage() {
       if (isTyping(e) || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
       if (e.key === 'j') void goNext();
       else if (e.key === 'k') goPrev();
+      // u/n nằm ngay trên/dưới j: cuộn bài mà không rời tay khỏi j/k.
+      else if (e.key === 'n') scrollPage(1);
+      else if (e.key === 'u') scrollPage(-1);
+      // Space như trình duyệt, nhưng không cướp Space khi đang đứng trên nút/liên kết (để còn bấm được).
+      else if (e.key === ' ' && !(e.target as HTMLElement | null)?.closest?.('button, a, summary, [role="button"]')) scrollPage(e.shiftKey ? -1 : 1);
       else if (e.key === 's') void onSave();
       else if (e.key === 'm') void onRead();
       else if (e.key === 'f' || e.key === 'F') toggleFocus();
       // Chỉ khi màn đang hiện nút tải toàn bài (bài chỉ có tóm tắt, chưa đang tải).
-      else if ((e.key === 't' || e.key === 'T') && article && !article.fullHtml && needsFullText(article) && fullText.value.phase !== 'loading') void fetchFullText();
+      else if (e.key === 't' || e.key === 'T') {
+        // Đọc bài từ store (không từ closure) để phím bấm ngay khi bài vừa hiện vẫn đúng bài.
+        const cur = reading.value?.article;
+        if (!cur || cur.id !== id || cur.fullHtml || !needsFullText(cur) || fullText.value.phase === 'loading') return;
+        void fetchFullText();
+      }
       else if (e.key === 'Escape' && focusMode.value) exitFocus();
       else if (e.key === 'o' && article?.url) window.open(article.url, '_blank', 'noopener,noreferrer');
       else return;

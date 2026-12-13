@@ -48,7 +48,7 @@ export async function toRemote(owner: string, e: Pick<OutboxEntry, 'collection' 
       if (!/^https?:\/\/\S+$/.test(url)) return undefined;
       return {
         collection: 'feeds', id,
-        body: { ...base, clientId: e.recordId, url, title: str(p.title, 300), folderClientId: str(p.folderId, 64), fullText: fullTextMode(p.fullText) ?? '', deleted }
+        body: { ...base, clientId: e.recordId, url, title: str(p.title, 300), folderClientId: str(p.folderId, 64), fullText: fullTextMode(p.fullText) ?? '', muted: p.muted === true, deleted }
       };
     }
     case 'item_states':
@@ -69,7 +69,7 @@ export async function toRemote(owner: string, e: Pick<OutboxEntry, 'collection' 
 /** Bản ghi trên máy dựng từ bản ghi server (chỉ phần được đồng bộ). */
 export type LocalFromRemote =
   | { collection: 'folders'; key: string; updatedAt: number; deleted: boolean; value: Pick<Folder, 'id' | 'name' | 'order'> }
-  | { collection: 'feeds'; key: string; updatedAt: number; deleted: boolean; value: Pick<Feed, 'id' | 'url' | 'title'> & { folderId?: string; fullText?: FullTextMode } }
+  | { collection: 'feeds'; key: string; updatedAt: number; deleted: boolean; value: Pick<Feed, 'id' | 'url' | 'title'> & { folderId?: string; fullText?: FullTextMode; muted?: boolean } }
   | { collection: 'item_states'; key: string; updatedAt: number; deleted: false; value: ItemState }
   | { collection: 'watermarks'; key: string; updatedAt: number; deleted: boolean; value: Watermark }
   | { collection: 'settings'; key: string; updatedAt: number; deleted: false; value: Setting };
@@ -94,7 +94,7 @@ export function fromRemote(collection: SyncCollection, r: RemoteRecord): LocalFr
       const fullText = fullTextMode(r.fullText);
       return {
         collection, key, updatedAt, deleted,
-        value: { id: key, url, title: str(r.title, 300) || url, ...(folderId ? { folderId } : {}), ...(fullText ? { fullText } : {}) }
+        value: { id: key, url, title: str(r.title, 300) || url, ...(folderId ? { folderId } : {}), ...(fullText ? { fullText } : {}), ...(r.muted === true ? { muted: true } : {}) }
       };
     }
     case 'item_states': {

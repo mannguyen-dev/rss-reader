@@ -96,6 +96,8 @@ export async function applyRemote(db: Db, items: LocalFromRemote[], opts: { unio
           else delete next.folderId;
           if (it.value.fullText) next.fullText = it.value.fullText;
           else delete next.fullText;
+          if (it.value.muted) next.muted = true;
+          else delete next.muted;
           delete next.deletedAt;
           if (!alive) res.newFeeds.push(it.key);
           await store.put(next);

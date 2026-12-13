@@ -15,10 +15,18 @@ function FeedRow({ feed }: { feed: Feed }) {
   const n = unread.value[feed.id] ?? 0;
   return (
     <div class="feed-row">
-      <a class="feed-row-main" href={`/s/feed/${feed.id}`}>
+      <a class={`feed-row-main${feed.muted ? ' is-muted' : ''}`} href={`/s/feed/${feed.id}`}>
         <FeedAvatar feed={feed} />
         <span class="feed-row-text">
-          <span class="feed-row-title">{feed.title}</span>
+          <span class="feed-row-title">
+            {feed.title}
+            {feed.muted && (
+              <span class="muted-mark" title={t('feed.mutedShort')}>
+                <Icon name="eyeOff" size={14} />
+                <span class="visually-hidden">{t('feed.mutedShort')}</span>
+              </span>
+            )}
+          </span>
           <span class="feed-row-url">{shortUrl(feed.url)}</span>
         </span>
         {feed.lastError && <span class="badge badge-error">{t('feeds.errorBadge')}</span>}
@@ -79,7 +87,7 @@ function FolderSheet({ folder, onClose }: { folder: Folder; onClose: () => void 
 function FolderSection({ folder, id, name, list }: { folder?: Folder; id: string; name: string; list: Feed[] }) {
   const [open, setOpen] = useState(true);
   const [editing, setEditing] = useState(false);
-  const n = list.reduce((sum, f) => sum + (unread.value[f.id] ?? 0), 0);
+  const n = list.reduce((sum, f) => sum + (f.muted ? 0 : (unread.value[f.id] ?? 0)), 0);
   return (
     <section class="folder card-flat">
       <div class="folder-bar">

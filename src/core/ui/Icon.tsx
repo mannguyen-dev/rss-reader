@@ -24,6 +24,7 @@ const PATHS = {
   share: 'M12 15V4M8 8l4-4 4 4M5 12v7h14v-7',
   external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
   minus: 'M5 12h14',
+  keyboard: 'M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10',
   focus: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
   unfocus: 'M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4',
   play: 'M8 5v14l11-7z',

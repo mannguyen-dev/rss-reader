@@ -12,24 +12,13 @@ import { PageHeader, Segmented } from '../../core/ui/parts';
 import { ACCENTS } from '../../core/ui/tokens';
 import { resolvedTheme } from '../../core/ui/theme';
 import { account, accountEnabled } from '../account/store';
+import { ShortcutsList } from '../../app/shortcuts';
+import { Switch } from '../../core/ui/parts';
 import { syncShort } from '../account/status';
 
 const THEME_KEYS: readonly ThemeChoice[] = ['light', 'sepia', 'dark', 'auto'];
 const READER_THEMES: readonly ReaderTheme[] = ['auto', 'light', 'sepia', 'dark'];
 
-function Switch({ label, hint, on, onChange }: { label: string; hint: string; on: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button type="button" role="switch" aria-checked={on} class="switch-row" onClick={() => onChange(!on)}>
-      <span class="choice-text">
-        <span class="choice-title">{label}</span>
-        <span class="choice-meta">{hint}</span>
-      </span>
-      <span class="switch" aria-hidden="true">
-        <span />
-      </span>
-    </button>
-  );
-}
 
 function formatBytes(n: number): string {
   const mb = n / 1_048_576;
@@ -159,6 +148,12 @@ export function SettingsPage() {
               <option value="sans">{t('settings.font.sans')}</option>
             </select>
           </div>
+        </section>
+
+        <h2 class="section-title">{t('keys.title')}</h2>
+        <section class="card stack keys-card">
+          <p class="field-hint">{t('keys.settingsHint')}</p>
+          <ShortcutsList />
         </section>
 
         <h2 class="section-title">{t('settings.storage')}</h2>

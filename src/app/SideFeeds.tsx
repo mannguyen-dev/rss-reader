@@ -40,16 +40,23 @@ function Count({ n }: { n: number }) {
 function FeedLink({ feed, path }: { feed: Feed; path: string }) {
   const href = `/s/feed/${feed.id}`;
   return (
-    <a href={href} class="side-item side-feed" aria-current={path === href ? 'page' : undefined}>
+    <a href={href} class={`side-item side-feed${feed.muted ? ' is-muted' : ''}`} aria-current={path === href ? 'page' : undefined}>
       <FeedAvatar feed={feed} size={18} />
       <span>{feed.title}</span>
+      {feed.muted && (
+        <span class="muted-mark" title={t('feed.mutedShort')}>
+          <Icon name="eyeOff" size={14} />
+          <span class="visually-hidden">{t('feed.mutedShort')}</span>
+        </span>
+      )}
       <Count n={unread.value[feed.id] ?? 0} />
     </a>
   );
 }
 
 function Group({ id, name, list, href, path, open }: { id: string; name: string; list: Feed[]; href?: string; path: string; open: boolean }) {
-  const n = list.reduce((sum, f) => sum + (unread.value[f.id] ?? 0), 0);
+  // Nguồn ẩn không tính vào số của thư mục (giống dòng thư mục).
+  const n = list.reduce((sum, f) => sum + (f.muted ? 0 : (unread.value[f.id] ?? 0)), 0);
   return (
     <li>
       <div class="side-folder">

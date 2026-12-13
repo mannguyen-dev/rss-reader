@@ -156,3 +156,93 @@ test('đọc tập trung (desktop): ẩn khung app, giữ khi chuyển bài, tho
   await expect(page).toHaveURL(/\/$/);
   await expect(sidebar).toBeVisible();
 });
+
+test('phím tắt điều hướng: 1–5, g rồi phím, /, bảng phím tắt ?', async ({ page }) => {
+  await withFeed(page);
+  await expect(page.locator('.card-wrap').first()).toBeVisible();
+  await page.keyboard.press('2');
+  await expect(page).toHaveURL(/\/s\/unread$/);
+  await page.keyboard.press('3');
+  await expect(page).toHaveURL(/\/saved$/);
+  await page.keyboard.press('g');
+  await page.keyboard.press('f');
+  await expect(page).toHaveURL(/\/feeds$/);
+
+  // Trong màn đọc, "g s" là Cài đặt chứ không phải lưu bài.
+  await page.keyboard.press('1');
+  await expect(page).toHaveURL(/\/$/);
+  await page.locator('.card-wrap').first().locator('a.a-card').click();
+  await expect(page.locator('.reader-article h1')).toHaveText('Bài 1');
+  await page.keyboard.press('g');
+  await page.keyboard.press('s');
+  await expect(page).toHaveURL(/\/settings$/);
+  await page.goBack();
+  await expect(page.locator('.reader-bar').getByRole('button', { name: 'Lưu', exact: true })).toHaveAttribute('aria-pressed', 'false');
+
+  await page.keyboard.press('/');
+  await expect(page).toHaveURL(/\/search$/);
+  await expect(page.getByRole('searchbox')).toBeFocused();
+  // Đang gõ trong ô tìm kiếm thì phím số không điều hướng.
+  await page.keyboard.press('2');
+  await expect(page).toHaveURL(/\/search$/);
+  await page.locator('main').click({ position: { x: 5, y: 300 } });
+  await page.keyboard.press('?');
+  const sheet = page.getByRole('dialog', { name: 'Phím tắt' });
+  await expect(sheet).toContainText('Video & Podcast');
+  await expect(sheet).toContainText('Bật / tắt đọc tập trung');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  // Hướng dẫn phím tắt cũng có trong Cài đặt.
+  await page.goto('/settings');
+  await expect(page.getByRole('heading', { name: 'Phím tắt' })).toBeVisible();
+  await expect(page.locator('.keys-card')).toContainText('Phát / tạm dừng video, podcast');
+  await expect(page.locator('.keys-card')).toContainText('Cuộn xuống');
+});
+
+test('phím n / u / Space cuộn bài', async ({ page }) => {
+  await withFeed(page);
+  await page.locator('.card-wrap').first().locator('a.a-card').click();
+  await expect(page.locator('.reader-article h1')).toHaveText('Bài 1');
+  const top = () => page.evaluate(() => {
+    const c = document.querySelector('.content')!;
+    return c.scrollHeight > c.clientHeight ? c.scrollTop : document.scrollingElement!.scrollTop;
+  });
+  await page.locator('.reader-article h1').click();
+  await page.keyboard.press('n');
+  await expect.poll(top).toBeGreaterThan(200);
+  const afterN = await top();
+  await page.keyboard.press('Space');
+  await expect.poll(top).toBeGreaterThan(afterN + 100);
+  await page.keyboard.press('u');
+  await page.keyboard.press('u');
+  await page.keyboard.press('Shift+Space');
+  await expect.poll(top).toBe(0);
+  await expect(page.locator('.reader-article h1')).toHaveText('Bài 1');
+});
+
+test('desktop: j/k chuyển bài thì cột danh sách cuộn theo bài đang đọc', async ({ page }) => {
+  test.skip(test.info().project.name !== 'desktop', 'Cột danh sách chỉ có trên desktop');
+  await page.route('https://many.example.com/**', (r) =>
+    r.fulfill({ body: MANY, contentType: 'application/rss+xml', headers: { 'access-control-allow-origin': '*' } })
+  );
+  await page.goto('/welcome');
+  await page.getByRole('button', { name: 'Bỏ qua, tự thêm sau' }).click();
+  await page.goto('/feeds/add');
+  await page.getByLabel('URL trang web hoặc URL RSS').fill('https://many.example.com/feed.xml');
+  await page.getByRole('button', { name: 'Tìm' }).click();
+  await expect(page).toHaveURL(/\/feeds$/);
+  await page.goto('/');
+  await page.locator('.card-wrap').first().locator('a.a-card').click();
+  await expect(page.locator('.reader-status')).toContainText('bài 1/');
+  for (let i = 2; i <= 13; i++) {
+    await page.keyboard.press('j');
+    await expect(page.locator('.reader-status')).toContainText(`bài ${i}/`);
+  }
+  const active = page.locator('.list-pane .card-wrap[aria-current="true"]');
+  await expect(active).toBeInViewport();
+  for (let i = 12; i >= 1; i--) {
+    await page.keyboard.press('k');
+    await expect(page.locator('.reader-status')).toContainText(`bài ${i}/`);
+  }
+  await expect(active).toBeInViewport();
+});

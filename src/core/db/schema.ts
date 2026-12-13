@@ -36,6 +36,8 @@ export interface Feed {
   viaProxy: boolean;
   /** Tải toàn bài từ trang gốc (đồng bộ): 'open' = khi mở bài, 'prefetch' = tải sẵn khi làm mới. Không có = chỉ khi bấm. */
   fullText?: FullTextMode;
+  /** Ẩn bài của nguồn khỏi các dòng gộp (Tất cả, Chưa đọc, Media, MXH, thư mục); dòng riêng của nguồn vẫn đọc được. Đồng bộ. */
+  muted?: boolean;
   updatedAt: number;
   deletedAt?: number;
 }

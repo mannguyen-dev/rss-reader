@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'preact/hooks';
 import type { StreamItem } from '../../core/db/repo';
 import type { Feed } from '../../core/db/schema';
 import { formatClock } from '../../core/feed/chapters';
@@ -6,7 +7,7 @@ import { relativeTime } from '../../core/i18n/format';
 import { Icon } from '../../core/ui/Icon';
 import { SafeHtml } from '../../core/ui/SafeHtml';
 import { FeedAvatar } from '../feeds/parts';
-import { currentTime, cycleRate, cycleSleep, duration, playError, playItem, playing, rate, seekBy, seekTo, sleep, toggle, track } from './store';
+import { currentTime, cycleRate, cycleSleep, duration, playError, playItem, playing, rate, registerPageMedia, seekBy, seekTo, sleep, toggle, track } from './store';
 import { hideBroken } from '../../core/ui/img';
 
 export function rateLabel(r: number): string {
@@ -28,6 +29,8 @@ export function AudioView({ item, feed }: { item: StreamItem; feed?: Feed }) {
   const now = active ? currentTime.value : (item.state?.position ?? 0);
   const isPlaying = active && playing.value;
   const start = () => void playItem(item, feed?.title ?? '');
+  // playItem tự phát/tạm dừng khi bài này đã là bài đang nghe.
+  useLayoutEffect(() => registerPageMedia(start), [a.id, feed?.title]);
 
   return (
     <div class="audio-view">
