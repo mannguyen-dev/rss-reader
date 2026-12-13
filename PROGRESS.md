@@ -67,6 +67,7 @@ Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Phát hành v1.0.4 lên production (release c361fca): deploy rivo; smoke test: phím n = ↓ = 40 px, bundle 1.0.4, health 200 (app, proxy, PB). CI của PR main → release đã ở trạng thái skipped.
 - 2026-12-13 — CI: PR có nguồn là `main` (vd. main → release) không chạy lại CI vì commit đã được kiểm tra khi push lên main (job bị bỏ qua, vẫn hiện trạng thái).
 - 2026-12-13 — Chuẩn bị v1.0.4: CHANGELOG + version (phím n / u cuộn như mũi tên, CI không chạy trùng).
 - 2026-12-13 — CI: bỏ chạy khi push nhánh `claude/**` (đã chạy qua PR, trước đây mỗi commit chạy 2 lượt); thêm concurrency huỷ lượt cũ khi PR có commit mới.
