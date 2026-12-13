@@ -270,7 +270,8 @@ export function ReaderPage() {
   const left = Math.max(0, Math.round(minutes * (1 - ratio)));
   const hasBody = !!article?.contentHtml && article.contentHtml.replace(/<[^>]+>/g, '').trim().length > (article.summary?.length ?? 0) * 0.8;
   const full = article ? usableFullHtml(article) : undefined;
-  const hero = article?.thumbUrl && !(article.contentHtml ?? '').includes('<img') ? article.thumbUrl : undefined;
+  // Ảnh bìa chỉ khi phần thân đang hiển thị (toàn bài hoặc nội dung feed) chưa có ảnh, tránh lặp ảnh.
+  const hero = article?.thumbUrl && !(full ?? article.contentHtml ?? '').includes('<img') ? article.thumbUrl : undefined;
 
   return (
     <div class="reader-layout">
