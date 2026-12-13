@@ -1,5 +1,5 @@
 # Rivo CORS proxy: một file Node, không dependency.
-FROM node:22-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production PROXY_PORT=8080 TRUST_PROXY=true
 WORKDIR /app
 COPY package.json server.mjs ./
