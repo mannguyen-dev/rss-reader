@@ -1,12 +1,12 @@
 # PROGRESS
 
 ## Current phase
-Phase 5 — Harden xong · chờ G3 (duyệt Release)
+Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Gates
 - [x] G1 — PRD duyệt (tính năng duyệt 2026-12-12; PRD viết lại từ các quyết định đã duyệt)
 - [x] G2 — Architecture + Stack + UI direction duyệt (stack và mock UI duyệt 2026-12-12)
-- [ ] G3 — Release duyệt
+- [x] G3 — Release duyệt (2026-12-13, domain https://rivo.mndev.io)
 
 ## Slices
 <!-- Mỗi slice: mục tiêu · acceptance criteria (link US-x) · trạng thái. Dừng chờ duyệt sau mỗi bước 3.x -->
@@ -67,6 +67,7 @@ Phase 5 — Harden xong · chờ G3 (duyệt Release)
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — G3 duyệt. Phát hành v1.0.0: tạo 3 app production trên Coolify (rivo → rivo.mndev.io, rivo-proxy → rivo-fetch.mndev.io, rivo-pb → rivo-api.mndev.io, volume riêng), secret PB sinh ngẫu nhiên chỉ ở Coolify; CHANGELOG, tag v1.0.0.
 - 2026-12-13 — Ẩn nguồn khỏi dòng chung (trường `muted` đồng bộ, migration PB chỉ thêm trường): bật/tắt bằng nút mắt ở đầu dòng tin của nguồn, công tắc trong tuỳ chọn nguồn, hoàn tác trên thông báo. Nguồn ẩn không góp bài/số chưa đọc vào Tất cả, Chưa đọc, Media, MXH, thư mục; dòng riêng vẫn đọc được (có dải báo + Hiện lại); Đã lưu và Tìm kiếm vẫn có.
 - 2026-12-13 — Phím tắt: 1–5 dòng tin, g f/g s/g a, / tìm kiếm, ? bảng phím tắt (cũng có trong Cài đặt), n/u/Space cuộn bài, p phát/tạm dừng video-podcast; cột danh sách desktop cuộn theo bài khi j/k.
 - 2026-12-13 — Phím tắt T: tải toàn bài (hoặc thử lại khi lỗi) cho bài chỉ có tóm tắt; nút hiện gợi ý phím T trên máy có chuột.
@@ -104,7 +105,7 @@ G3 (chờ duyệt): chốt các việc Phase 6 (domain, OAuth Google, backup S3,
 - Push notification, quy tắc lọc/từ khoá tắt tiếng, chia sẻ dòng tin.
 
 ## Known issues / Tech debt
-- Chưa chốt domain chính thức cho app, proxy, PocketBase (preview đang dùng rivo-preview.mndev.io).
+- Domain production: rivo.mndev.io (app), rivo-fetch.mndev.io (proxy), rivo-api.mndev.io (PocketBase).
 - Đồng bộ: đăng xuất máy khác là đăng xuất mềm (JWT còn hạn vẫn dùng được tới khi hết hạn); lần gộp đầu gửi toàn bộ trạng thái bài (nhiều lô 50).
 - Google đăng nhập chưa bật trên preview: cần OAuth client Google (redirect `https://rivo-pb.mndev.io/api/oauth2-redirect`) + `GOOGLE_CLIENT_ID/SECRET` trong env Coolify của `rivo-pb-preview`.
 - Rate limit dựa vào `CF-Connecting-IP`: nếu máy chủ nhận traffic không qua Cloudflare thì header này giả được → khoá firewall theo dải IP Cloudflare (Release).

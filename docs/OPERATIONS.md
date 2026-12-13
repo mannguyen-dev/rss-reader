@@ -1,13 +1,15 @@
 # Vận hành (runbook)
 
 ## Dịch vụ (Coolify, project Rivo)
-| App Coolify | Domain preview | Thư mục build | Health |
-|---|---|---|---|
-| `rivo-preview` (nginx, bản build tĩnh) | https://rivo-preview.mndev.io | `/` (`Dockerfile`) | `/` |
-| `rivo-proxy-preview` (CORS proxy Node) | https://rivo-proxy.mndev.io | `/proxy` | `/health` |
-| `rivo-pb-preview` (PocketBase 0.43.1) | https://rivo-pb.mndev.io | `/pocketbase` | `/api/health` |
+| Vai trò | Production | Preview | Thư mục build | Health |
+|---|---|---|---|---|
+| App (nginx, bản build tĩnh) | `rivo` · https://rivo.mndev.io | `rivo-preview` · https://rivo-preview.mndev.io | `/` (`Dockerfile`) | `/` |
+| CORS proxy Node | `rivo-proxy` · https://rivo-fetch.mndev.io | `rivo-proxy-preview` · https://rivo-proxy.mndev.io | `/proxy` | `/health` |
+| PocketBase 0.43.1 | `rivo-pb` · https://rivo-api.mndev.io (volume `rivo-pb-prod-data`) | `rivo-pb-preview` · https://rivo-pb.mndev.io (volume `rivo-pb-data`) | `/pocketbase` | `/api/health` |
 
-Coolify không tự deploy khi push: deploy bằng nút Deploy hoặc API `POST /api/v1/deploy {"uuid": …}`.
+- Production và preview dùng chung nhánh nhưng **dữ liệu PocketBase tách riêng**. Tài khoản preview không chuyển sang production; dữ liệu trên máy người dùng được gộp lên ở lần đăng nhập đầu.
+- Coolify không tự deploy khi push: deploy bằng nút Deploy hoặc API `POST /api/v1/deploy {"uuid": …}`. Production chỉ deploy khi phát hành (tag `vX.Y.Z`), theo thứ tự PocketBase → proxy → app.
+- Tài khoản quản trị PocketBase production: `PB_ADMIN_EMAIL` / `PB_ADMIN_PASSWORD` trong env Coolify của `rivo-pb` (sinh ngẫu nhiên, không có trong repo). Trang quản trị: https://rivo-api.mndev.io/_/
 
 ## Biến môi trường (không commit giá trị thật)
 | App | Biến | Ghi chú |
