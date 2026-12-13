@@ -67,6 +67,7 @@ Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Ảnh Open Graph 1200×630 + thẻ og/twitter, canonical, title đầy đủ; ảnh không vào precache. Test `deploy/og.test.ts`.
 - 2026-12-13 — Chỉ nhận traffic từ Cloudflare: 6 app Rivo có middleware Traefik `ipAllowList` dải IP Cloudflare (`scripts/cf-allowlist.py`). Đã kiểm: middleware chặn được (thử dải 127.0.0.1 → 403 qua Cloudflare), dải thật → 200; production app/proxy/PB/Google OAuth OK sau restart; nhãn giữ nguyên sau deploy.
 - 2026-12-13 — Sentry chạy trên production: source map upload lúc build, lỗi thử được nhận (200 + event id), file .map không phục vụ công khai (404). Plugin dùng `sourcemaps.delete` thay tuỳ chọn cũ.
 - 2026-12-13 — Theo dõi lỗi bằng Sentry (ADR-018): tải lười ~29 KB gzip khi có `VITE_SENTRY_DSN`, lọc URL/query/người dùng, tắt được trong Cài đặt, source map tuỳ chọn; thêm vào Chính sách quyền riêng tư. Chờ DSN.

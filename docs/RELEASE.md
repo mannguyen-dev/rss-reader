@@ -19,7 +19,7 @@ Lần chạy gần nhất: 2026-12-13 (Phase 5 xong, chờ G3). `[x]` = đạt, 
 - [x] Trang 404/500 thân thiện — trang 404 trong app; lỗi tải hiện thông báo i18n
 
 ## Nội dung & pháp lý
-- [ ] Title, meta description, favicon, Open Graph image — có title, description, favicon, robots.txt; chưa có ảnh OG
+- [x] Title, meta description, favicon, Open Graph image — `public/og.png` 1200×630 (`scripts/og.html` → `node scripts/gen-og.mjs`), thẻ og/twitter trong index.html
 - [x] Privacy policy / Terms — `/privacy`, `/terms` (vi/en), link ở Chào mừng, Đăng nhập, Cài đặt; liên hệ qua `VITE_CONTACT_EMAIL` hoặc GitHub Issues
 - [x] Analytics tôn trọng quyền riêng tư — không cookie theo dõi; Cloudflare Web Analytics đã tắt (script vẫn được CSP cho phép nếu bật lại)
 
