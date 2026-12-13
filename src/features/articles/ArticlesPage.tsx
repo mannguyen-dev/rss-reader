@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLocation, useRoute } from 'preact-iso';
-import { t } from '../../core/i18n';
+import { lang, t } from '../../core/i18n';
 import { relativeTime } from '../../core/i18n/format';
 import type { StreamFilter } from '../../core/db/repo';
 import { online } from '../../core/net';
@@ -71,7 +71,7 @@ function refreshNow() {
 }
 
 function clock(ts: number): string {
-  return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }).format(ts);
+  return new Intl.DateTimeFormat(lang.value, { hour: '2-digit', minute: '2-digit' }).format(ts);
 }
 
 function CaughtUp({ def }: { def: StreamDef }) {

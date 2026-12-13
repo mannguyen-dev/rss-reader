@@ -5,6 +5,7 @@ import { Icon, Logo } from '../core/ui/Icon';
 import { MOBILE_NAV, STREAMS, activeMobileTab, activeStream } from './nav';
 import { Toaster } from './Toaster';
 import { InstallSheet } from '../features/install/InstallSheet';
+import { MiniPlayer } from '../features/player/MiniPlayer';
 import { feeds, folders, stats } from '../features/feeds/store';
 import { resolveStream, streamUnread } from '../features/articles/streams';
 
@@ -133,6 +134,7 @@ export function AppShell({ children }: { children: ComponentChildren }) {
       <Sidebar path={path} />
       <Rail path={path} />
       <main class="content">{children}</main>
+      <MiniPlayer path={path} />
       <BottomNav path={path} />
       <Toaster />
       <InstallSheet />

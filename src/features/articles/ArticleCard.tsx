@@ -7,6 +7,8 @@ import type { Feed } from '../../core/db/schema';
 import { Icon } from '../../core/ui/Icon';
 import { showToast } from '../../core/ui/toast';
 import { FeedAvatar } from '../feeds/parts';
+import { formatClock } from '../../core/feed/chapters';
+import { playItem, playing, track } from '../player/store';
 import { setHidden, setRead, setSaved } from './store';
 
 const READ_AT = 96; // px vuốt phải để đánh dấu đọc
@@ -31,6 +33,18 @@ function hide(item: StreamItem): void {
   const id = item.article.id;
   void setHidden(id, true);
   showToast(t('article.hidden'), { label: t('common.undo'), run: () => void setHidden(id, false) });
+}
+
+/** Tiến độ xem/nghe của bài media (vị trí lưu theo giây). */
+export function mediaProgress(item: StreamItem): { pct?: number; text: string } | undefined {
+  const m = item.article.media;
+  const pos = item.state?.position ?? 0;
+  if (!m || pos < 5) return undefined;
+  if (m.duration) {
+    const pct = Math.min(100, Math.round((pos / m.duration) * 100));
+    return { pct, text: m.type === 'audio' ? t('media.left', { n: Math.max(1, Math.round((m.duration - pos) / 60)) }) : t('media.watched', { time: formatClock(pos) }) };
+  }
+  return { text: t('media.watched', { time: formatClock(pos) }) };
 }
 
 /**
@@ -80,6 +94,8 @@ export function ArticleCard({ item, feed, active, note }: { item: StreamItem; fe
   };
 
   const time = relativeTime(a.publishedAt);
+  const progress = mediaProgress(item);
+  const nowPlaying = track.value?.articleId === a.id && playing.value;
   const source = feed?.title ?? '';
   return (
     <article class={`card-wrap${item.read ? ' is-read' : ''}${dx > 0 ? ' swiping-right' : dx < 0 ? ' swiping-left' : ''}`} aria-current={active ? 'true' : undefined}>
@@ -117,6 +133,12 @@ export function ArticleCard({ item, feed, active, note }: { item: StreamItem; fe
             {feed && <FeedAvatar feed={feed} size={16} />}
             <span class="card-source">{source}</span>
             <span>· {time}</span>
+            {a.media && (
+              <span class="tag">
+                {a.media.type === 'audio' ? t('media.podcast') : t('media.video')}
+                {a.media.duration ? ` · ${formatClock(a.media.duration)}` : ''}
+              </span>
+            )}
             {saved && (
               <span class="card-saved" aria-label={t('article.saved')} role="img">
                 <Icon name="saved" size={14} />
@@ -124,19 +146,42 @@ export function ArticleCard({ item, feed, active, note }: { item: StreamItem; fe
             )}
           </div>
           <h3 class="card-title">{a.title}</h3>
-          {note ?? (a.summary && a.summary !== a.title && <p class="card-excerpt">{a.summary}</p>)}
+          {note ?? (progress ? (
+            <span class="card-note">
+              {progress.text}
+              {progress.pct !== undefined && (
+                <span class="card-progress" aria-hidden="true">
+                  <span style={{ width: `${progress.pct}%` }} />
+                </span>
+              )}
+            </span>
+          ) : (
+            a.summary && a.summary !== a.title && <p class="card-excerpt">{a.summary}</p>
+          ))}
         </div>
         {a.thumbUrl && (
           <span class="card-thumb">
             <img src={a.thumbUrl} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
-            {a.media && (
+            {a.media?.duration ? (
+              <span class="video-badge">{formatClock(a.media.duration)}</span>
+            ) : a.media ? (
               <span class="card-play" aria-hidden="true">
                 <Icon name="media" size={16} />
               </span>
-            )}
+            ) : null}
           </span>
         )}
       </a>
+      {a.media?.type === 'audio' && dx === 0 && (
+        <button
+          type="button"
+          class="card-listen"
+          aria-label={nowPlaying ? t('media.pause') : `${t('media.playEpisode')}: ${a.title}`}
+          onClick={() => void playItem(item, source)}
+        >
+          <Icon name={nowPlaying ? 'pause' : 'play'} size={18} />
+        </button>
+      )}
     </article>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { t, type MessageKey } from '../../core/i18n';
+import { lang, t, type MessageKey } from '../../core/i18n';
 import {
   FONT_SIZE_MAX, FONT_SIZE_MIN, KEEP_DAYS, prefs, setPref, type KeepDays, type Lang, type ReaderFont, type ReaderTheme, type ThemeChoice
 } from '../../core/prefs';
@@ -43,7 +43,7 @@ function Switch({ label, hint, on, onChange }: { label: string; hint: string; on
 
 function formatBytes(n: number): string {
   const mb = n / 1_048_576;
-  return new Intl.NumberFormat(undefined, { style: 'unit', unit: mb >= 1 ? 'megabyte' : 'kilobyte', maximumFractionDigits: 1 }).format(mb >= 1 ? mb : n / 1024);
+  return new Intl.NumberFormat(lang.value, { style: 'unit', unit: mb >= 1 ? 'megabyte' : 'kilobyte', maximumFractionDigits: 1 }).format(mb >= 1 ? mb : n / 1024);
 }
 
 /** Dung lượng IndexedDB + cache đang dùng (trình duyệt ước tính). */

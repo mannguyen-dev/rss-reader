@@ -12,6 +12,8 @@ import { FeedAvatar } from '../feeds/parts';
 import { ArticleCard } from '../articles/ArticleCard';
 import { currentStream, hasMore, items } from '../articles/store';
 import { DisplaySheet, readerVars } from './DisplaySheet';
+import { AudioView } from '../player/AudioView';
+import { VideoView } from '../player/VideoView';
 import { noteArticleRead } from '../install/install';
 import { ensureList, neighbours, nextId, openArticle, readMinutes, reading, savePosition, setRead, toggleSaved } from './store';
 
@@ -91,7 +93,7 @@ export function ReaderPage() {
     restored.current = id;
     setMinutes(readMinutes(bodyRef.current?.textContent ?? ''));
     const pos = item?.state?.position ?? 0;
-    if (pos > 0.02 && pos < 0.98) {
+    if (!item?.article.media && pos > 0.02 && pos < 0.98) {
       requestAnimationFrame(() => {
         const max = document.documentElement.scrollHeight - window.innerHeight;
         window.scrollTo(0, pos * max);
@@ -173,9 +175,11 @@ export function ReaderPage() {
             </>
           )}
         </header>
-        <div class="reader-progress" role="progressbar" aria-label={t('reader.progressLabel')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-          <div style={{ width: `${pct}%` }} />
-        </div>
+        {!article?.media && (
+          <div class="reader-progress" role="progressbar" aria-label={t('reader.progressLabel')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+            <div style={{ width: `${pct}%` }} />
+          </div>
+        )}
 
         {item === null ? (
           <EmptyState icon="alert" title={t('reader.notFound')} text={t('reader.notFoundText')}>
@@ -185,6 +189,10 @@ export function ReaderPage() {
           </EmptyState>
         ) : !ready || !article ? (
           <p class="list-status">{t('common.loading')}</p>
+        ) : article.media?.type === 'audio' ? (
+          <AudioView item={item!} {...(feed ? { feed } : {})} />
+        ) : article.media ? (
+          <VideoView item={item!} {...(feed ? { feed } : {})} />
         ) : (
           <article class="reader-article" style={{ fontSize: `${p.fontSize}px` }}>
             <div class="reader-meta">
@@ -213,8 +221,8 @@ export function ReaderPage() {
         {ready && article && (
           <footer class="reader-foot">
             <span class="reader-status">
-              {t('reader.progress', { p: pct, m: left })}
-              {nb.index >= 0 && ` · ${t('reader.position', { i: nb.index + 1, n: nb.total })}`}
+              {!article.media && t('reader.progress', { p: pct, m: left })}
+              {nb.index >= 0 && `${article.media ? '' : ' · '}${t('reader.position', { i: nb.index + 1, n: nb.total })}`}
             </span>
             <div class="reader-nav">
               <button type="button" class="btn-icon" aria-label={t('reader.prev')} disabled={!nb.prev} onClick={goPrev}>

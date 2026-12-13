@@ -1,0 +1,94 @@
+import { expect, test, type Page } from '@playwright/test';
+
+test.use({ serviceWorkers: 'block' });
+
+const YT = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/">
+<title>Kênh Lập trình</title><link rel="alternate" href="https://www.youtube.com/channel/UC123"/>
+${[1, 2].map((i) => `<entry><id>yt:video:abcdefghij${i}</id><yt:videoId>abcdefghij${i}</yt:videoId><title>Video ${i}</title>
+<link rel="alternate" href="https://www.youtube.com/watch?v=abcdefghij${i}"/><published>${new Date(Date.now() - i * 3_600_000).toISOString()}</published>
+<media:group><media:description>Hướng dẫn PWA.
+0:00 Giới thiệu
+1:30 Tạo manifest
+4:10 Service Worker</media:description></media:group></entry>`).join('')}
+</feed>`;
+
+const POD = `<?xml version="1.0"?><rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>Podcast Khởi nghiệp</title><link>https://pod.example.com/</link>
+<item><title>Tập 43: Định giá</title><guid>ep43</guid><pubDate>${new Date(Date.now() - 3_600_000).toUTCString()}</pubDate>
+<description>&lt;p&gt;Ghi chú tập 43.&lt;/p&gt;</description><enclosure url="https://pod.example.com/43.wav" type="audio/wav" length="1"/><itunes:duration>120</itunes:duration></item>
+</channel></rss>`;
+
+/** WAV im lặng 120 giây, 8 kHz mono 8-bit: đủ để trình duyệt phát và tua. */
+function silentWav(seconds = 120): Buffer {
+  const rate = 8000;
+  const n = rate * seconds;
+  const b = Buffer.alloc(44 + n, 128);
+  b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVE', 8); b.write('fmt ', 12);
+  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24);
+  b.writeUInt32LE(rate, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40);
+  return b;
+}
+
+async function setup(page: Page, url: string, body: string) {
+  const cors = { 'access-control-allow-origin': '*' };
+  await page.route('https://feeds.example.com/**', (r) => r.fulfill({ body, contentType: 'application/xml', headers: cors }));
+  // Hỗ trợ Range như máy chủ podcast thật, để trình duyệt tua được.
+  const wav = silentWav();
+  await page.route('https://pod.example.com/43.wav', (r) => {
+    const m = /bytes=(\d+)-(\d*)/.exec(r.request().headers()['range'] ?? '');
+    const headers = { ...cors, 'accept-ranges': 'bytes', 'content-type': 'audio/wav' };
+    if (!m) return r.fulfill({ body: wav, headers });
+    const start = Number(m[1]);
+    const end = m[2] ? Math.min(Number(m[2]), wav.length - 1) : wav.length - 1;
+    return r.fulfill({ status: 206, body: wav.subarray(start, end + 1), headers: { ...headers, 'content-range': `bytes ${start}-${end}/${wav.length}` } });
+  });
+  await page.route('https://www.youtube-nocookie.com/**', (r) => r.fulfill({ body: '<!doctype html><title>yt</title>', contentType: 'text/html' }));
+  await page.route('https://i.ytimg.com/**', (r) => r.fulfill({ status: 404 }));
+  await page.goto('/welcome');
+  await page.getByRole('button', { name: 'Bỏ qua, tự thêm sau' }).click();
+  await page.goto('/feeds/add');
+  await page.getByLabel('URL trang web hoặc URL RSS').fill(url);
+  await page.getByRole('button', { name: 'Tìm' }).click();
+  await expect(page).toHaveURL(/\/feeds$/);
+  await page.goto('/s/media');
+}
+
+test('video YouTube: chỉ nhúng khi bấm phát, có chương, nhúng qua youtube-nocookie', async ({ page }) => {
+  await setup(page, 'https://feeds.example.com/yt.xml', YT);
+  const card = page.locator('.card-wrap').first();
+  await expect(card).toContainText('Video');
+  await card.locator('a.a-card').click();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Chương' })).toBeVisible();
+  await page.getByRole('button', { name: /Tới 1:30 · Tạo manifest/ }).click();
+  const frame = page.locator('.video-frame iframe');
+  await expect(frame).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/abcdefghij1\?.*start=90/);
+  await expect(page.locator('.more-media').getByRole('link', { name: /Video 2/ })).toBeVisible();
+});
+
+test('podcast: phát, tua, tốc độ, mini player khi rời màn, nhớ vị trí', async ({ page }) => {
+  await setup(page, 'https://feeds.example.com/pod.xml', POD);
+  const card = page.locator('.card-wrap').first();
+  await expect(card).toContainText('Podcast');
+  await expect(card).toContainText('2:00');
+  await card.locator('a.a-card').click();
+  const view = page.locator('.audio-view');
+  await expect(view.getByText('Ghi chú tập 43.')).toBeVisible();
+
+  await view.getByRole('button', { name: 'Phát', exact: true }).click();
+  await expect(view.getByRole('button', { name: 'Tạm dừng', exact: true })).toBeVisible();
+  await view.getByRole('button', { name: 'Tới 30 giây' }).click();
+  await expect(view.locator('.audio-times span').first()).toHaveText(/^0:3\d$/);
+  await view.getByRole('button', { name: /Tốc độ phát/ }).click();
+  await expect(view.getByRole('button', { name: /Tốc độ phát/ })).toHaveText('1,25×');
+  await view.getByRole('button', { name: 'Hẹn giờ tắt: tắt' }).click();
+  await expect(view.getByRole('button', { name: 'Tắt sau 15 phút' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Quay lại danh sách' }).click();
+  const mini = page.getByRole('region', { name: 'Trình phát nhỏ' });
+  await expect(mini).toContainText('Tập 43: Định giá');
+  await mini.getByRole('button', { name: 'Tạm dừng' }).click();
+  await expect(mini.getByRole('button', { name: 'Phát' })).toBeVisible();
+  await expect(page.locator('.card-wrap').first()).toContainText(/Còn [12] phút/);
+  await mini.getByRole('button', { name: 'Tắt trình phát' }).click();
+  await expect(mini).toBeHidden();
+});

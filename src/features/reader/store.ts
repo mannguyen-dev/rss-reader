@@ -44,10 +44,24 @@ export async function toggleSaved(): Promise<boolean> {
 /** Lưu tỉ lệ đã đọc (0–1). Chỉ ghi khi đổi đáng kể để không làm đầy outbox. */
 export async function savePosition(id: string, ratio: number): Promise<void> {
   const it = reading.value;
+  // Bài video/podcast lưu vị trí theo giây (saveMediaPosition), không theo tỉ lệ cuộn.
+  if (it?.article.id === id && it.article.media) return;
   const old = it?.article.id === id ? (it.state?.position ?? 0) : 0;
   if (Math.abs(ratio - old) < 0.05) return;
   const state = await repo.setPosition(await getDb(), id, Math.min(1, ratio));
   if (reading.value?.article.id === id) patch({ state });
+}
+
+/** Lưu vị trí xem/nghe (giây). */
+export async function saveMediaPosition(id: string, sec: number): Promise<void> {
+  const state = await repo.setPosition(await getDb(), id, Math.floor(sec));
+  if (reading.value?.article.id === id) patch({ state });
+}
+
+/** Vài video/tập khác của cùng nguồn, mới nhất trước. */
+export async function moreFromFeed(feedId: string, exceptId: string, n = 3): Promise<StreamItem[]> {
+  const all = await repo.listStream(await getDb(), { feedIds: [feedId], mediaOnly: true, limit: n + 1 });
+  return all.filter((i) => i.article.id !== exceptId).slice(0, n);
 }
 
 /** Danh sách để chuyển bài: dòng tin đang mở; mở thẳng link bài thì dùng "Tất cả bài". */

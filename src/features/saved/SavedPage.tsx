@@ -5,7 +5,7 @@ import { relativeTime } from '../../core/i18n/format';
 import { Icon } from '../../core/ui/Icon';
 import { EmptyState, PageHeader } from '../../core/ui/parts';
 import { articlesVersion, feedById, libraryReady } from '../feeds/store';
-import { ArticleCard } from '../articles/ArticleCard';
+import { ArticleCard, mediaProgress } from '../articles/ArticleCard';
 import { items, loadStream, loading } from '../articles/store';
 import { SAVED_STREAM } from '../articles/streams';
 
@@ -58,7 +58,9 @@ export function SavedPage() {
           ) : (
             <div class="article-list">
               {shown.map((it) => {
-                const pos = it.state?.position ?? 0;
+                const mp = mediaProgress(it);
+                // Bài chữ lưu tỉ lệ đã cuộn (0–1); media lưu giây → tính qua mediaProgress.
+                const pos = it.article.media ? (mp?.pct ?? 0) / 100 : (it.state?.position ?? 0);
                 return (
                   <ArticleCard
                     key={it.article.id}
