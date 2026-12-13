@@ -70,3 +70,38 @@ test('bài không tồn tại báo rõ', async ({ page }) => {
   await page.goto('/a/0123456789abcdef0123456789abcdef');
   await expect(page.getByRole('heading', { name: 'Không tìm thấy bài này' })).toBeVisible();
 });
+
+const MANY = `<?xml version="1.0"?><rss version="2.0"><channel><title>Nhiều bài</title><link>https://many.example.com/</link>
+${Array.from({ length: 40 }, (_, i) => `<item><title>Tin số ${i + 1}</title><link>https://many.example.com/${i + 1}</link><guid>m-${i + 1}</guid>
+<pubDate>${new Date(Date.now() - (i + 1) * 60_000).toUTCString()}</pubDate><description>${body(i)}</description></item>`).join('')}
+</channel></rss>`;
+
+test('cuộn trong bài rồi quay lại: danh sách giữ đúng chỗ đã cuộn, không cuộn theo bài', async ({ page }) => {
+  await page.route('https://many.example.com/**', (r) => r.fulfill({ body: MANY, contentType: 'application/rss+xml', headers: { 'access-control-allow-origin': '*' } }));
+  await page.goto('/welcome');
+  await page.getByRole('button', { name: 'Bỏ qua, tự thêm sau' }).click();
+  await page.goto('/feeds/add');
+  await page.getByLabel('URL trang web hoặc URL RSS').fill('https://many.example.com/feed.xml');
+  await page.getByRole('button', { name: 'Tìm' }).click();
+  await expect(page).toHaveURL(/\/feeds$/);
+  await page.goto('/');
+
+  const top = () => page.evaluate(() => document.querySelector('.content')!.scrollTop);
+  const card = page.locator('.a-card', { hasText: 'Tin số 12' });
+  await card.scrollIntoViewIfNeeded();
+  const listTop = await top();
+  await card.click();
+  await expect(page.locator('.reader-title')).toHaveText('Tin số 12');
+  // Bài mở từ đầu, cuộn xuống sâu.
+  await page.locator('.reader-body p', { hasText: 'Đoạn 25' }).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(200);
+
+  await page.goBack();
+  await expect(page.locator('.a-card', { hasText: 'Tin số 12' })).toBeVisible();
+  await expect.poll(top).toBeGreaterThan(listTop - 5);
+  expect(Math.abs((await top()) - listTop)).toBeLessThanOrEqual(5);
+
+  // Sang dòng tin khác thì lên đầu.
+  await page.goto('/s/unread');
+  await expect.poll(top).toBe(0);
+});

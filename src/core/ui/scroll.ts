@@ -1,3 +1,5 @@
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+
 // Vùng cuộn của app: khung `.content` (overflow: auto trong .shell), không phải cả trang.
 // window.scrollY luôn bằng 0 nên mọi chỗ cần vị trí cuộn đều đi qua đây.
 
@@ -20,3 +22,37 @@ export function scrollToRatio(ratio: number): void {
 }
 
 export const atTop = (): boolean => scroller().scrollTop <= 0;
+
+// Mọi màn dùng chung một khung cuộn, nên khi đổi màn phải tự đặt lại vị trí:
+// quay lại màn cũ (vd. từ bài về danh sách) thì về đúng chỗ đã cuộn, màn mới thì lên đầu.
+const memory = new Map<string, number>();
+
+export function useScrollMemory(path: string): void {
+  const current = useRef(path);
+  useEffect(() => {
+    const onScroll = (e: Event) => {
+      const el = scroller();
+      // Bỏ qua cuộn của phần tử con (hàng chip cuộn ngang, bảng trượt…).
+      if (e.target !== el && !(e.target === document && el === document.scrollingElement)) return;
+      memory.set(current.current, el.scrollTop);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    return () => window.removeEventListener('scroll', onScroll, { capture: true });
+  }, []);
+  useLayoutEffect(() => {
+    current.current = path;
+    // Màn đọc tự khôi phục vị trí đọc của bài.
+    if (path.startsWith('/a/')) return;
+    const target = memory.get(path) ?? 0;
+    let tries = 0;
+    let frame = 0;
+    // Danh sách có thể vẽ xong sau vài khung hình: thử lại tới khi cuộn được tới đích.
+    const apply = () => {
+      const el = scroller();
+      el.scrollTop = target;
+      if (Math.abs(el.scrollTop - target) > 1 && ++tries < 30) frame = requestAnimationFrame(apply);
+    };
+    apply();
+    return () => cancelAnimationFrame(frame);
+  }, [path]);
+}

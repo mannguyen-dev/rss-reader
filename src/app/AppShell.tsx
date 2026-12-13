@@ -9,6 +9,7 @@ import { MiniPlayer } from '../features/player/MiniPlayer';
 import { feeds, folders, stats } from '../features/feeds/store';
 import { resolveStream, streamUnread } from '../features/articles/streams';
 import { syncShort } from '../features/account/status';
+import { useScrollMemory } from '../core/ui/scroll';
 
 /** Số chưa đọc của mục điều hướng (Đã lưu: số bài đã lưu). */
 function navCount(id: string): number {
@@ -121,6 +122,7 @@ function BottomNav({ path }: { path: string }) {
 
 export function AppShell({ children }: { children: ComponentChildren }) {
   const { path } = useLocation();
+  useScrollMemory(path);
   // Màn chào mừng chiếm toàn màn hình, không có điều hướng.
   if (path === '/welcome' || path === '/login') {
     return (
