@@ -99,6 +99,14 @@ export function ShortcutsList() {
     [['?'], t('keys.help')],
     [['p'], t('keys.play')]
   ];
+  const list: Row[] = [
+    [['j', 'k'], t('keys.select')],
+    [['Enter', 'o'], t('keys.openSelected')],
+    [['s'], t('keys.save')],
+    [['m'], t('keys.mark')],
+    [['⇧ A'], t('keys.markAllRead')],
+    [['Esc'], t('keys.clearSelection')]
+  ];
   const reader: Row[] = [
     [['j', 'k'], t('keys.nextPrev')],
     [['n', 'Space'], t('keys.scrollDown')],
@@ -128,6 +136,7 @@ export function ShortcutsList() {
   return (
     <div class="keys-sheet">
       {section(t('keys.nav'), nav)}
+      {section(t('keys.list'), list)}
       {section(t('keys.reader'), reader)}
     </div>
   );

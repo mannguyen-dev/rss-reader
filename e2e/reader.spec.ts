@@ -246,3 +246,48 @@ test('desktop: j/k chuyển bài thì cột danh sách cuộn theo bài đang đ
   }
   await expect(active).toBeInViewport();
 });
+
+test('phím tắt danh sách: Enter mở bài đầu, j/k chọn, s lưu, m đã đọc, Esc bỏ chọn, Shift+A đọc hết', async ({ page }) => {
+  await page.route('https://many.example.com/**', (r) =>
+    r.fulfill({ body: MANY, contentType: 'application/rss+xml', headers: { 'access-control-allow-origin': '*' } })
+  );
+  await page.goto('/welcome');
+  await page.getByRole('button', { name: 'Bỏ qua, tự thêm sau' }).click();
+  await page.goto('/feeds/add');
+  await page.getByLabel('URL trang web hoặc URL RSS').fill('https://many.example.com/feed.xml');
+  await page.getByRole('button', { name: 'Tìm' }).click();
+  await expect(page).toHaveURL(/\/feeds$/);
+  await page.goto('/');
+  await expect(page.locator('.card-wrap')).toHaveCount(30);
+  const selected = page.locator('.article-list .card-wrap.is-selected');
+
+  // Chưa chọn gì: Enter mở bài đầu tiên.
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.reader-article h1')).toHaveText('Tin số 1');
+  await page.goBack();
+  // Quay lại: bài vừa đọc đang được chọn, j đi tiếp từ đó.
+  await expect(selected).toContainText('Tin số 1');
+  for (let i = 2; i <= 12; i++) {
+    await page.keyboard.press('j');
+    await expect(selected).toContainText(`Tin số ${i}`);
+  }
+  await expect(selected).toBeInViewport();
+  await page.keyboard.press('k');
+  await expect(selected).toContainText('Tin số 11');
+
+  await page.keyboard.press('s');
+  await expect(selected.locator('.card-saved')).toBeVisible();
+  await page.keyboard.press('m');
+  await expect(selected).toHaveClass(/is-read/);
+
+  await page.keyboard.press('o');
+  await expect(page.locator('.reader-article h1')).toHaveText('Tin số 11');
+  await page.goBack();
+  await expect(selected).toContainText('Tin số 11');
+  await page.keyboard.press('Escape');
+  await expect(selected).toHaveCount(0);
+
+  await page.keyboard.press('Shift+A');
+  await expect(page.locator('.card-wrap.is-read')).toHaveCount(30);
+  await expect(page.getByText(/Đã đánh dấu .* đã đọc/)).toBeVisible();
+});

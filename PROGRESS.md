@@ -67,6 +67,7 @@ Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Phím tắt danh sách bài: j/k chọn, Enter/o mở (chưa chọn thì bài đầu), s lưu, m đã đọc, Shift+A đọc hết, Esc bỏ chọn; quay lại từ màn đọc thì chọn sẵn bài vừa đọc. Bảng phím tắt có mục "Danh sách bài". Unit + e2e (desktop, mobile).
 - 2026-12-13 — PR #9 đã merge vào `main`. Coolify: preview deploy từ `main`, production từ `release` (tạo từ main 30f5cdb).
 - 2026-12-13 — Tag v1.0.1 (b4e50cc) đã có trên GitHub. Phase 7: Vận hành & cải tiến.
 - 2026-12-13 — Phát hành v1.0.1: CHANGELOG, version 1.0.1 (legal, Sentry, OG, backup R2, chỉ nhận traffic Cloudflare).
