@@ -1,9 +1,15 @@
 # CI: lint + typecheck + unit test + audit + secret scan, rồi e2e (Playwright) trên bản build.
 name: CI
+# Nhánh làm việc được kiểm tra qua PR (pull_request), không chạy thêm lần nữa khi push: tránh 2 lượt CI cho cùng commit.
 on:
   push:
-    branches: [main, 'claude/**']
+    branches: [main]
   pull_request:
+
+# Commit mới trên cùng PR thì huỷ lượt cũ đang chạy; trên main thì để chạy hết.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
