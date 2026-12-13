@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.3 — 2026-12-13
+
+- Sửa: ảnh bìa và ảnh thu nhỏ của một số nguồn (vd. vneconomy.vn) hiện khung đen có dấu "?". Máy chủ ảnh từ chối kích thước ảnh mà feed ghi; app giờ thử lại bằng ảnh gốc, vẫn hỏng thì ẩn hẳn.
+- Sửa: không lặp ảnh bìa khi toàn bài đã có ảnh.
+
 ## v1.0.2 — 2026-12-13
 
 - Sửa: bài "tải toàn bài" từ một số trang (vd. vneconomy.vn) hiện toàn ký tự rác. Máy chủ nén trang dù proxy xin không nén; proxy giờ tự giải nén (gzip, br, deflate, zstd; giới hạn 25 MB sau giải nén). Bản toàn bài hỏng đã lưu trên máy sẽ được tải lại.
