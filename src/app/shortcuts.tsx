@@ -109,8 +109,10 @@ export function ShortcutsList() {
   ];
   const reader: Row[] = [
     [['j', 'k'], t('keys.nextPrev')],
-    [['n', 'Space'], t('keys.scrollDown')],
-    [['u', '⇧ Space'], t('keys.scrollUp')],
+    [['n', '↓'], t('keys.scrollDown')],
+    [['u', '↑'], t('keys.scrollUp')],
+    [['Space'], t('keys.pageDown')],
+    [['⇧ Space'], t('keys.pageUp')],
     [['s'], t('keys.save')],
     [['m'], t('keys.mark')],
     [['o'], t('keys.open')],

@@ -67,6 +67,11 @@ Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — CI: PR có nguồn là `main` (vd. main → release) không chạy lại CI vì commit đã được kiểm tra khi push lên main (job bị bỏ qua, vẫn hiện trạng thái).
+- 2026-12-13 — Chuẩn bị v1.0.4: CHANGELOG + version (phím n / u cuộn như mũi tên, CI không chạy trùng).
+- 2026-12-13 — CI: bỏ chạy khi push nhánh `claude/**` (đã chạy qua PR, trước đây mỗi commit chạy 2 lượt); thêm concurrency huỷ lượt cũ khi PR có commit mới.
+- 2026-12-13 — Phím n / u trong màn đọc cuộn từng bước 40 px như phím ↓ / ↑ (giữ phím thì cuộn liên tục); Space / Shift+Space vẫn cuộn một trang. Bảng phím tắt tách "Cuộn xuống/lên" (n ↓, u ↑) và "Cuộn một trang" (Space). E2E so sánh trực tiếp với phím ↓.
+- 2026-12-13 — Phát hành v1.0.3 lên production (release fdce06e): deploy rivo; smoke test: ảnh bìa + thumbnail vneconomy hiển thị, bundle 1.0.3, health 200 (app, proxy, PB).
 - 2026-12-13 — Chuẩn bị v1.0.3: CHANGELOG + version (sửa ảnh bìa lỗi / lặp ảnh).
 - 2026-12-13 — Sửa ảnh bìa lỗi (vd. vneconomy.vn: máy chủ ảnh trả 403 cho kích thước thumbnail mà chính feed ghi): ảnh hỏng thử lại một lần bằng ảnh gốc (bỏ tham số thu phóng) rồi mới ẩn; quy tắc `[hidden]` thắng `display` của class (trước đây ảnh bìa hỏng không ẩn được); không hiện ảnh bìa khi toàn bài đã có ảnh. Unit + e2e.
 - 2026-12-13 — Phát hành v1.0.2 lên production (release 5c9b1bf): deploy rivo-proxy + rivo; smoke test: bài vneconomy qua proxy 0 ký tự lỗi, bundle 1.0.2, health 200 (app, proxy, PB). Preview chạy main bdc8985.

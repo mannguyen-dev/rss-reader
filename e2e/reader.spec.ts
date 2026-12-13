@@ -208,14 +208,28 @@ test('phím n / u / Space cuộn bài', async ({ page }) => {
     return c.scrollHeight > c.clientHeight ? c.scrollTop : document.scrollingElement!.scrollTop;
   });
   await page.locator('.reader-article h1').click();
+  // n / u cuộn từng bước như phím mũi tên ↓ / ↑ của trình duyệt.
+  const settle = async () => {
+    let last = -1;
+    await expect.poll(async () => { const v = await top(); const same = v === last; last = v; return same; }).toBe(true);
+    return last;
+  };
+  await page.keyboard.press('ArrowDown');
+  const arrow = await settle();
+  await page.keyboard.press('u');
+  await expect.poll(top).toBe(0);
   await page.keyboard.press('n');
-  await expect.poll(top).toBeGreaterThan(200);
-  const afterN = await top();
+  const step = await settle();
+  expect(step).toBeGreaterThan(0);
+  expect(Math.abs(step - arrow)).toBeLessThanOrEqual(10);
+  // Giữ phím: các lần lặp cộng dồn.
+  for (let i = 0; i < 4; i++) await page.keyboard.press('n');
+  await expect.poll(top).toBeGreaterThanOrEqual(step * 4);
+  const afterN = await settle();
   await page.keyboard.press('Space');
-  await expect.poll(top).toBeGreaterThan(afterN + 100);
-  await page.keyboard.press('u');
-  await page.keyboard.press('u');
+  await expect.poll(top).toBeGreaterThan(afterN + 200);
   await page.keyboard.press('Shift+Space');
+  for (let i = 0; i < 5; i++) await page.keyboard.press('u');
   await expect.poll(top).toBe(0);
   await expect(page.locator('.reader-article h1')).toHaveText('Bài 1');
 });
