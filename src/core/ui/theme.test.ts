@@ -18,4 +18,17 @@ describe('theme', () => {
     expect(root.style.getPropertyValue('--bg')).toBe('#f4ecd8');
     expect(root.style.getPropertyValue('--accent')).toBe('#0f766e');
   });
+
+  it('logo và favicon theo màu chủ đạo (sắc đậm, kể cả chủ đề tối)', () => {
+    const link = document.createElement('link');
+    link.rel = 'icon';
+    document.head.append(link);
+    const root = document.createElement('html');
+    applyTheme(root, 'dark', 'pink');
+    expect(root.style.getPropertyValue('--logo-tile')).toBe('#be185d');
+    expect(decodeURIComponent(link.getAttribute('href') ?? '')).toContain('fill="#be185d"');
+    applyTheme(root, 'light', 'blue');
+    expect(decodeURIComponent(link.getAttribute('href') ?? '')).toContain('fill="#1d4ed8"');
+    link.remove();
+  });
 });

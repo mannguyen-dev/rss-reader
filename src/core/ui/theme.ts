@@ -2,6 +2,7 @@ import { computed, effect, signal } from '@preact/signals';
 import { prefs, type ThemeChoice } from '../prefs';
 import { THEMES, accentById, onAccent, type ResolvedTheme } from './tokens';
 import type { AccentId } from '../prefs';
+import { logoDataUrl } from './logo';
 
 const media = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
 const systemDark = signal(media?.matches ?? false);
@@ -32,11 +33,14 @@ export function applyTheme(root: HTMLElement, theme: ResolvedTheme, accentId: Ac
     '--danger': c.danger,
     '--danger-bg': c.dangerBg,
     '--accent': accent,
-    '--on-accent': onAccent(theme)
+    '--on-accent': onAccent(theme),
+    '--logo-tile': a.light
   };
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
   root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', c.surface);
+  // Favicon trên tab theo màu chủ đạo. Icon trên màn hình chính (manifest) là ảnh cố định, không đổi được lúc chạy.
+  document.querySelector('link[rel="icon"]')?.setAttribute('href', logoDataUrl(a.light));
 }
 
 export function startTheme(): void {
