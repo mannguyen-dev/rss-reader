@@ -307,6 +307,8 @@ export const en: Messages = {
   'settings.autoRefreshHint': 'Fetch new articles on every launch',
   'settings.keep': 'Keep read articles',
   'settings.keepHint': 'Saved articles are kept until you unsave them',
+  'settings.errorReports': 'Send error reports',
+  'settings.errorReportsHint': 'When the app hits an error, send anonymous technical details (no feed addresses or account info) so it can be fixed faster',
   'settings.keepDays': '{n} days',
   'settings.data': 'Data',
   'settings.exportOpml': 'Export OPML',

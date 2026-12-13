@@ -47,3 +47,9 @@
 ## Kiểm tra sau deploy (smoke)
 - `/api/health` của PocketBase 200; `/health` của proxy 200; trang chủ 200 có CSP + HSTS.
 - Đăng ký tài khoản thử → đồng bộ sang trình duyệt thứ hai → xoá tài khoản.
+
+## Theo dõi lỗi (Sentry)
+- App `rivo` trên Coolify (biến build): `VITE_SENTRY_DSN` (DSN của project Browser JavaScript). Tuỳ chọn source map: `SENTRY_AUTH_TOKEN` (secret, quyền `project:releases`), `SENTRY_ORG`, `SENTRY_PROJECT`.
+- Trong Sentry → Project Settings → Security & Privacy: bật "Prevent Storing of IP Addresses" (Chính sách quyền riêng tư cam kết điều này).
+- Release = `rivo@<version trong package.json>`; environment = production/preview theo tên miền.
+- Không đặt DSN thì không có gì được tải hay gửi.

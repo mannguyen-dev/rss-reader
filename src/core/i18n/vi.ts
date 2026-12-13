@@ -306,6 +306,8 @@ export const vi = {
   'settings.autoRefreshHint': 'Tải bài mới mỗi lần mở',
   'settings.keep': 'Giữ bài đã đọc',
   'settings.keepHint': 'Bài đã lưu được giữ cho tới khi bỏ lưu',
+  'settings.errorReports': 'Gửi báo cáo lỗi',
+  'settings.errorReportsHint': 'Khi app gặp lỗi, gửi thông tin kỹ thuật ẩn danh (không có địa chỉ nguồn tin hay tài khoản) để sửa lỗi nhanh hơn',
   'settings.keepDays': '{n} ngày',
   'settings.data': 'Dữ liệu',
   'settings.exportOpml': 'Xuất OPML',

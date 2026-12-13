@@ -60,6 +60,7 @@ const privacyVi: LegalDoc = {
             'YouTube (youtube-nocookie.com): chỉ khi bạn bấm phát video.',
             'Cloudflare: đứng trước máy chủ của Rivo (tên miền, HTTPS, chống tấn công), xử lý địa chỉ IP và thông tin kỹ thuật của yêu cầu.',
             'hnrss.org: nếu bạn thêm các mục Hacker News dùng dịch vụ này.',
+            'Sentry (sentry.io): khi app gặp lỗi, gửi thông tin kỹ thuật để sửa lỗi — loại lỗi, dòng mã, trình duyệt, hệ điều hành, trang trong app (không có query). Địa chỉ nguồn tin, nội dung bài, email và tài khoản bị loại bỏ trước khi gửi; Sentry được cấu hình không lưu địa chỉ IP. Tắt được trong Cài đặt → Dữ liệu → Gửi báo cáo lỗi.',
             'Google: chỉ khi bạn chọn đăng nhập bằng Google (nếu tính năng được bật).'
           ]
         }
@@ -145,6 +146,7 @@ const privacyEn: LegalDoc = {
             'YouTube (youtube-nocookie.com): only when you press play on a video.',
             'Cloudflare: sits in front of Rivo’s servers (domain, HTTPS, attack protection) and processes IP addresses and technical request data.',
             'hnrss.org: if you add Hacker News sections served by it.',
+            'Sentry (sentry.io): when the app hits an error, it sends technical details so the bug can be fixed — error type, code line, browser, operating system, app page (without query). Feed addresses, article content, email and account details are removed before sending, and Sentry is set not to store IP addresses. You can turn this off in Settings → Data → Send error reports.',
             'Google: only if you choose to sign in with Google (when that option is enabled).'
           ]
         }

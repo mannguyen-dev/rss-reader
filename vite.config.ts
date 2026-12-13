@@ -2,12 +2,17 @@
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { sentryVitePlugin } from '@sentry/vite-plugin';
 import pkg from './package.json' with { type: 'json' };
 // Cùng bộ header với nginx (deploy/nginx.conf) để e2e chạy dưới đúng CSP production.
 import securityHeaders from './security-headers.json' with { type: 'json' };
 
+// Source map chỉ tạo khi có token Sentry lúc build: upload lên Sentry rồi xoá khỏi dist (không phục vụ công khai).
+const sentryUpload = !!(process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT);
+
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  define: { __APP_VERSION__: JSON.stringify(pkg.version), __SENTRY_DEBUG__: false },
+  build: { sourcemap: sentryUpload ? 'hidden' : false },
   plugins: [
     preact(),
     VitePWA({
@@ -38,7 +43,17 @@ export default defineConfig({
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true
       }
-    })
+    }),
+    sentryUpload &&
+      sentryVitePlugin({
+        org: process.env.SENTRY_ORG,
+        project: process.env.SENTRY_PROJECT,
+        authToken: process.env.SENTRY_AUTH_TOKEN,
+        url: process.env.SENTRY_URL,
+        telemetry: false,
+        release: { name: `rivo@${pkg.version}` },
+        sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] }
+      })
   ],
   preview: {
     headers: securityHeaders,

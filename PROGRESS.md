@@ -67,6 +67,7 @@ Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Theo dõi lỗi bằng Sentry (ADR-018): tải lười ~29 KB gzip khi có `VITE_SENTRY_DSN`, lọc URL/query/người dùng, tắt được trong Cài đặt, source map tuỳ chọn; thêm vào Chính sách quyền riêng tư. Chờ DSN.
 - 2026-12-13 — Backup R2 chạy trên production: S3 bật (bucket rivo-backups, region auto), lịch 03:17 UTC giữ 7 bản, bản thử test.zip (~346 KB) có trên R2.
 - 2026-12-13 — Backup PocketBase lên Cloudflare R2: hook `backups.pb.js` bật S3 từ env `BACKUP_S3_*` (khoá chỉ ở Coolify), test với S3 giả (cấu hình + upload thật + từ chối thiếu biến/http). Chờ người dùng tạo bucket + token R2.
 - 2026-12-13 — Trang Chính sách quyền riêng tư & Điều khoản sử dụng (`/privacy`, `/terms`, vi/en), link ở Chào mừng/Đăng nhập/Cài đặt, dòng đồng ý khi đăng ký; e2e legal.spec. Nội dung cần người dùng soát lại (không phải tư vấn pháp lý).

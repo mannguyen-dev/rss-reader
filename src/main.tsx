@@ -5,10 +5,12 @@ import { startTheme } from './core/ui/theme';
 import { boot } from './app/boot';
 import { startUpdates } from './core/pwa/update';
 import { startInstall } from './features/install/install';
+import { startMonitoring } from './core/monitoring';
 import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/source-serif-4/wght.css';
 import './core/ui/global.css';
 
+startMonitoring();
 startTheme();
 startInstall();
 render(<App />, document.getElementById('app') as HTMLElement);

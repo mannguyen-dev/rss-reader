@@ -16,6 +16,7 @@ import { ShortcutsList } from '../../app/shortcuts';
 import { Switch } from '../../core/ui/parts';
 import { LegalLinks } from '../legal/LegalPage';
 import { syncShort } from '../account/status';
+import { errorReportsOn, monitoringAvailable, setErrorReports } from '../../core/monitoring';
 
 const THEME_KEYS: readonly ThemeChoice[] = ['light', 'sepia', 'dark', 'auto'];
 const READER_THEMES: readonly ReaderTheme[] = ['auto', 'light', 'sepia', 'dark'];
@@ -177,6 +178,9 @@ export function SettingsPage() {
 
         <h2 class="section-title">{t('settings.data')}</h2>
         <section class="card stack">
+          {monitoringAvailable && (
+            <Switch label={t('settings.errorReports')} hint={t('settings.errorReportsHint')} on={errorReportsOn.value} onChange={setErrorReports} />
+          )}
           {canInstall.value && (
             <button type="button" class="switch-row" onClick={() => (offerOpen.value = true)}>
               <span class="choice-text">

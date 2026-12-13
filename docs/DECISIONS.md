@@ -2,6 +2,11 @@
 
 <!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
 
+## ADR-018 — Theo dõi lỗi bằng Sentry (`@sentry/browser` 11.27.0, `@sentry/vite-plugin` 11.27.0)  (2026-12-13)
+- Bối cảnh: production cần biết khi app lỗi trên máy người dùng; tự viết client gửi envelope Sentry dễ sai và khó bảo trì.
+- Quyết định: chỉ bật khi có `VITE_SENTRY_DSN` lúc build; SDK tải lười, chỉ import `init` + `breadcrumbsIntegration` (~29 KB gzip, không vào bundle chính). Không tracing, không replay, `dataCollection` tắt user/cookie/header/body/query; bỏ breadcrumb fetch/xhr/console; `beforeSend` thay URL bằng tên miền, bỏ query trang app. Người dùng tắt được trong Cài đặt → Dữ liệu (riêng từng máy). Source map chỉ tạo khi có `SENTRY_AUTH_TOKEN` + `SENTRY_ORG` + `SENTRY_PROJECT` lúc build, upload rồi xoá khỏi `dist`. Chưa gắn Sentry cho proxy và PocketBase (lỗi ở đó xem log Coolify).
+- Hệ quả: thêm Sentry vào danh sách bên thứ ba trong Chính sách quyền riêng tư; project Sentry phải bật "Prevent Storing of IP Addresses".
+
 ## ADR-017 — Tải toàn bài bằng `@mozilla/readability` 0.6.0 trên máy người dùng  (2026-12-13)
 - Bối cảnh: nhiều báo (Tuổi Trẻ…) chỉ gửi tóm tắt trong RSS; người dùng muốn đọc toàn bài trong app và offline.
 - Quyết định: tải trang gốc qua proxy sẵn có, tách nội dung bằng Readability (thư viện chế độ đọc của Firefox, Apache-2.0, chunk tải lười ~11 KB gzip), ưu tiên thân bài `itemprop="articleBody"` (schema.org) nếu trang có, tự đổi URL tương đối thành tuyệt đối, rồi DOMPurify trước khi lưu và khi hiển thị. Toàn bài chỉ lưu trên máy; tuỳ chọn theo nguồn (`fullText`: khi mở / tải trước trên Wi-Fi, tối đa 20 bài mỗi lần làm mới) được đồng bộ. Fetcher giải mã theo charset của trang.
