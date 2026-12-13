@@ -3,6 +3,7 @@ import { useLocation } from 'preact-iso';
 import { t, type MessageKey } from '../../core/i18n';
 import { Icon, Logo } from '../../core/ui/Icon';
 import { loadPb } from './client';
+import { LegalLinks } from '../legal/LegalPage';
 import { account, accountEnabled, authError, googleAvailable, login, loginGoogle, register, type AuthErrorCode } from './store';
 
 type Mode = 'login' | 'register';
@@ -121,6 +122,15 @@ export function LoginPage() {
               <button type="submit" class="btn btn-primary btn-block" disabled={busy} aria-busy={busy}>
                 {busy ? t('auth.busy') : t(register_ ? 'auth.create' : 'auth.login')}
               </button>
+              {register_ && (
+                <p class="choice-meta legal-consent">
+                  {t('legal.consentBefore')}
+                  <a href="/terms">{t('legal.terms')}</a>
+                  {t('legal.consentAnd')}
+                  <a href="/privacy">{t('legal.privacy')}</a>
+                  {t('legal.consentAfter')}
+                </p>
+              )}
             </form>
           </>
         )}
@@ -128,6 +138,7 @@ export function LoginPage() {
       <footer class="welcome-foot auth-foot">
         <a class="btn btn-link" href="/">{t('auth.skip')}</a>
         <span class="choice-meta">{t('auth.skipHint')}</span>
+        <LegalLinks />
       </footer>
     </div>
   );

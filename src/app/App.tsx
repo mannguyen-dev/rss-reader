@@ -10,6 +10,7 @@ import { WelcomePage } from '../features/onboarding/WelcomePage';
 import { ReaderPage } from '../features/reader/ReaderPage';
 import { SavedPage } from '../features/saved/SavedPage';
 import { SearchPage } from '../features/search/SearchPage';
+import { PrivacyPage, TermsPage } from '../features/legal/LegalPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 // Màn tài khoản ít dùng: tách chunk riêng.
 const AccountPage = lazy(() => import('../features/account/AccountPage').then((m) => m.AccountPage));
@@ -33,6 +34,8 @@ export function App() {
           <Route path="/settings" component={SettingsPage} />
           <Route path="/login" component={LoginPage} />
           <Route path="/account" component={AccountPage} />
+          <Route path="/privacy" component={PrivacyPage} />
+          <Route path="/terms" component={TermsPage} />
           <Route default component={NotFound} />
         </Router>
       </AppShell>

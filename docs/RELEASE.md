@@ -20,7 +20,7 @@ Lần chạy gần nhất: 2026-12-13 (Phase 5 xong, chờ G3). `[x]` = đạt, 
 
 ## Nội dung & pháp lý
 - [ ] Title, meta description, favicon, Open Graph image — có title, description, favicon, robots.txt; chưa có ảnh OG
-- [ ] Privacy policy / Terms (nếu có dữ liệu người dùng) — cần vì có tài khoản
+- [x] Privacy policy / Terms — `/privacy`, `/terms` (vi/en), link ở Chào mừng, Đăng nhập, Cài đặt; liên hệ qua `VITE_CONTACT_EMAIL` hoặc GitHub Issues
 - [x] Analytics tôn trọng quyền riêng tư — không cookie theo dõi; Cloudflare Web Analytics đã tắt (script vẫn được CSP cho phép nếu bật lại)
 
 ## Phát hành

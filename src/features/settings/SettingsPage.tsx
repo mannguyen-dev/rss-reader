@@ -14,6 +14,7 @@ import { resolvedTheme } from '../../core/ui/theme';
 import { account, accountEnabled } from '../account/store';
 import { ShortcutsList } from '../../app/shortcuts';
 import { Switch } from '../../core/ui/parts';
+import { LegalLinks } from '../legal/LegalPage';
 import { syncShort } from '../account/status';
 
 const THEME_KEYS: readonly ThemeChoice[] = ['light', 'sepia', 'dark', 'auto'];
@@ -198,7 +199,7 @@ export function SettingsPage() {
         </section>
         <p class="hint">
           {used !== undefined && `${t('settings.used', { size: formatBytes(used) })} · `}
-          {t('settings.version', { version: __APP_VERSION__ })}
+          {t('settings.version', { version: __APP_VERSION__ })} · <LegalLinks />
         </p>
       </div>
     </>

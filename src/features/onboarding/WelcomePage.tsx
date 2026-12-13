@@ -7,6 +7,7 @@ import { showToast } from '../../core/ui/toast';
 import { OpmlFileButton } from '../feeds/FeedsPage';
 import { addChosen, addFromInput, refreshAllFeeds, setOnboarded } from '../feeds/store';
 import { addResultError, FeedAvatar } from '../feeds/parts';
+import { LegalLinks } from '../legal/LegalPage';
 import { SUGGESTIONS, type SuggestionCat } from './suggestions';
 
 const CATS: SuggestionCat[] = ['tech', 'news', 'design', 'media'];
@@ -135,6 +136,7 @@ export function WelcomePage() {
         <button type="button" class="btn btn-link" onClick={() => { void refreshAllFeeds(); void start(); }}>
           {t('welcome.skip')}
         </button>
+        <LegalLinks />
       </footer>
     </div>
   );

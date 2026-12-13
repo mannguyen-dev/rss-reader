@@ -67,6 +67,7 @@ Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Trang Chính sách quyền riêng tư & Điều khoản sử dụng (`/privacy`, `/terms`, vi/en), link ở Chào mừng/Đăng nhập/Cài đặt, dòng đồng ý khi đăng ký; e2e legal.spec. Nội dung cần người dùng soát lại (không phải tư vấn pháp lý).
 - 2026-12-13 — G3 duyệt. Phát hành v1.0.0: tạo 3 app production trên Coolify (rivo → rivo.mndev.io, rivo-proxy → rivo-fetch.mndev.io, rivo-pb → rivo-api.mndev.io, volume riêng), secret PB sinh ngẫu nhiên chỉ ở Coolify; CHANGELOG, tag v1.0.0.
 - 2026-12-13 — Ẩn nguồn khỏi dòng chung (trường `muted` đồng bộ, migration PB chỉ thêm trường): bật/tắt bằng nút mắt ở đầu dòng tin của nguồn, công tắc trong tuỳ chọn nguồn, hoàn tác trên thông báo. Nguồn ẩn không góp bài/số chưa đọc vào Tất cả, Chưa đọc, Media, MXH, thư mục; dòng riêng vẫn đọc được (có dải báo + Hiện lại); Đã lưu và Tìm kiếm vẫn có.
 - 2026-12-13 — Phím tắt: 1–5 dòng tin, g f/g s/g a, / tìm kiếm, ? bảng phím tắt (cũng có trong Cài đặt), n/u/Space cuộn bài, p phát/tạm dừng video-podcast; cột danh sách desktop cuộn theo bài khi j/k.

@@ -15,3 +15,8 @@ export const PROXY_URL = httpsUrl(import.meta.env.VITE_PROXY_URL);
 
 /** PocketBase (S11). Không đặt thì app chỉ chạy trên máy, ẩn đăng nhập. */
 export const PB_URL = httpsUrl(import.meta.env.VITE_PB_URL);
+
+/** Email liên hệ hiện trong trang Quyền riêng tư / Điều khoản. Không đặt thì dẫn tới trang báo lỗi GitHub. */
+const rawContact = import.meta.env.VITE_CONTACT_EMAIL?.trim();
+export const CONTACT_EMAIL = rawContact && /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(rawContact) ? rawContact : undefined;
+export const ISSUES_URL = 'https://github.com/mannguyen-dev/rss-reader/issues';
