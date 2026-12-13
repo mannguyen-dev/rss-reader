@@ -11,7 +11,8 @@ export default defineConfig({
   plugins: [
     preact(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // Không tự tải lại khi có bản mới (đang đọc dở): hiện nút Cập nhật (src/core/pwa/update.ts).
+      registerType: 'prompt',
       injectRegister: false,
       includeAssets: ['icons/favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {

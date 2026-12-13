@@ -64,6 +64,7 @@ Phase 5 — Harden xong · chờ G3 (duyệt Release)
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Cập nhật PWA: không tự tải lại nữa, hiện "Đã có bản mới · Cập nhật"; app tự hỏi bản mới khi mở lại từ nền (cách nhau ≥ 1 phút) và mỗi 60 phút. Kiểm tra trên trình duyệt thật với 2 bản build.
 - 2026-12-13 — Sửa lỗi đồng bộ "Server từ chối" trên máy thật: rate limit mặc định của PocketBase (`*:create` 20/5 giây) tính từng bản ghi trong lô → lô 50 bị 429 ở bản ghi 21. Thêm rule riêng cho collection đồng bộ (người đã đăng nhập, 600/10 giây, create + update); client nhận 429 trong lô, engine chờ 1→16 giây rồi gửi lại. E2E tắt rate limit nên không bắt được; đã thêm test trên PocketBase thật bật rate limit.
 - 2026-12-13 — Phase 5 Harden: HSTS 3 dịch vụ, IP thật sau Cloudflare, backup PB hằng ngày + thử restore, sandbox iframe, test XSS mở rộng, Dependabot, sửa a11y/responsive theo Lighthouse. 187 unit + 35 proxy + 12 quyền PB + 48 e2e xanh.
 - 2026-12-13 — Bước 3.5: S11 PocketBase (schema, rule, Docker, 10 test quyền, deploy rivo-pb.mndev.io), S12 đăng nhập/gộp/màn Tài khoản, S13 engine đồng bộ. 176 unit + 34 proxy + 10 quyền PB + 48 e2e xanh (có e2e đồng bộ 3 máy). Còn: bật Google (cần OAuth client), backup volume PB, rate limit sau Cloudflare (IP).

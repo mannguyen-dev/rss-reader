@@ -45,6 +45,8 @@ export const vi = {
   'accent.graphite': 'Than chì',
   'pwa.offlineReady': 'Rivo đã sẵn sàng dùng offline',
   'pwa.updated': 'Đã cập nhật phiên bản mới',
+  'update.ready': 'Đã có bản mới của Rivo',
+  'update.apply': 'Cập nhật',
   'common.back': 'Quay lại',
   'common.close': 'Đóng',
   'common.cancel': 'Huỷ',

@@ -46,6 +46,8 @@ export const en: Messages = {
   'accent.graphite': 'Graphite',
   'pwa.offlineReady': 'Rivo is ready to work offline',
   'pwa.updated': 'Updated to the latest version',
+  'update.ready': 'A new version of Rivo is ready',
+  'update.apply': 'Update',
   'common.back': 'Back',
   'common.close': 'Close',
   'common.cancel': 'Cancel',
