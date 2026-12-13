@@ -81,9 +81,12 @@ function FullTextBox() {
   return (
     <div class="notice fulltext-box" role={st.phase === 'error' ? 'alert' : undefined}>
       <span>{st.phase === 'error' ? t(`reader.fullTextError.${st.error}`) : t('reader.summaryOnly')}</span>
-      <button type="button" class="btn btn-primary btn-small" onClick={() => void fetchFullText()}>
+      <button type="button" class="btn btn-primary btn-small" aria-keyshortcuts="t" onClick={() => void fetchFullText()}>
         <Icon name={st.phase === 'error' ? 'refresh' : 'download'} size={18} />
         {st.phase === 'error' ? t('common.retry') : t('reader.fullTextLoad')}
+        <kbd class="kbd-hint" aria-hidden="true">
+          T
+        </kbd>
       </button>
     </div>
   );
@@ -228,6 +231,8 @@ export function ReaderPage() {
       else if (e.key === 's') void onSave();
       else if (e.key === 'm') void onRead();
       else if (e.key === 'f' || e.key === 'F') toggleFocus();
+      // Chỉ khi màn đang hiện nút tải toàn bài (bài chỉ có tóm tắt, chưa đang tải).
+      else if ((e.key === 't' || e.key === 'T') && article && !article.fullHtml && needsFullText(article) && fullText.value.phase !== 'loading') void fetchFullText();
       else if (e.key === 'Escape' && focusMode.value) exitFocus();
       else if (e.key === 'o' && article?.url) window.open(article.url, '_blank', 'noopener,noreferrer');
       else return;

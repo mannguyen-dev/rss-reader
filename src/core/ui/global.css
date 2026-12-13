@@ -3258,3 +3258,21 @@ mark {
     transition: none;
   }
 }
+
+/* Gợi ý phím tắt trên nút: chỉ hiện với máy có chuột (thường có bàn phím). */
+.kbd-hint {
+  display: none;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  border-radius: 4px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  opacity: 0.8;
+}
+@media (hover: hover) and (pointer: fine) {
+  .kbd-hint {
+    display: inline-block;
+  }
+}

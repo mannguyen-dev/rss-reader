@@ -67,6 +67,7 @@ Phase 5 — Harden xong · chờ G3 (duyệt Release)
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Phím tắt T: tải toàn bài (hoặc thử lại khi lỗi) cho bài chỉ có tóm tắt; nút hiện gợi ý phím T trên máy có chuột.
 - 2026-12-13 — Đọc tập trung (desktop ≥1024 px): nút trên thanh màn đọc hoặc phím F; ẩn thanh bên, cột danh sách, thanh chân; cột bài 680 px, chữ lớn hơn một bậc; xin toàn màn hình nếu được; thanh công cụ trên tự ẩn sau 2 giây (rê chuột lên mép trên/bấm phím để hiện); thoát bằng Esc, F, nút "Thoát tập trung" hoặc khi rời màn đọc.
 - 2026-12-13 — Cài đặt › Giao diện: công tắc "Icon của nguồn tin" (mặc định bật; tắt thì dùng chữ cái đầu). Đồng bộ theo tuỳ chọn giao diện như các mục khác.
 - 2026-12-13 — Icon nguồn tin: tải ảnh thật (ảnh kênh trong feed, rồi favicon.ico của trang; chỉ https, bỏ ảnh quá dẹt), hỏng thì về chữ cái như cũ. Sửa test đồng bộ chờ cứng 1,5 s (chập chờn) sang chờ tới khi có kết quả.

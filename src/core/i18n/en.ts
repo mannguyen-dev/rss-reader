@@ -207,7 +207,7 @@ export const en: Messages = {
   'reader.minutes': '{n} min read',
   'reader.progress': '{p}% · about {m} min left',
   'reader.position': 'article {i}/{n}',
-  'reader.shortcuts': 'Shortcuts: j / k next/prev · s save · m mark · f focus',
+  'reader.shortcuts': 'Shortcuts: j / k next/prev · s save · m mark · t full text · f focus',
   'reader.focus': 'Focus reading',
   'reader.focusExit': 'Exit focus',
   'reader.notFound': 'Article not found',

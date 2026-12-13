@@ -46,7 +46,8 @@ test('nguồn chỉ có tóm tắt: bấm Tải toàn bài, nội dung sạch; l
 
   await openTin(p, 'Tin 1');
   await expect(article).toContainText('Tóm tắt tin 1.');
-  await p.getByRole('button', { name: 'Tải toàn bài' }).click();
+  await expect(p.getByRole('button', { name: 'Tải toàn bài' })).toHaveAttribute('aria-keyshortcuts', 't');
+  await p.keyboard.press('t');
   await expect(article).toContainText('Thân bài tin 1, đoạn 7');
   await expect(article).toContainText('Nội dung tải từ trang gốc');
   await expect(article).not.toContainText('PHÓNG VIÊN');
@@ -63,6 +64,9 @@ test('nguồn chỉ có tóm tắt: bấm Tải toàn bài, nội dung sạch; l
   await p.getByRole('button', { name: 'Tải toàn bài' }).click();
   await expect(p.getByRole('alert')).toContainText('Không tải được trang gốc');
   await expect(p.getByRole('button', { name: 'Thử lại' })).toBeVisible();
+  // Phím tắt t: thử lại khi lỗi (vẫn lỗi vì trang gốc hỏng), không đụng gì khi bài đã có toàn văn.
+  await p.keyboard.press('t');
+  await expect(p.getByRole('alert')).toContainText('Không tải được trang gốc');
 
   // Bật "Tự tải khi mở bài" cho nguồn.
   await p.goto('/feeds');
