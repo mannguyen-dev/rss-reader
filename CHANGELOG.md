@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.4 — 2026-12-13
+
+- Đổi: phím n / u trong màn đọc cuộn từng bước như phím ↓ / ↑ (giữ phím thì cuộn liên tục) thay vì cả trang. Space / Shift+Space vẫn cuộn một trang. Bảng phím tắt ghi riêng hai loại cuộn.
+- CI: không chạy hai lượt cho cùng một commit trên nhánh có PR.
+
 ## v1.0.3 — 2026-12-13
 
 - Sửa: ảnh bìa và ảnh thu nhỏ của một số nguồn (vd. vneconomy.vn) hiện khung đen có dấu "?". Máy chủ ảnh từ chối kích thước ảnh mà feed ghi; app giờ thử lại bằng ảnh gốc, vẫn hỏng thì ẩn hẳn.
