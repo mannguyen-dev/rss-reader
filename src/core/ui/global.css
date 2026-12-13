@@ -28,6 +28,10 @@
 *::after {
   box-sizing: border-box;
 }
+/* `hidden` phải thắng mọi `display` của class (vd. ảnh hỏng có class đặt display: block). */
+[hidden] {
+  display: none !important;
+}
 html,
 body {
   margin: 0;

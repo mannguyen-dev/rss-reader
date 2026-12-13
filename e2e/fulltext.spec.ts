@@ -78,3 +78,41 @@ test('nguồn chỉ có tóm tắt: bấm Tải toàn bài, nội dung sạch; l
   await expect(article).toContainText('Thân bài tin 2, đoạn 7');
   await expect(p.getByRole('button', { name: 'Tải toàn bài' })).toHaveCount(0);
 });
+
+// Như vneconomy.vn: media:thumbnail có kích thước bị máy chủ ảnh từ chối (403), ảnh gốc thì tải được.
+test('ảnh bìa bị từ chối kích thước: dùng ảnh gốc; ảnh hỏng hẳn thì ẩn; toàn bài có ảnh thì không lặp ảnh bìa', async ({ page: p }) => {
+  const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+  const item = (i: number, thumb: string) => `<item><title>Ảnh ${i}</title><link>https://img.example.com/bai-${i}.htm</link><guid>a-${i}</guid>
+<pubDate>${new Date(Date.now() - i * 3_600_000).toUTCString()}</pubDate><description>Tóm tắt ảnh ${i}.</description>
+<media:thumbnail url="${thumb}" width="300" height="168"/></item>`;
+  const rss = `<?xml version="1.0"?><rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>Báo Ảnh</title>
+<link>https://img.example.com/</link>${item(1, 'https://img.example.com/a1.jpg?w=300&amp;h=168&amp;mode=crop')}${item(2, 'https://img.example.com/mat.jpg')}</channel></rss>`;
+  const html = `<!doctype html><html><head><meta charset="utf-8"><title>Ảnh 1</title></head><body><div itemprop="articleBody">${para(1, 0, 4)}
+<figure><img src="/a1.jpg?w=1200" alt="Ảnh"></figure>${para(1, 4, 8)}</div></body></html>`;
+  await p.route('https://img.example.com/**', (r) => {
+    const u = new URL(r.request().url());
+    const cors = { 'access-control-allow-origin': '*' };
+    if (u.pathname === '/rss') return r.fulfill({ body: rss, contentType: 'application/rss+xml', headers: cors });
+    if (u.pathname === '/bai-1.htm') return r.fulfill({ body: html, contentType: 'text/html; charset=utf-8', headers: cors });
+    if (u.pathname === '/a1.jpg' && u.searchParams.get('mode') !== 'crop') return r.fulfill({ body: GIF, contentType: 'image/gif' });
+    return r.fulfill({ status: 403, body: 'Thumb size is not allow :)', contentType: 'text/plain' });
+  });
+  await p.goto('/welcome');
+  await p.getByRole('button', { name: 'Bỏ qua, tự thêm sau' }).click();
+  await p.goto('/feeds/add');
+  await p.getByLabel('URL trang web hoặc URL RSS').fill('https://img.example.com/rss');
+  await p.getByRole('button', { name: 'Tìm' }).click();
+  await expect(p).toHaveURL(/\/feeds$/);
+
+  await openTin(p, 'Ảnh 1');
+  const hero = p.locator('.reader-hero');
+  await expect(hero).toHaveAttribute('src', 'https://img.example.com/a1.jpg');
+  await expect(hero).toBeVisible();
+  expect(await hero.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1);
+  await p.keyboard.press('t');
+  await expect(p.locator('.reader-article')).toContainText('Thân bài tin 1, đoạn 7');
+  await expect(hero).toHaveCount(0);
+
+  await openTin(p, 'Ảnh 2');
+  await expect(p.locator('.reader-hero')).toBeHidden();
+});
