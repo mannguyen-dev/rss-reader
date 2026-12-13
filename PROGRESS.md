@@ -67,6 +67,7 @@ Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Chỉ nhận traffic từ Cloudflare: 6 app Rivo có middleware Traefik `ipAllowList` dải IP Cloudflare (`scripts/cf-allowlist.py`). Đã kiểm: middleware chặn được (thử dải 127.0.0.1 → 403 qua Cloudflare), dải thật → 200; production app/proxy/PB/Google OAuth OK sau restart; nhãn giữ nguyên sau deploy.
 - 2026-12-13 — Sentry chạy trên production: source map upload lúc build, lỗi thử được nhận (200 + event id), file .map không phục vụ công khai (404). Plugin dùng `sourcemaps.delete` thay tuỳ chọn cũ.
 - 2026-12-13 — Theo dõi lỗi bằng Sentry (ADR-018): tải lười ~29 KB gzip khi có `VITE_SENTRY_DSN`, lọc URL/query/người dùng, tắt được trong Cài đặt, source map tuỳ chọn; thêm vào Chính sách quyền riêng tư. Chờ DSN.
 - 2026-12-13 — Backup R2 chạy trên production: S3 bật (bucket rivo-backups, region auto), lịch 03:17 UTC giữ 7 bản, bản thử test.zip (~346 KB) có trên R2.
@@ -113,7 +114,7 @@ G3 (chờ duyệt): chốt các việc Phase 6 (domain, OAuth Google, backup S3,
 - Domain production: rivo.mndev.io (app), rivo-fetch.mndev.io (proxy), rivo-api.mndev.io (PocketBase).
 - Đồng bộ: đăng xuất máy khác là đăng xuất mềm (JWT còn hạn vẫn dùng được tới khi hết hạn); lần gộp đầu gửi toàn bộ trạng thái bài (nhiều lô 50).
 - Google đăng nhập chưa bật trên preview: cần OAuth client Google (redirect `https://rivo-pb.mndev.io/api/oauth2-redirect`) + `GOOGLE_CLIENT_ID/SECRET` trong env Coolify của `rivo-pb-preview`.
-- Rate limit dựa vào `CF-Connecting-IP`: nếu máy chủ nhận traffic không qua Cloudflare thì header này giả được → khoá firewall theo dải IP Cloudflare (Release).
+- Rate limit dựa vào `CF-Connecting-IP`: app chỉ nhận traffic từ dải IP Cloudflare (Traefik ipAllowList); Cloudflare đổi dải IP thì chạy lại `scripts/cf-allowlist.py`.
 - Backup PocketBase hằng ngày lên Cloudflare R2 (bucket `rivo-backups`).
 - `pnpm audit`: 7 lỗi moderate ở công cụ build (workbox-build, preset-vite), không vào bundle; chờ bản cập nhật upstream.
 - Ghi IndexedDB là lạc quan: tải lại trang ngay sau khi bấm (trong vài ms) có thể mất thao tác đó.

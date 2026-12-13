@@ -16,7 +16,7 @@
 ## ADR-016 — Harden: IP thật sau Cloudflare, HSTS, backup PocketBase tự động  (2026-12-13)
 - Bối cảnh: mọi dịch vụ đứng sau Cloudflare + Traefik; rate limit theo X-Forwarded-For gộp người dùng theo IP edge, proxy lấy mục đầu XFF (client tự đặt được).
 - Quyết định: proxy và PocketBase lấy IP từ `CF-Connecting-IP`, không có thì mục cuối XFF. Thêm HSTS (1 năm) cho cả 3 dịch vụ. PocketBase backup hằng ngày, giữ 7 bản (migration `1765670400_harden.js`).
-- Hệ quả: nếu origin nhận traffic không qua Cloudflare thì header có thể bị giả để né rate limit → khoá firewall theo dải IP Cloudflare (OPERATIONS.md). Backup cùng volume cho tới khi cấu hình S3.
+- Hệ quả: nếu origin nhận traffic không qua Cloudflare thì header có thể bị giả để né rate limit → đã khoá bằng Traefik `ipAllowList` dải IP Cloudflare cho từng app Rivo (`scripts/cf-allowlist.py`, OPERATIONS.md) thay vì firewall máy chủ (không đụng Coolify/app khác trên cùng server). Backup cùng volume cho tới khi cấu hình S3.
 
 ## ADR-015 — SDK `pocketbase` 0.29 tải lười; đồng bộ id cố định + bản sửa sau thắng  (2026-12-13)
 - Bối cảnh: cần đăng nhập email/Google, đẩy/kéo/realtime với PocketBase; app phải chạy đủ khi không đăng nhập.

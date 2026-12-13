@@ -42,7 +42,10 @@
 
 ## Rate limit & IP
 - Cloudflare → Traefik → dịch vụ. Proxy và PocketBase lấy IP người dùng từ `CF-Connecting-IP`, không có thì mục cuối `X-Forwarded-For`.
-- Giả định: máy chủ chỉ nhận traffic qua Cloudflare (nếu origin mở trực tiếp, ai đó có thể đặt `CF-Connecting-IP` để né rate limit; không ảnh hưởng phân quyền). Nên khoá firewall cổng 80/443 chỉ cho dải IP Cloudflare.
+- Giả định: máy chủ chỉ nhận traffic qua Cloudflare (nếu origin mở trực tiếp, ai đó có thể đặt `CF-Connecting-IP` để né rate limit; không ảnh hưởng phân quyền). Đã khoá (2026-12-13): 6 app Rivo (3 production + 3 preview) có middleware Traefik `cf-only-<uuid>` (`ipAllowList` = dải IP Cloudflare) trên mọi router; gọi thẳng IP server với Host Rivo → 403. Không ảnh hưởng Coolify và app khác.
+  - Cập nhật khi Cloudflare đổi dải IP hoặc sau khi đổi domain app: `COOLIFY_TOKEN=… python3 scripts/cf-allowlist.py <uuid…>` rồi restart app.
+  - App đã tắt "Readonly labels" trong Coolify (để nhãn không bị ghi đè): đổi domain trong Coolify sẽ **không** tự cập nhật nhãn → bật lại Readonly, lưu, rồi chạy lại script.
+  - Thêm (tuỳ chọn, ở nhà cung cấp VPS): firewall chặn mọi cổng trừ 22 (chỉ IP của bạn), 80/443.
 
 ## Kiểm tra sau deploy (smoke)
 - `/api/health` của PocketBase 200; `/health` của proxy 200; trang chủ 200 có CSP + HSTS.

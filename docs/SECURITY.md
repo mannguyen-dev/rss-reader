@@ -31,7 +31,7 @@ Lần chạy gần nhất: 2026-12-13 (Phase 5). `[x]` = đạt, `[ ]` = còn vi
 
 ## Dữ liệu người dùng
 - [x] Chỉ thu thập dữ liệu cần thiết; có cách xoá tài khoản/dữ liệu — email, tên hiển thị, dữ liệu đọc; Xoá tài khoản ở màn Tài khoản
-- [ ] Backup DB tự động và đã thử restore 1 lần — tự động hằng ngày + đã thử restore cục bộ; **còn thiếu bản ngoài máy chủ (S3)**
+- [x] Backup DB tự động và đã thử restore 1 lần — hằng ngày lên Cloudflare R2 (giữ 7 bản), đã thử restore cục bộ
 
 ## Riêng cho Rivo
 - [x] Mọi HTML từ feed qua DOMPurify trước khi lưu và trước khi hiển thị; test payload XSS (script, onerror, `javascript:`, SVG, data:, mXSS, srcdoc, base/meta…)
@@ -44,4 +44,4 @@ Lần chạy gần nhất: 2026-12-13 (Phase 5). `[x]` = đạt, `[ ]` = còn vi
 - [x] Xoá tài khoản xoá toàn bộ bản ghi của người dùng (cascade, có test)
 
 ## Giả định cần giữ
-- Máy chủ chỉ nhận traffic qua Cloudflare (khoá firewall theo dải IP Cloudflare), nếu không `CF-Connecting-IP` có thể bị giả để né rate limit.
+- [x] App Rivo chỉ nhận traffic qua Cloudflare (Traefik `ipAllowList` dải IP Cloudflare, `scripts/cf-allowlist.py`), nên `CF-Connecting-IP` không giả được.

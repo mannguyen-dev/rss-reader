@@ -8,7 +8,7 @@ Lần chạy gần nhất: 2026-12-13 (Phase 5 xong, chờ G3). `[x]` = đạt, 
 - [x] Lighthouse: Performance ≥ 90, Accessibility ≥ 90, Best Practices ≥ 90 — 99–100 ở mọi màn đã đo (chào mừng, danh sách, đọc, đã lưu, tìm, thêm nguồn, cài đặt, đăng nhập)
 - [x] Responsive 360 / 768 / 1280px, dark mode, keyboard navigation — quét 13 route × 3 cỡ × sáng/tối không tràn ngang; mọi phần tử focus có viền
 - [x] Trạng thái loading / empty / error ở mọi màn hình
-- [ ] `docs/SECURITY.md` đã tick hết — backup ngoài máy chủ lên R2 đã chạy (2026-12-13)
+- [x] `docs/SECURITY.md` đã tick hết (2026-12-13)
 
 ## Hạ tầng
 - [x] Env vars production đã cấu hình trên nền tảng deploy — `rivo`, `rivo-proxy`, `rivo-pb` (xem `docs/OPERATIONS.md`)
