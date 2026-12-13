@@ -14,7 +14,7 @@ Local-first PWA: dữ liệu nằm trong IndexedDB trên máy, mạng chỉ dùn
 | Parse RSS/Atom/OPML | `DOMParser` có sẵn của trình duyệt (không thêm thư viện) | — |
 | i18n | Module tự viết (từ điển vi/en + signal), không thư viện | — |
 | CORS proxy | Node 22, một file, chỉ dùng thư viện chuẩn; Docker trên Coolify | node 22 LTS |
-| Tài khoản + đồng bộ | PocketBase trên Coolify; SDK `pocketbase` | sdk 0.29.x |
+| Tài khoản + đồng bộ | PocketBase trên Coolify (ADR-014); SDK `pocketbase` | server 0.43.1 · sdk 0.29.x |
 | Test | Vitest + happy-dom (+ fake-indexeddb từ S1); Playwright cho e2e trên bản build | vitest 5.1.x · playwright 1.66.x |
 | Lint | ESLint (flat config) + typescript-eslint | eslint 10.x |
 | Deploy | Frontend: Docker (build Node → nginx, `deploy/nginx.conf`); proxy + PocketBase cũng trên Coolify | nginx 1.27 |
@@ -59,7 +59,7 @@ src/
     ui/           design tokens, components dùng chung
   sw.ts           service worker
 proxy/            CORS proxy (server.mjs, Dockerfile, test)
-pocketbase/       pb_migrations/ (schema + API rules), Dockerfile
+pocketbase/       pb_migrations/ (schema + API rules), Dockerfile, test/ (test quyền với server thật)
 e2e/              Playwright
 ```
 
@@ -86,11 +86,11 @@ Index: `articles.by_feed_published [feedId, publishedAt]`, `articles.by_publishe
 | `folders` | owner → users, clientId, name, order, deleted | `owner = @request.auth.id` cho list/view/create/update/delete |
 | `feeds` | owner, clientId, url, title, folderClientId, deleted | như trên |
 | `item_states` | owner, articleId, read, saved, savedAt, hidden, position | như trên; unique (owner, articleId) |
-| `watermarks` | owner, feedClientId, readBefore | như trên |
+| `watermarks` | owner, feedClientId, readBefore, deleted | như trên; unique (owner, feedClientId) |
 | `settings` | owner, key, value | như trên; unique (owner, key) |
-| `devices` | owner, name, platform, lastSeen | như trên |
+| `devices` | owner, clientId, name, platform, lastSeen | như trên |
 
-Mọi bản ghi có `updated` (server) và `clientUpdatedAt`; xung đột: `clientUpdatedAt` lớn hơn thắng (last-write-wins). Xoá là soft delete (`deleted = true`) để các máy khác nhận được.
+Mọi bản ghi có `created`/`updated` (autodate của server, index (owner, updated) để kéo theo con trỏ) và `clientUpdatedAt`; create chỉ khi `@request.body.owner = @request.auth.id`, update cấm đổi owner (`@request.body.owner:changed = false`); xoá tài khoản xoá luôn dữ liệu (cascade). Server bật rate limit, batch API (≤ 50 lệnh/lô), không ghi IP vào log; xung đột: `clientUpdatedAt` lớn hơn thắng (last-write-wins). Xoá là soft delete (`deleted = true`) để các máy khác nhận được.
 
 ## Luồng chính
 - **Tải feed:** fetch trực tiếp với `cache: 'no-cache'` (trình duyệt tự gửi request có điều kiện từ HTTP cache; không tự thêm If-None-Match vì header đó gây preflight CORS) → nếu lỗi mạng/CORS thì gọi proxy và nhớ `viaProxy = true` cho lần sau → parse → sanitize → ghi `articles` (bỏ trùng theo id) → cập nhật trạng thái nguồn. Lỗi: thử lại giãn dần 1 → 24 giờ; lỗi 404/410 thì dò lại trang chủ để gợi ý URL mới.

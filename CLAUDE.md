@@ -30,6 +30,7 @@ Trả lời người dùng bằng tiếng Việt, ngắn gọn, ưu tiên bảng
 - Test: `pnpm test` · E2E: `pnpm test:e2e` (trong container cloud: `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm test:e2e`)
 - Build: `pnpm build` · Xem bản build: `pnpm preview`
 - Proxy (từ S3): `pnpm --dir proxy test` · `node proxy/server.mjs`
+- PocketBase (từ S11): `PB_BIN=<pocketbase> node --test pocketbase/test/rules.test.mjs` (build: `go install ganigeorgiev.com/pocketbase/pocketbase/examples/base@v0.43.1`)
 - Icon PWA: sửa `public/icons/favicon.svg` rồi `node scripts/gen-icons.mjs`
 
 ## Definition of Done (mọi task)

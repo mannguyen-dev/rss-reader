@@ -15,5 +15,10 @@ export default tseslint.config(
         { selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']", message: 'Chỉ dùng qua component SafeHtml (nội dung đã sanitize).' }
       ]
     }
+  },
+  {
+    // Migration chạy trong JSVM của PocketBase (goja), các hàm này do PocketBase cung cấp.
+    files: ['pocketbase/pb_migrations/**/*.js'],
+    languageOptions: { globals: { migrate: 'readonly', Collection: 'readonly', Record: 'readonly', $os: 'readonly', $app: 'readonly' } }
   }
 );

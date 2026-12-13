@@ -32,6 +32,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  pocketbase:
+    # Test API rules (chặn IDOR) trên PocketBase thật, build từ Go module proxy như Dockerfile.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - run: CGO_ENABLED=0 GOBIN=$RUNNER_TEMP/pb go install ganigeorgiev.com/pocketbase/pocketbase/examples/base@v$(grep -oP 'PB_VERSION=\K[0-9.]+' pocketbase/Dockerfile)
+      - run: PB_BIN=$RUNNER_TEMP/pb/base node --test pocketbase/test/rules.test.mjs
+
   e2e:
     runs-on: ubuntu-latest
     needs: check

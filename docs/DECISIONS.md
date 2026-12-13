@@ -2,6 +2,12 @@
 
 <!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
 
+## ADR-014 — PocketBase 0.43.1 build từ mã nguồn qua Go module proxy  (2026-12-13)
+- Bối cảnh: PocketBase đã chuyển khỏi GitHub; module mới là `ganigeorgiev.com/pocketbase/pocketbase` (theo pocketbase.io), file zip tải từ ganigeorgiev.com. Không có image Docker chính thức.
+- Quyết định: Dockerfile nhiều bước `go install …/examples/base@v0.43.1` (Go 1.27, CGO tắt) qua proxy.golang.org, checksum do sum.golang.org xác minh; image chạy alpine 3.25, user không phải root, `--dev=false`, `--automigrate=false`, CORS chỉ domain app (`PB_ORIGINS`), mã hoá cài đặt bằng `PB_ENCRYPTION_KEY`.
+- Lược đồ + API rules nằm trong `pocketbase/pb_migrations/` (JS migration); superuser đầu tiên lấy từ env Coolify. Test quyền chạy trên PocketBase thật trong CI (job `pocketbase`).
+- Hệ quả: build image lâu hơn (~1 phút); nâng cấp = đổi `PB_VERSION`. Volume `/pb/pb_data` cần backup.
+
 ## ADR-013 — Tự host font Inter + Source Serif 4 qua @fontsource-variable  (2026-12-12)
 - Bối cảnh: thiết kế dùng Inter (giao diện) và Source Serif 4 (nội dung bài). CSP `font-src 'self'` không cho tải Google Fonts, và app phải đọc được offline.
 - Quyết định: `@fontsource-variable/inter` 5.3 và `@fontsource-variable/source-serif-4` 5.3 (OFL-1.1). Font được Vite đóng gói cùng app; service worker chỉ precache bộ ký tự latin, latin-ext, vietnamese (~300 KB), bộ cyrillic/greek tải khi cần theo `unicode-range`.
