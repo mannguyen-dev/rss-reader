@@ -2110,6 +2110,11 @@ mark {
 .video-badge-lg {
   font-size: 12px;
 }
+.video-tools {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 16px 0;
+}
 .video-body,
 .audio-notes {
   padding: 16px 20px 32px;

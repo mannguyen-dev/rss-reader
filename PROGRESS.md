@@ -67,6 +67,7 @@ Phase 5 — Harden xong · chờ G3 (duyệt Release)
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-13 — Video YouTube: thêm nút "Mở trên YouTube" (kèm mốc thời gian) dưới trình phát, làm đường dự phòng khi YouTube chặn trình phát nhúng ("Sign in to confirm you’re not a bot", thường do VPN/IP bị gắn cờ; đăng nhập không có tác dụng với youtube-nocookie).
 - 2026-12-13 — Sửa: quay lại từ bài về danh sách thì danh sách cuộn theo vị trí của bài (mọi màn dùng chung khung `.content`). Nhớ vị trí cuộn theo từng đường dẫn; màn mới lên đầu. Thêm e2e.
 - 2026-12-13 — Màn Nguồn tin: bấm tên thư mục mở danh sách bài của thư mục (`/s/folder/:id`); nút mũi tên riêng để thu gọn/mở rộng.
 - 2026-12-13 — Bảng chọn dòng tin: chọn một mục là mở luôn (bỏ nút "Xem …").

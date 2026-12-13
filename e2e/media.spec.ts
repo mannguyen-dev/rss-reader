@@ -62,6 +62,8 @@ test('video YouTube: chỉ nhúng khi bấm phát, có chương, nhúng qua yout
   await page.getByRole('button', { name: /Tới 1:30 · Tạo manifest/ }).click();
   const frame = page.locator('.video-frame iframe');
   await expect(frame).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/abcdefghij1\?.*start=90/);
+  // Đường dự phòng khi YouTube chặn trình phát nhúng.
+  await expect(page.getByRole('link', { name: 'Mở trên YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abcdefghij1&t=90s');
   await expect(page.locator('.more-media').getByRole('link', { name: /Video 2/ })).toBeVisible();
 });
 

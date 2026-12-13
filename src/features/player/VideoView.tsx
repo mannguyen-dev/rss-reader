@@ -143,6 +143,16 @@ export function VideoView({ item, feed }: { item: StreamItem; feed?: Feed }) {
           />
         )}
       </div>
+      {media.youtubeId && (
+        // Đường dự phòng khi YouTube chặn trình phát nhúng (vd. bắt "xác nhận không phải bot" qua VPN):
+        // trên điện thoại link này mở app YouTube, đúng chỗ đang xem.
+        <div class="video-tools">
+          <a class="btn btn-outline btn-small" href={`https://www.youtube.com/watch?v=${encodeURIComponent(media.youtubeId)}${(start ?? pos.current) > 5 ? `&t=${Math.floor(start ?? pos.current)}s` : ''}`} target="_blank" rel="noopener noreferrer">
+            {t('media.openYoutube')}
+            <Icon name="external" size={16} />
+          </a>
+        </div>
+      )}
       <div class="video-body">
         <h1 class="reader-title">{a.title}</h1>
         <div class="reader-meta">
