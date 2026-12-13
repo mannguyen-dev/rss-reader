@@ -18,7 +18,7 @@ import { AudioView } from '../player/AudioView';
 import { VideoView } from '../player/VideoView';
 import { noteArticleRead } from '../install/install';
 import { ensureList, fetchFullText, fullText, neighbours, nextId, openArticle, readMinutes, reading, savePosition, setRead, toggleSaved } from './store';
-import { needsFullText } from '../../core/feed/fulltext';
+import { needsFullText, usableFullHtml } from '../../core/feed/fulltext';
 import { hideBroken } from '../../core/ui/img';
 import { MiniPlayer } from '../player/MiniPlayer';
 import { scrollPage, scrollRatio, scrollToRatio } from '../../core/ui/scroll';
@@ -252,7 +252,7 @@ export function ReaderPage() {
       else if (e.key === 't' || e.key === 'T') {
         // Đọc bài từ store (không từ closure) để phím bấm ngay khi bài vừa hiện vẫn đúng bài.
         const cur = reading.value?.article;
-        if (!cur || cur.id !== id || cur.fullHtml || !needsFullText(cur) || fullText.value.phase === 'loading') return;
+        if (!cur || cur.id !== id || usableFullHtml(cur) || !needsFullText(cur) || fullText.value.phase === 'loading') return;
         void fetchFullText();
       }
       else if (e.key === 'Escape' && focusMode.value) exitFocus();
@@ -269,6 +269,7 @@ export function ReaderPage() {
   const pct = Math.round(ratio * 100);
   const left = Math.max(0, Math.round(minutes * (1 - ratio)));
   const hasBody = !!article?.contentHtml && article.contentHtml.replace(/<[^>]+>/g, '').trim().length > (article.summary?.length ?? 0) * 0.8;
+  const full = article ? usableFullHtml(article) : undefined;
   const hero = article?.thumbUrl && !(article.contentHtml ?? '').includes('<img') ? article.thumbUrl : undefined;
 
   return (
@@ -346,16 +347,16 @@ export function ReaderPage() {
             {article.author && <p class="reader-author">{t('reader.by', { name: feed?.platform === 'reddit' ? (redditUser(article.author) ?? article.author) : article.author })}</p>}
             {hero && <img class="reader-hero" src={hero} alt="" referrerpolicy="no-referrer" onError={hideBroken} />}
             <div ref={bodyRef}>
-              {article.fullHtml ? (
-                <SafeHtml class="reader-body" html={article.fullHtml} {...(article.url ? { base: article.url } : {})} />
+              {full ? (
+                <SafeHtml class="reader-body" html={full} {...(article.url ? { base: article.url } : {})} />
               ) : hasBody ? (
                 <SafeHtml class="reader-body" html={article.contentHtml} {...(article.url ? { base: article.url } : {})} />
               ) : (
                 <div class="reader-body">{article.summary && <p>{article.summary}</p>}</div>
               )}
             </div>
-            {article.fullHtml && <p class="reader-fulltext-note">{t('reader.fullTextFrom')}</p>}
-            {!article.fullHtml && needsFullText(article) && <FullTextBox />}
+            {full && <p class="reader-fulltext-note">{t('reader.fullTextFrom')}</p>}
+            {!full && needsFullText(article) && <FullTextBox />}
             {feed?.platform === 'reddit' && article.url && redditCommentsFeed(article.url) && <RedditComments postUrl={article.url} />}
           </article>
         )}

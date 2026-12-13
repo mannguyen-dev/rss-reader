@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { useLocation, useRoute } from 'preact-iso';
 import { lang, t } from '../../core/i18n';
 import { relativeTime } from '../../core/i18n/format';
@@ -13,6 +13,7 @@ import {
   articlesVersion, feedById, feeds, folders, isOnboarded, lastRefreshAt, libraryReady, refreshAllFeeds, refreshing, setFeedMuted, stats
 } from '../feeds/store';
 import { ArticleCard } from './ArticleCard';
+import { selectedId, useListShortcuts } from './listKeys';
 import { StreamPicker } from './StreamPicker';
 import { hasMore, items, loadMore, loadStream, loading, markStreamRead } from './store';
 import { narrowPlatform, resolveStream, socialPlatforms, streamUnread, type StreamDef } from './streams';
@@ -117,6 +118,10 @@ export function ArticlesPage() {
   }, [defKey, filter, version, libraryReady.value]);
 
   const pull = usePullToRefresh(refreshNow);
+  const openArticle = useCallback((id: string) => route(`/a/${id}`), [route]);
+  const markAllRef = useRef<() => void>(() => undefined);
+  const markAllKey = useCallback(() => markAllRef.current(), []);
+  useListShortcuts(openArticle, markAllKey);
 
   // Quay về danh sách sau vài bài đã đọc: lúc phù hợp để mời cài app.
   useEffect(() => maybeOffer(), []);
@@ -135,6 +140,9 @@ export function ArticlesPage() {
     const n = unreadN;
     const undo = await markStreamRead(def);
     showToast(t('list.markedAll', { n }), { label: t('common.undo'), run: () => void undo() });
+  };
+  markAllRef.current = () => {
+    if (unreadN) void markAll();
   };
 
   return (
@@ -261,7 +269,7 @@ export function ArticlesPage() {
           ) : (
             <div class="article-list" aria-busy={loading.value}>
               {items.value.map((it) => (
-                <ArticleCard key={it.article.id} item={it} feed={feedById.value.get(it.article.feedId)} />
+                <ArticleCard key={it.article.id} item={it} feed={feedById.value.get(it.article.feedId)} selected={it.article.id === selectedId.value} />
               ))}
               {hasMore.value && (
                 <button type="button" class="btn btn-outline list-more" disabled={loading.value} onClick={() => void loadMore()}>

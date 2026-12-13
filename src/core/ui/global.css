@@ -3481,3 +3481,16 @@ mark {
   margin: 4px 0 0;
   text-align: center;
 }
+
+/* ---------- Phím tắt danh sách bài: bài đang chọn (j/k) ---------- */
+.article-list .card-wrap {
+  scroll-margin: 96px 0 88px;
+}
+.article-list .card-wrap.is-selected .a-card {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+/* Viền chọn đã đủ rõ: bỏ vòng focus chồng lên. */
+.article-list .card-wrap.is-selected .a-card:focus-visible {
+  outline: none;
+}
