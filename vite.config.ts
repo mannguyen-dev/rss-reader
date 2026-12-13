@@ -52,7 +52,7 @@ export default defineConfig({
         url: process.env.SENTRY_URL,
         telemetry: false,
         release: { name: `rivo@${pkg.version}` },
-        sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] }
+        sourcemaps: { delete: true }
       })
   ],
   preview: {
