@@ -67,6 +67,7 @@ Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-14 — Tắt staging (preview) để tiết kiệm RAM: stop rivo-preview, rivo-proxy-preview, rivo-pb-preview (giữ cấu hình + volume, bật lại được). Production kiểm tra lại: health 200 (app, proxy, PB), đăng nhập (mật khẩu + Google), thêm nguồn + tải toàn bài OK. Quy trình phát hành mới: PR vào `main` (CI) → `main` → `release` → deploy production → kiểm tra ngay. Chưa xoá app/volume (giai đoạn 2, chờ duyệt).
 - 2026-12-13 — Phát hành v1.0.4 lên production (release c361fca): deploy rivo; smoke test: phím n = ↓ = 40 px, bundle 1.0.4, health 200 (app, proxy, PB). CI của PR main → release đã ở trạng thái skipped.
 - 2026-12-13 — CI: PR có nguồn là `main` (vd. main → release) không chạy lại CI vì commit đã được kiểm tra khi push lên main (job bị bỏ qua, vẫn hiện trạng thái).
 - 2026-12-13 — Chuẩn bị v1.0.4: CHANGELOG + version (phím n / u cuộn như mũi tên, CI không chạy trùng).
