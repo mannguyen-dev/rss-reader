@@ -112,6 +112,43 @@ test('podcast: phát, tua, tốc độ, mini player khi rời màn, nhớ vị t
   await expect(mini).toBeHidden();
 });
 
+for (const width of [1440, 1000]) {
+  test(`trình phát nhỏ không đè nút điều hướng ở ${width}px`, async ({ page }) => {
+    test.skip(test.info().project.name !== 'desktop', 'Chỉ kiểm tra khổ tablet/desktop');
+    await page.setViewportSize({ width, height: 800 });
+    await setup(page, 'https://feeds.example.com/pod.xml', POD);
+    await page.locator('.card-wrap').first().locator('a.a-card').click();
+    const view = page.locator('.audio-view');
+    await view.getByRole('button', { name: 'Phát', exact: true }).click();
+    await expect(view.getByRole('button', { name: 'Tạm dừng', exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Quay lại danh sách' }).click();
+
+    const mini = page.getByRole('region', { name: 'Trình phát nhỏ' });
+    await expect(mini).toHaveCount(1);
+    await expect(mini).toContainText('Tập 43: Định giá');
+    const box = (await mini.boundingBox())!;
+    if (width >= 1200) {
+      // Desktop: thẻ "Đang phát" nằm trong sidebar, ngay trên dòng đồng bộ và các nút.
+      const side = (await page.locator('.sidebar').boundingBox())!;
+      const foot = (await page.locator('.side-foot').boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(side.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(side.x + side.width);
+      expect(box.y + box.height).toBeLessThanOrEqual(foot.y);
+      await expect(page.locator('.sidebar').getByRole('link', { name: 'Cài đặt' })).toBeVisible();
+      // Có nút tua ngay trên thẻ.
+      await mini.getByRole('button', { name: 'Tới 30 giây' }).click();
+      await expect(mini).toContainText(/0:3\d/);
+    } else {
+      // Tablet: trình phát nổi ở góc phải, không đè rail.
+      const rail = (await page.locator('.rail').boundingBox())!;
+      expect(box.x).toBeGreaterThan(rail.x + rail.width);
+      expect(Math.round(box.x + box.width)).toBeGreaterThan(width - 40);
+    }
+    await mini.getByRole('button', { name: 'Tắt trình phát' }).click();
+    await expect(mini).toHaveCount(0);
+  });
+}
+
 const LONG = `<?xml version="1.0"?><rss version="2.0"><channel><title>Blog Dài</title><link>https://long.example.com/</link>
 <item><title>Bài dài</title><link>https://long.example.com/1</link><guid>long-1</guid><pubDate>${new Date(Date.now() - 600_000).toUTCString()}</pubDate>
 <description>${Array.from({ length: 60 }, (_, k) => `&lt;p&gt;Đoạn ${k} của một bài rất dài để cuộn được trên mọi kích thước màn hình.&lt;/p&gt;`).join('')}</description></item>
