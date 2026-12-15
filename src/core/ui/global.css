@@ -9,19 +9,19 @@
   --tap: 44px;
   --tint: color-mix(in srgb, var(--accent) 12%, var(--surface));
   --tint-line: color-mix(in srgb, var(--accent) 30%, var(--surface));
-  /* Màu nhận diện nền tảng (nền ảnh đại diện, chữ trắng đủ tương phản ở mọi chủ đề). */
-  --p-reddit: #c2410c;
-  --p-youtube: #dc2626;
-  --p-mastodon: #4f46e5;
-  --p-bluesky: #0369a1;
-  --p-medium: #111827;
-  --p-substack: #c2410c;
-  --p-wordpress: #115e59;
-  --p-blogger: #c2410c;
-  --p-tumblr: #134e4a;
-  --p-github: #1f2937;
-  --p-hackernews: #c2410c;
-  --p-dev: #111827;
+  /* Màu nhận diện nền tảng: màu thương hiệu, làm đậm vừa đủ để chữ trắng đạt 4.5:1 (nền ảnh đại diện, ô chọn nền tảng). */
+  --p-reddit: #db3b00;
+  --p-youtube: #ed0000;
+  --p-mastodon: #6061ff;
+  --p-bluesky: #0173ea;
+  --p-medium: #000000;
+  --p-substack: #d14700;
+  --p-wordpress: #21759b;
+  --p-blogger: #df3500;
+  --p-tumblr: #36465d;
+  --p-github: #181717;
+  --p-hackernews: #c95100;
+  --p-dev: #0a0a0a;
 }
 *,
 *::before,
@@ -800,6 +800,23 @@ select.input {
   justify-content: center;
 }
 .choice[aria-checked='true'] .checkbox {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+/* Nguồn đã thêm bằng URL ở màn bắt đầu: trông như mục đã chọn, không bấm bỏ chọn được. */
+.welcome-added {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.choice.is-added {
+  background: var(--tint);
+  border: 2px solid var(--accent);
+  padding: 9px 13px;
+  cursor: default;
+}
+.choice.is-added .checkbox {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
@@ -3474,6 +3491,14 @@ mark {
   font-size: 13px;
   color: var(--muted);
 }
+/* Ở chân màn bắt đầu / đăng nhập: căn giữa. */
+.welcome-foot .legal-links {
+  align-self: center;
+  text-align: center;
+}
+.welcome-foot > .choice-meta {
+  text-align: center;
+}
 /* Liên kết chữ nhỏ vẫn cần vùng chạm đủ lớn trên màn cảm ứng. */
 @media (pointer: coarse) {
   .legal-links a {
@@ -3497,4 +3522,386 @@ mark {
 /* Viền chọn đã đủ rõ: bỏ vòng focus chồng lên. */
 .article-list .card-wrap.is-selected .a-card:focus-visible {
   outline: none;
+}
+
+/* Bước mời tạo tài khoản ở màn bắt đầu. */
+.sync-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  padding: 18px 22px;
+  border-radius: var(--radius-xl);
+  background: var(--tint);
+  color: var(--accent);
+}
+.sync-benefits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sync-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+}
+.sync-benefit-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   Phong cách macOS mới (Liquid Glass, ADR-020): vật liệu kính mờ cho thanh điều hướng,
+   panel, bảng trượt; nút capsule; bo góc lớn; bóng mềm. Đặt cuối file để ghi đè kiểu cũ.
+   Mọi màu vẫn lấy từ token theme (--surface, --accent…), kính chỉ pha thêm độ trong.
+   ========================================================================== */
+:root {
+  --radius-s: 12px;
+  --radius-m: 14px;
+  --radius-l: 18px;
+  --radius-xl: 28px;
+  --glass: color-mix(in srgb, var(--surface) 74%, transparent);
+  --glass-strong: color-mix(in srgb, var(--surface) 88%, transparent);
+  --glass-edge: rgb(255 255 255 / 0.6);
+  --glass-line: color-mix(in srgb, var(--line) 70%, transparent);
+  --glass-shadow: 0 10px 34px rgb(15 23 42 / 0.12), 0 2px 6px rgb(15 23 42 / 0.06);
+  --glass-blur: blur(24px) saturate(180%);
+  --sheen: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0) 60%);
+}
+:root[data-theme='dark'] {
+  --glass: color-mix(in srgb, var(--surface) 70%, transparent);
+  --glass-strong: color-mix(in srgb, var(--surface) 86%, transparent);
+  --glass-edge: rgb(255 255 255 / 0.1);
+  --glass-shadow: 0 12px 36px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.3);
+  --sheen: linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0) 55%);
+}
+:root[data-theme='sepia'] {
+  --glass-edge: rgb(255 252 240 / 0.6);
+}
+
+/* Vật liệu kính: nền trong mờ + viền sáng mảnh + bóng mềm. */
+.bottom-nav,
+.rail,
+.sidebar,
+.sheet,
+.mini-player,
+.toast {
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bottom-nav,
+  .rail,
+  .sidebar,
+  .sheet,
+  .mini-player,
+  .page-header,
+  .reader-foot {
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+}
+
+/* Dock: capsule nổi ở đáy màn hình mobile, mục đang chọn có viên nền. */
+.bottom-nav {
+  margin: 0 12px calc(10px + env(safe-area-inset-bottom));
+  padding: 6px;
+  gap: 2px;
+  border-radius: 30px;
+}
+.bottom-nav a {
+  border-radius: 24px;
+  padding: 6px 0 5px;
+  transition: background 0.2s, color 0.2s;
+}
+.bottom-nav a[aria-current='page'] {
+  background: var(--tint);
+}
+.bottom-nav a[aria-current='page'] svg {
+  stroke-width: 2.2;
+}
+.toaster,
+.fab {
+  bottom: calc(90px + env(safe-area-inset-bottom));
+}
+.mini-player {
+  left: 12px;
+  right: 12px;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  border-radius: 22px;
+}
+
+/* Header trang: trong suốt mờ, dính trên cùng khi cuộn. */
+.page-header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--glass-strong);
+  border-bottom: 1px solid var(--glass-line);
+}
+
+/* Rail (tablet) và sidebar (desktop): tấm kính nổi, cách mép như sidebar của macOS. */
+@media (min-width: 768px) {
+  .shell {
+    grid-template-columns: 92px 1fr;
+  }
+  .rail {
+    margin: 10px 0 10px 10px;
+    border-radius: 24px;
+  }
+  .rail-item[aria-current='page'] .rail-icon svg {
+    stroke-width: 2.2;
+  }
+  .rail-add {
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    border: 0;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .toaster,
+  .fab {
+    bottom: 24px;
+  }
+  .mini-player {
+    bottom: 16px;
+  }
+}
+@media (min-width: 1200px) {
+  .shell {
+    grid-template-columns: 260px 1fr;
+  }
+  .sidebar {
+    margin: 10px 0 10px 10px;
+    border-radius: 24px;
+    padding: 16px 10px 12px;
+  }
+  .side-item {
+    border-radius: 10px;
+  }
+  .side-item[aria-current='page'] svg {
+    stroke-width: 2.2;
+  }
+  .side-filter {
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+    border-color: transparent;
+  }
+  .page-header {
+    background: transparent;
+    border: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Nút: capsule. Nút chính là kính màu nhấn có ánh sáng ở mép trên. */
+.btn,
+.btn-block,
+.btn-small {
+  border-radius: 999px;
+}
+.btn-primary {
+  background: var(--sheen), var(--accent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.btn-primary:disabled {
+  box-shadow: none;
+}
+.btn-outline,
+.btn-dashed {
+  background: var(--glass-strong);
+  border-color: var(--glass-line);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+}
+.btn-outline[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+.btn-icon {
+  border-radius: 50%;
+  transition: background 0.15s;
+}
+.btn-icon:hover {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.btn-dark {
+  background: var(--sheen), var(--text);
+}
+.fab {
+  border-radius: 999px;
+  background: var(--sheen), var(--accent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.28), 0 8px 22px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* Segmented: rãnh capsule, mục chọn là viên sáng nổi. */
+.segmented {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-2) 85%, transparent);
+  box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.06);
+}
+.segmented button {
+  border-radius: 999px;
+  transition: background 0.2s, color 0.2s;
+}
+.segmented button[aria-checked='true'] {
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.1), 0 3px 10px rgb(15 23 42 / 0.08);
+}
+
+/* Thẻ, ô nhập, công tắc. */
+.card {
+  border-color: var(--glass-line);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 6px 20px rgb(15 23 42 / 0.04);
+}
+.input {
+  border-radius: 12px;
+  border-color: var(--glass-line);
+  background: var(--glass-strong);
+}
+.input:focus {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.switch {
+  width: 50px;
+  height: 30px;
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--muted) 45%, var(--surface-2));
+}
+.switch span {
+  width: 26px;
+  height: 26px;
+  top: 2px;
+  left: 2px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2);
+}
+.switch-row[aria-checked='true'] .switch span {
+  transform: translateX(20px);
+}
+
+/* Bảng trượt: kính dày, bo lớn; trên màn lớn là cửa sổ nổi giữa màn hình. */
+.sheet {
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  border-bottom: 0;
+}
+.sheet::backdrop {
+  background: rgb(15 23 42 / 0.3);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+@media (min-width: 768px) {
+  .sheet {
+    border-radius: var(--radius-xl);
+    border-bottom: 1px solid var(--glass-edge);
+  }
+}
+.toast {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 88%, transparent);
+  border-color: rgb(255 255 255 / 0.12);
+}
+
+/* Thanh dưới màn đọc bài: kính mờ thay vì nền đặc. */
+.reader-foot {
+  border-top: 1px solid var(--glass-line);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bottom-nav,
+  .rail,
+  .sidebar,
+  .sheet,
+  .mini-player,
+  .page-header,
+  .reader-foot {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Bảng trượt cần đọc rõ: kính dày hơn thanh điều hướng để nội dung phía sau không lẫn vào. */
+.sheet {
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+}
+
+/* Rà lần 2 theo phong cách macOS mới (ADR-020). */
+/* Ô chữ cái/icon nguồn: bo squircle như icon app, có viền sáng mảnh. */
+.feed-avatar {
+  border-radius: 28%;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+/* Nút Aa trên thanh đọc bài không xuống dòng khi tên chủ đề dài. */
+.reader-aa {
+  white-space: nowrap;
+}
+/* Khung "Tải toàn bài" là thông báo của app, không theo font bài đọc. */
+.fulltext-box {
+  font-family: var(--font-ui);
+}
+/* Thanh trượt kiểu macOS: rãnh mảnh màu nhấn, núm tròn trắng có bóng. */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  accent-color: var(--accent);
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(var(--accent), var(--accent)) 0 / var(--range-fill, 50%) 100% no-repeat, var(--line);
+}
+input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+}
+input[type='range']::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: #fff;
+  border: 0.5px solid rgb(0 0 0 / 0.12);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+input[type='range']::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 0.5px solid rgb(0 0 0 / 0.12);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+input[type='range']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+/* Trang có nút nổi (FAB): thông báo nằm trên nút để không che nhau. */
+body:has(.fab) .toaster {
+  bottom: calc(158px + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  body:has(.fab) .toaster {
+    bottom: calc(96px + env(safe-area-inset-bottom));
+  }
 }

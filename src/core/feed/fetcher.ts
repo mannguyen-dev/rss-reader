@@ -38,7 +38,10 @@ function isTimeout(e: unknown): boolean {
 }
 
 function statusError(status: number): FeedFetchError {
-  return new FeedFetchError(status === 404 || status === 410 ? 'gone' : 'http', status);
+  if (status === 404 || status === 410) return new FeedFetchError('gone', status);
+  // Reddit, YouTube… hay chặn hoặc giới hạn truy cập tự động từ máy chủ: báo riêng để người dùng biết nên thử lại sau.
+  if (status === 403 || status === 429) return new FeedFetchError('blocked', status);
+  return new FeedFetchError('http', status);
 }
 
 async function readBody(res: Response): Promise<string> {

@@ -25,7 +25,7 @@ describe('startPrefsSync', () => {
     await saveSetting(db, PREFS_SETTING_KEY, { lang: 'en', theme: 'sepia', accent: 'evil' });
     prefs.value = { ...DEFAULT_PREFS };
     const stop = await startPrefsSync(db, false);
-    expect(prefs.value).toEqual({ ...DEFAULT_PREFS, lang: 'en', theme: 'sepia', accent: 'teal' });
+    expect(prefs.value).toEqual({ ...DEFAULT_PREFS, lang: 'en', theme: 'sepia', accent: 'orange' });
     stop();
     db.close();
   });

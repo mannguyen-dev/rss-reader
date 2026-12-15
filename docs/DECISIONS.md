@@ -2,6 +2,20 @@
 
 <!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
 
+## ADR-020 — Giao diện theo phong cách macOS mới (Liquid Glass)  (2026-12-15)
+- Bối cảnh: logo đã theo icon macOS mới; chủ dự án muốn dock, panel, nút và icon trong app đồng bộ phong cách đó.
+- Quyết định: chỉ bằng CSS (khối cuối `src/core/ui/global.css`), không thêm dependency. Vật liệu kính (`backdrop-filter: blur saturate`, nền surface trong mờ, viền sáng) cho thanh dock, rail, sidebar, header, sheet, mini player, toast. Dock mobile là viên nang nổi, mục đang chọn có nền "pill"; rail/sidebar nổi, bo 24 px. Nút bấm dạng capsule, nút chính có vệt sáng + bóng; nút icon tròn; segmented capsule; switch 50×30. Icon nét 1.8 (giống SF Symbols).
+- Trình duyệt không có `backdrop-filter` hoặc người dùng bật `prefers-reduced-transparency` → nền đặc, giữ đủ tương phản. Sheet giữ nền 95% để chữ phía sau không lộ.
+- Hệ quả: mock UI cập nhật tương ứng; màu, token chủ đề và 3 chủ đề giữ nguyên.
+- Rà lần 2: sidebar/rail nổi (mock + app), mọi nút chữ/icon trong mock thành capsule/tròn, mini player kính; app thêm thanh trượt kiểu macOS (núm trắng có bóng, rãnh tô màu nhấn qua biến `--range-fill`), ô icon nguồn bo squircle 28%, nút Aa không xuống dòng, thông báo không đè nút nổi.
+
+## ADR-019 — Đổi tên thành "RSS Reader", logo RSS màu cam  (2026-12-15)
+- Bối cảnh: chủ dự án muốn tên nói rõ app làm gì; logo cũ (teal, theo màu chủ đạo) không gợi ngay tới RSS.
+- Quyết định: tên hiển thị "RSS Reader" (manifest, tiêu đề trang, Open Graph, chuỗi i18n, Chính sách/Điều khoản), giữ khẩu hiệu "Mọi nguồn tin, một dòng đọc". Logo là biểu tượng RSS cổ điển trắng trên khối squircle cam theo phong cách icon macOS mới (Liquid Glass: nền chuyển sắc `#fb923c` → `#c2410c`, vệt sáng, viền sáng, glyph có bóng đổ; nguồn duy nhất `src/core/ui/logo.ts`, file SVG sinh bằng `scripts/gen-logo-svg.mjs`), cố định ở mọi nơi (favicon tab, icon PWA, logo trong app), không đổi theo màu chủ đạo nữa. Màu chủ đạo mặc định đổi sang cam `#b8460f` (đậm hơn logo để chữ trắng trên nút đạt 4.5:1); ai đã chọn màu khác vẫn giữ. Màu báo lỗi đổi sang đỏ hồng (`#be123c` sáng, `#9f1239` sepia, `#fda4af` tối) để tách hẳn khỏi màu cam.
+- Không đổi định danh nội bộ để không mất dữ liệu hay phá tương thích: tên IndexedDB, khoá localStorage `rivo.*`, header `X-Rivo-Error`, tên migration PocketBase, tên app trong Coolify, release Sentry `rivo@…`.
+- Domain: thêm `rss-reader.mndev.io` làm domain chính (canonical, OG), **giữ** `rivo.mndev.io` phục vụ song song, không redirect: dữ liệu cục bộ (IndexedDB, localStorage) gắn theo domain, redirect sẽ làm người chưa đăng nhập không thấy dữ liệu cũ. Sentry coi cả hai là production.
+- Hệ quả: người đã cài PWA thấy tên/icon mới khi trình duyệt cập nhật manifest (có thể trễ vài ngày, hoặc cài lại). Thay ADR-001 về tên và màu logo.
+
 ## ADR-018 — Theo dõi lỗi bằng Sentry (`@sentry/browser` 11.27.0, `@sentry/vite-plugin` 11.27.0)  (2026-12-13)
 - Bối cảnh: production cần biết khi app lỗi trên máy người dùng; tự viết client gửi envelope Sentry dễ sai và khó bảo trì.
 - Quyết định: chỉ bật khi có `VITE_SENTRY_DSN` lúc build; SDK tải lười, chỉ import `init` + `breadcrumbsIntegration` (~29 KB gzip, không vào bundle chính). Không tracing, không replay, `dataCollection` tắt user/cookie/header/body/query; bỏ breadcrumb fetch/xhr/console; `beforeSend` thay URL bằng tên miền, bỏ query trang app. Người dùng tắt được trong Cài đặt → Dữ liệu (riêng từng máy). Source map chỉ tạo khi có `SENTRY_AUTH_TOKEN` + `SENTRY_ORG` + `SENTRY_PROJECT` lúc build, upload rồi xoá khỏi `dist`. Chưa gắn Sentry cho proxy và PocketBase (lỗi ở đó xem log Coolify).

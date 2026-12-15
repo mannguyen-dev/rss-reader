@@ -1,4 +1,5 @@
-import { LOGO_INNER, LOGO_OUTER, LOGO_OUTER_OPACITY } from './logo';
+import { useId } from 'preact/hooks';
+import { LOGO_DOT, LOGO_INNER, LOGO_OUTER, LOGO_SHADOW, LOGO_SQUIRCLE, LOGO_STOPS, LOGO_STROKE, type Stop } from './logo';
 // Bộ icon nét (stroke), cùng hình với mock UI.
 const PATHS = {
   list: 'M4 6h16M4 12h16M4 18h10',
@@ -45,7 +46,7 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
-export function Icon({ name, size = 22, stroke = 2 }: { name: IconName; size?: number; stroke?: number }) {
+export function Icon({ name, size = 22, stroke = 1.8 }: { name: IconName; size?: number; stroke?: number }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width={stroke} stroke-linecap="round" stroke-linejoin="round">
       <path d={PATHS[name]} />
@@ -54,13 +55,33 @@ export function Icon({ name, size = 22, stroke = 2 }: { name: IconName; size?: n
 }
 
 export function Logo({ size = 32 }: { size?: number }) {
+  // id riêng cho mỗi logo: gradient/filter trùng id giữa nhiều logo trên trang có thể vẽ sai khi một logo bị ẩn.
+  const id = `logo${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const url = (name: string) => `url(#${id}-${name})`;
+  const stops = (list: readonly Stop[]) => list.map(([o, c, a]) => <stop key={o} offset={o} stop-color={c} stop-opacity={a} />);
+  const arc = (d: string) => <path d={d} fill="none" stroke={url('glyph')} stroke-width={LOGO_STROKE} stroke-linecap="round" />;
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 100 100">
-      {/* Ô theo màu chủ đạo (biến do core/ui/theme.ts ghi). */}
-      <rect width="100" height="100" rx="22" fill="var(--logo-tile, #0f766e)" />
-      <path d={LOGO_OUTER} fill="none" stroke="#ffffff" stroke-opacity={LOGO_OUTER_OPACITY} stroke-width="9" stroke-linecap="round" />
-      <path d={LOGO_INNER} fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" />
-      <circle cx="34" cy="70" r="8" fill="#ffffff" />
+      <defs>
+        <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="0" y2="1">{stops(LOGO_STOPS.bg)}</linearGradient>
+        <radialGradient id={`${id}-sheen`} cx="0.3" cy="0.08" r="0.75">{stops(LOGO_STOPS.sheen)}</radialGradient>
+        <linearGradient id={`${id}-rim`} x1="0" y1="0" x2="0" y2="1">{stops(LOGO_STOPS.rim)}</linearGradient>
+        <linearGradient id={`${id}-glyph`} x1="0" y1="0" x2="0" y2="1">{stops(LOGO_STOPS.glyph)}</linearGradient>
+        <filter id={`${id}-shadow`} x="-20%" y="-20%" width="140%" height="150%">
+          <feDropShadow dx="0" dy="2.5" stdDeviation="2.4" flood-color={LOGO_SHADOW} flood-opacity="0.5" />
+        </filter>
+        <clipPath id={`${id}-clip`}>
+          <path d={LOGO_SQUIRCLE} />
+        </clipPath>
+      </defs>
+      <path d={LOGO_SQUIRCLE} fill={url('bg')} />
+      <path d={LOGO_SQUIRCLE} fill={url('sheen')} />
+      <path d={LOGO_SQUIRCLE} fill="none" stroke={url('rim')} stroke-width="3" clip-path={url('clip')} />
+      <g filter={url('shadow')}>
+        {arc(LOGO_OUTER)}
+        {arc(LOGO_INNER)}
+        <circle cx={LOGO_DOT.cx} cy={LOGO_DOT.cy} r={LOGO_DOT.r} fill={url('glyph')} />
+      </g>
     </svg>
   );
 }

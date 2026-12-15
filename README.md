@@ -1,4 +1,4 @@
-# Rivo
+# RSS Reader
 
 Mọi nguồn tin, một dòng đọc. PWA đọc RSS local-first, đọc offline, song ngữ Việt/Anh, đồng bộ nhiều máy khi đăng nhập (không bắt buộc).
 

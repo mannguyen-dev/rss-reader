@@ -10,6 +10,7 @@ import { showToast } from '../../core/ui/toast';
 import { FeedsPage } from '../feeds/FeedsPage';
 import { addResultError } from '../feeds/parts';
 import { addChosen, addFromInput } from '../feeds/store';
+import { PLATFORM_ICONS } from './icons';
 import { PLATFORM_NAMES } from './parts';
 
 /** Tiền tố hiện trước ô nhập, và chữ trên ô của từng nền tảng. */
@@ -78,7 +79,9 @@ function AddPlatformSheet() {
             {ADD_PLATFORMS.map((p) => (
               <button key={p} type="button" class="platform-btn" aria-pressed={platform === p} onClick={() => pick(p)}>
                 <span class={`platform-mark p-${p}`} aria-hidden="true">
-                  {PLATFORM_NAMES[p][0]}
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d={PLATFORM_ICONS[p]} />
+                  </svg>
                 </span>
                 <span class="platform-name">{PLATFORM_NAMES[p]}</span>
                 <span class="platform-kind">{t(`social.kind.${p}` as MessageKey)}</span>

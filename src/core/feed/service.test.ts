@@ -51,11 +51,14 @@ describe('fetchDoc', () => {
 
   it('không có proxy → lỗi network; 404 → gone; lỗi riêng của proxy được đọc từ header', async () => {
     const f = fakeFetch({
-      'https://a.com/x': 'cors', 'https://a.com/404': { status: 404 },
+      'https://a.com/x': 'cors', 'https://a.com/404': { status: 404 }, 'https://a.com/429': { status: 429 }, 'https://a.com/500': { status: 500 },
       'proxy:https://b.com/big': { status: 413, headers: { 'x-rivo-error': 'too-large' } }
     });
     await expect(fetchDoc('https://a.com/x', { fetchImpl: f.impl })).rejects.toMatchObject({ code: 'network' });
     await expect(fetchDoc('https://a.com/404', { fetchImpl: f.impl })).rejects.toMatchObject({ code: 'gone', status: 404 });
+    // Trang chặn/giới hạn truy cập tự động (Reddit, YouTube) được báo riêng với lỗi máy chủ thường.
+    await expect(fetchDoc('https://a.com/429', { fetchImpl: f.impl })).rejects.toMatchObject({ code: 'blocked', status: 429 });
+    await expect(fetchDoc('https://a.com/500', { fetchImpl: f.impl })).rejects.toMatchObject({ code: 'http', status: 500 });
     await expect(fetchDoc('https://b.com/big', { fetchImpl: f.impl, proxyUrl: PROXY, viaProxy: true })).rejects.toBeInstanceOf(FeedFetchError);
     await expect(fetchDoc('https://b.com/big', { fetchImpl: f.impl, proxyUrl: PROXY, viaProxy: true })).rejects.toMatchObject({ code: 'too-large' });
   });

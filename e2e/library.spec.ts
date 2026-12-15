@@ -80,11 +80,11 @@ test('Mời cài app sau lần đọc thứ 3; "Để sau" ẩn lời mời', as
     await expect(page.locator('.reader-article h1')).toBeVisible();
     await page.getByRole('link', { name: 'Quay lại danh sách' }).click();
   }
-  const sheet = page.getByRole('dialog', { name: 'Cài Rivo lên máy' });
+  const sheet = page.getByRole('dialog', { name: 'Cài RSS Reader lên máy' });
   await expect(sheet).toBeVisible();
   await sheet.getByRole('button', { name: 'Để sau' }).click();
   await expect(sheet).toBeHidden();
   await page.reload();
   await expect(page.locator('.card-wrap').first()).toBeVisible();
-  await expect(page.getByRole('dialog', { name: 'Cài Rivo lên máy' })).toBeHidden();
+  await expect(page.getByRole('dialog', { name: 'Cài RSS Reader lên máy' })).toBeHidden();
 });
