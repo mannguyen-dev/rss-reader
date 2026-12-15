@@ -29,12 +29,13 @@ export interface Accent {
 
 // Mọi màu đạt tương phản ≥ 4.5:1 trên nền của chủ đề tương ứng (xem tokens.test.ts).
 export const ACCENTS: readonly Accent[] = [
+  // Mặc định: cam gần với màu logo (#ea580c), đậm hơn chút để chữ trắng trên nút vẫn đạt 4.5:1.
+  { id: 'orange', light: '#b8460f', dark: '#fdba74' },
   { id: 'teal', light: '#0f766e', dark: '#5eead4' },
   { id: 'blue', light: '#1d4ed8', dark: '#93c5fd' },
   { id: 'indigo', light: '#4338ca', dark: '#a5b4fc' },
   { id: 'purple', light: '#7e22ce', dark: '#d8b4fe' },
   { id: 'pink', light: '#be185d', dark: '#f9a8d4' },
-  { id: 'orange', light: '#a7400f', dark: '#fdba74' },
   { id: 'green', light: '#15703a', dark: '#86efac' },
   { id: 'graphite', light: '#374151', dark: '#d1d5db' }
 ];

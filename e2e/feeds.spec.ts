@@ -20,6 +20,13 @@ async function mockSites(page: Page) {
   await page.route('https://broken.example.com/**', (r) => r.fulfill({ status: 404, body: 'nope', headers: cors }));
 }
 
+/** Sau khi thêm nguồn ở màn bắt đầu: có máy chủ tài khoản (PB_BIN) thì hiện bước mời tạo tài khoản, chọn "Để sau". */
+async function passSyncInvite(page: Page) {
+  if (!process.env.PB_BIN) return;
+  await expect(page.getByRole('heading', { name: 'Đọc tiếp trên mọi thiết bị' })).toBeVisible();
+  await page.getByRole('button', { name: 'Để sau' }).click();
+}
+
 async function skipWelcome(page: Page) {
   await page.goto('/welcome');
   await page.getByRole('button', { name: 'Bỏ qua, tự thêm sau' }).click();
@@ -115,8 +122,12 @@ test('xuất OPML rồi nhập lại; màn chào mừng chọn gợi ý', async 
   await mockSites(page);
   await page.route('https://news.ycombinator.com/rss', (r) => r.fulfill({ body: RSS('Hacker News', 2), contentType: 'application/rss+xml', headers: { 'access-control-allow-origin': '*' } }));
   await page.goto('/welcome');
+  await expect(page.getByRole('tab', { name: 'Việt Nam' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('checkbox', { name: /VnExpress/ })).toBeVisible();
+  await page.getByRole('tab', { name: 'Công nghệ' }).click();
   await page.getByRole('checkbox', { name: /Hacker News/ }).click();
   await page.getByRole('button', { name: 'Bắt đầu đọc · 1 nguồn' }).click();
+  await passSyncInvite(page);
   await expect(page).toHaveURL(/\/$/);
 
   await page.goto('/feeds');
@@ -224,4 +235,60 @@ test('ẩn bài của một nguồn khỏi Tất cả bài và thư mục; dòng
   await expect(page).toHaveURL(/\/feeds$/);
   await page.goto('/');
   await expect(cards).toHaveCount(4);
+});
+
+test('màn chào mừng: nguồn thêm bằng URL được tính vào nút Bắt đầu đọc, URL chưa bấm Thêm cũng được thêm', async ({ page }) => {
+  await mockSites(page);
+  await page.goto('/welcome');
+  const cta = page.locator('.welcome-foot .btn-primary');
+  await expect(cta).toHaveText('Chọn ít nhất 1 nguồn');
+  await expect(cta).toBeDisabled();
+
+  // Bấm Thêm: nguồn hiện trong danh sách "Đã thêm", nút đếm nguồn đó.
+  await page.getByLabel('Dán địa chỉ trang web hoặc RSS').fill('https://blog.example.com/');
+  await page.getByRole('button', { name: 'Thêm', exact: true }).click();
+  await expect(page.getByRole('list', { name: 'Đã thêm' })).toContainText('Blog Công nghệ');
+  await expect(cta).toHaveText('Bắt đầu đọc · 1 nguồn');
+  await expect(cta).toBeEnabled();
+
+  // URL lỗi còn trong ô: bấm Bắt đầu đọc thì báo lỗi, không rời màn.
+  await page.getByLabel('Dán địa chỉ trang web hoặc RSS').fill('https://broken.example.com/feed');
+  await expect(cta).toHaveText('Bắt đầu đọc · 2 nguồn');
+  await cta.click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await expect(page).toHaveURL(/\/welcome$/);
+
+  // Dán URL rồi bấm thẳng Bắt đầu đọc (không bấm Thêm): vẫn được thêm.
+  await page.getByLabel('Dán địa chỉ trang web hoặc RSS').fill('https://blog.example.com/comments.xml');
+  await cta.click();
+  await passSyncInvite(page);
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto('/feeds');
+  await expect(page.locator('.feeds-list').getByRole('link', { name: /^Blog Công nghệ/ })).toBeVisible();
+  await expect(page.locator('.feeds-list').getByRole('link', { name: /^Bình luận/ })).toBeVisible();
+});
+
+test('màn bắt đầu: thêm nguồn xong thì mời tạo tài khoản; Tạo tài khoản mở thẳng tab Đăng ký; Bỏ qua thì không mời', async ({ page }) => {
+  test.skip(!process.env.PB_BIN, 'cần máy chủ tài khoản (PB_BIN)');
+  await mockSites(page);
+  await page.goto('/welcome');
+  await page.getByLabel('Dán địa chỉ trang web hoặc RSS').fill('https://blog.example.com/feed.xml');
+  await page.locator('.welcome-foot .btn-primary').click();
+  await expect(page.getByRole('heading', { name: 'Đọc tiếp trên mọi thiết bị' })).toBeVisible();
+  await expect(page.getByText('Nguồn tin và thư mục giống nhau trên mọi máy')).toBeVisible();
+  await page.getByRole('button', { name: 'Tạo tài khoản' }).click();
+  await expect(page).toHaveURL(/\/login\?mode=register$/);
+  await expect(page.getByRole('tab', { name: 'Đăng ký' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByLabel('Tên hiển thị')).toBeVisible();
+
+  // Đã xong bước bắt đầu: đóng màn đăng nhập vẫn vào được app với nguồn đã thêm.
+  await page.goto('/feeds');
+  await expect(page.locator('.feeds-list').getByRole('link', { name: /^Blog Công nghệ/ })).toBeVisible();
+});
+
+test('màn bắt đầu: Bỏ qua không hiện bước mời tạo tài khoản', async ({ page }) => {
+  await page.goto('/welcome');
+  await page.getByRole('button', { name: 'Bỏ qua, tự thêm sau' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { name: 'Đọc tiếp trên mọi thiết bị' })).toHaveCount(0);
 });

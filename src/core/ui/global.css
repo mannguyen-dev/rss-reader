@@ -804,6 +804,23 @@ select.input {
   border-color: var(--accent);
   color: var(--on-accent);
 }
+/* Nguồn đã thêm bằng URL ở màn bắt đầu: trông như mục đã chọn, không bấm bỏ chọn được. */
+.welcome-added {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.choice.is-added {
+  background: var(--tint);
+  border: 2px solid var(--accent);
+  padding: 9px 13px;
+  cursor: default;
+}
+.choice.is-added .checkbox {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
 .chips {
   display: flex;
   gap: 8px;
@@ -3474,6 +3491,14 @@ mark {
   font-size: 13px;
   color: var(--muted);
 }
+/* Ở chân màn bắt đầu / đăng nhập: căn giữa. */
+.welcome-foot .legal-links {
+  align-self: center;
+  text-align: center;
+}
+.welcome-foot > .choice-meta {
+  text-align: center;
+}
 /* Liên kết chữ nhỏ vẫn cần vùng chạm đủ lớn trên màn cảm ứng. */
 @media (pointer: coarse) {
   .legal-links a {
@@ -3497,4 +3522,41 @@ mark {
 /* Viền chọn đã đủ rõ: bỏ vòng focus chồng lên. */
 .article-list .card-wrap.is-selected .a-card:focus-visible {
   outline: none;
+}
+
+/* Bước mời tạo tài khoản ở màn bắt đầu. */
+.sync-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  padding: 18px 22px;
+  border-radius: var(--radius-xl);
+  background: var(--tint);
+  color: var(--accent);
+}
+.sync-benefits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sync-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+}
+.sync-benefit-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+  color: var(--accent);
 }

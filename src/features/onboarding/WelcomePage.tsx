@@ -9,36 +9,61 @@ import { addChosen, addFromInput, refreshAllFeeds, setOnboarded } from '../feeds
 import { addResultError, FeedAvatar } from '../feeds/parts';
 import { LegalLinks } from '../legal/LegalPage';
 import { SUGGESTIONS, type SuggestionCat } from './suggestions';
+import { SyncInvite } from './SyncInvite';
+import { account, accountEnabled } from '../account/store';
 
-const CATS: SuggestionCat[] = ['tech', 'news', 'design', 'media'];
+const CATS: SuggestionCat[] = ['vn', 'world', 'tech', 'media'];
+
+interface AddedFeed {
+  title: string;
+  url: string;
+}
 
 export function WelcomePage() {
   const { route } = useLocation();
-  const [cat, setCat] = useState<SuggestionCat>('tech');
+  const [cat, setCat] = useState<SuggestionCat>('vn');
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [url, setUrl] = useState('');
+  // Nguồn đã thêm bằng URL: hiện ngay dưới ô nhập và tính vào nút Bắt đầu đọc.
+  const [added, setAdded] = useState<AddedFeed[]>([]);
   const [error, setError] = useState<string>();
   const [progress, setProgress] = useState<{ done: number; total: number }>();
+  // Bước 2: mời tạo tài khoản để đồng bộ (chỉ khi máy chủ tài khoản bật và chưa đăng nhập).
+  const [invite, setInvite] = useState(false);
 
   const start = async () => {
     await setOnboarded();
     route('/');
   };
+  // Đã thêm nguồn xong: mời tạo tài khoản trước khi vào app. "Bỏ qua" thì vào thẳng, không mời.
+  const finish = async () => {
+    await setOnboarded();
+    if (accountEnabled && !account.value) setInvite(true);
+    else route('/');
+  };
 
-  const addUrl = async (e: Event) => {
-    e.preventDefault();
+  /** Thêm URL trong ô nhập. true = đã thêm (hoặc đã có sẵn), false = lỗi (đã hiện lỗi dưới ô). */
+  const submitUrl = async (): Promise<boolean> => {
     setError(undefined);
     setProgress({ done: 0, total: 1 });
-    const r = await addFromInput(url);
+    let r = await addFromInput(url);
+    // Trang có nhiều feed: lấy feed đầu (người dùng đổi được sau trong Quản lý nguồn).
+    if (r.type === 'choose') r = r.candidates[0] ? await addChosen(r.candidates[0].url) : { type: 'error', error: 'not-feed' };
     setProgress(undefined);
     if (r.type === 'added' || r.type === 'exists') {
       showToast(r.type === 'added' ? t('add.added', { title: r.feed.title, n: r.newArticles }) : t('add.exists', { title: r.feed.title }));
+      const feed = { title: r.feed.title, url: r.feed.url };
+      setAdded((list) => (list.some((f) => f.url === feed.url) ? list : [...list, feed]));
       setUrl('');
-    } else if (r.type === 'choose') {
-      const first = r.candidates[0];
-      if (first) await addChosen(first.url);
-      setUrl('');
-    } else setError(addResultError(r));
+      return true;
+    }
+    setError(addResultError(r));
+    return false;
+  };
+
+  const addUrl = async (e: Event) => {
+    e.preventDefault();
+    await submitUrl();
   };
 
   const addPicked = async () => {
@@ -55,7 +80,15 @@ export function WelcomePage() {
         }
       })
     );
-    await start();
+    await finish();
+  };
+
+  // Nút Bắt đầu đọc: URL còn trong ô (chưa bấm Thêm) cũng được thêm, lỗi thì dừng lại cho người dùng sửa.
+  const pendingUrl = url.trim() ? 1 : 0;
+  const total = picked.size + added.filter((f) => !picked.has(f.url)).length + pendingUrl;
+  const startReading = async () => {
+    if (pendingUrl && !(await submitUrl())) return;
+    await addPicked();
   };
 
   const toggle = (u: string) => {
@@ -64,6 +97,10 @@ export function WelcomePage() {
     else next.add(u);
     setPicked(next);
   };
+
+  if (invite) {
+    return <SyncInvite onCreate={() => route('/login?mode=register')} onLogin={() => route('/login')} onLater={() => route('/')} />;
+  }
 
   return (
     <div class="welcome">
@@ -99,7 +136,23 @@ export function WelcomePage() {
               {error}
             </span>
           )}
-          <OpmlFileButton class="btn btn-outline" onDone={start} />
+          {added.length > 0 && (
+            <ul class="stack-xs welcome-added" aria-label={t('welcome.addedList')}>
+              {added.map((f) => (
+                <li key={f.url} class="choice is-added">
+                  <FeedAvatar feed={f} size={36} />
+                  <span class="choice-text">
+                    <span class="choice-title">{f.title}</span>
+                    <span class="choice-meta">{t('welcome.addedList')}</span>
+                  </span>
+                  <span class="checkbox" aria-hidden="true">
+                    <Icon name="check" size={16} stroke={3} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <OpmlFileButton class="btn btn-outline" onDone={finish} />
         </form>
 
         <section class="stack-s" aria-labelledby="sug-title">
@@ -130,8 +183,8 @@ export function WelcomePage() {
         </section>
       </div>
       <footer class="welcome-foot">
-        <button type="button" class="btn btn-primary btn-block" disabled={!picked.size || !!progress} aria-busy={!!progress} onClick={addPicked}>
-          {progress ? t('welcome.adding', progress) : picked.size ? t('welcome.start', { n: picked.size }) : t('welcome.none')}
+        <button type="button" class="btn btn-primary btn-block" disabled={!total || !!progress} aria-busy={!!progress} onClick={() => void startReading()}>
+          {progress ? t('welcome.adding', progress) : total ? t('welcome.start', { n: total }) : t('welcome.none')}
         </button>
         <button type="button" class="btn btn-link" onClick={() => { void refreshAllFeeds(); void start(); }}>
           {t('welcome.skip')}
