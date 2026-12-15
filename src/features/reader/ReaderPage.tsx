@@ -370,15 +370,16 @@ export function ReaderPage() {
               {nb.index >= 0 && `${article.media ? '' : ' · '}${t('reader.position', { i: nb.index + 1, n: nb.total })}`}
             </span>
             <div class="reader-nav">
-              <button type="button" class="btn-icon" aria-label={t('reader.prev')} disabled={!nb.prev} onClick={goPrev}>
-                <Icon name="back" />
-              </button>
+              {/* Bài gốc ở bên trái, Bài trước nằm cạnh Bài sau: tránh nhầm nút ‹ ở góc trái với nút quay lại. */}
               {article.url && (
                 <a class="btn btn-outline" href={article.url} target="_blank" rel="noopener noreferrer">
                   {t('reader.open')}
                   <Icon name="external" size={16} />
                 </a>
               )}
+              <button type="button" class="btn-icon" aria-label={t('reader.prev')} disabled={!nb.prev} onClick={goPrev}>
+                <Icon name="back" />
+              </button>
               <button type="button" class="btn btn-primary" disabled={nb.index < 0 || (!nb.next && !hasMore.value)} onClick={() => void goNext()}>
                 {t('reader.next')}
                 <Icon name="chevron" size={18} />

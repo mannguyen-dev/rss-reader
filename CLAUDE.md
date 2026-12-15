@@ -31,7 +31,7 @@ Trả lời người dùng bằng tiếng Việt, ngắn gọn, ưu tiên bảng
 - Build: `pnpm build` · Xem bản build: `pnpm preview`
 - Proxy (từ S3): `pnpm --dir proxy test` · `node proxy/server.mjs`
 - PocketBase (từ S11): `PB_BIN=<pocketbase> node --test pocketbase/test/rules.test.mjs pocketbase/test/backups.test.mjs` (build: `go install ganigeorgiev.com/pocketbase/pocketbase/examples/base@v0.43.1`)
-- Icon PWA: sửa `public/icons/favicon.svg` rồi `node scripts/gen-icons.mjs` · Ảnh OG: sửa `scripts/og.html` rồi `node scripts/gen-og.mjs`
+- Icon/logo: sửa `src/core/ui/logo.ts` → `node --experimental-strip-types scripts/gen-logo-svg.mjs` → `node scripts/gen-icons.mjs` · Ảnh OG: sửa `scripts/og.html` rồi `node scripts/gen-og.mjs`
 
 ## Definition of Done (mọi task)
 - [ ] Acceptance criteria đạt, có test tương ứng
