@@ -121,7 +121,10 @@ test('đọc tập trung (desktop): ẩn khung app, giữ khi chuyển bài, tho
   await expect(page.locator('.reader-bar')).toBeHidden();
   const article = page.locator('.reader-article');
   await expect(article).toHaveCSS('font-size', '19px');
-  expect((await article.boundingBox())!.width).toBeLessThanOrEqual(680);
+  const width = (await article.boundingBox())!.width;
+  expect(width).toBeLessThanOrEqual(680);
+  // Lỗi cũ: lưới của khung app đè focus-mode, ép bài vào cột 260 px.
+  expect(width).toBeGreaterThan(560);
   const bar = page.locator('.focus-bar');
   await expect(bar).toContainText('Blog Công nghệ');
   await expect(bar).toContainText('bài 1/3');

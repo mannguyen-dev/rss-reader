@@ -92,3 +92,11 @@ for (const width of [900, 1440]) {
     }
   });
 }
+
+test('header dính trên desktop có nền kính, bài cuộn không lộ qua tiêu đề', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/welcome');
+  await page.getByRole('button', { name: 'Bỏ qua, tự thêm sau' }).click();
+  const bg = await page.locator('.page-header').first().evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).not.toBe('rgba(0, 0, 0, 0)');
+});

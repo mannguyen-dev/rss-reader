@@ -120,8 +120,8 @@ export function ShortcutsList() {
     [['f'], t('keys.focus')],
     [['Esc'], t('keys.exitFocus')]
   ];
-  const section = (title: string, rows: Row[]) => (
-    <section class="keys-section">
+  const section = (area: string, title: string, rows: Row[]) => (
+    <section class={`keys-section keys-${area}`}>
       <h3>{title}</h3>
       <dl>
         {rows.map(([keys, label]) => (
@@ -137,9 +137,9 @@ export function ShortcutsList() {
   );
   return (
     <div class="keys-sheet">
-      {section(t('keys.nav'), nav)}
-      {section(t('keys.list'), list)}
-      {section(t('keys.reader'), reader)}
+      {section('nav', t('keys.nav'), nav)}
+      {section('list', t('keys.list'), list)}
+      {section('reader', t('keys.reader'), reader)}
     </div>
   );
 }
@@ -147,7 +147,7 @@ export function ShortcutsList() {
 export function ShortcutsSheet() {
   if (!shortcutsOpen.value) return null;
   return (
-    <Sheet title={t('keys.title')} onClose={() => (shortcutsOpen.value = false)}>
+    <Sheet title={t('keys.title')} wide onClose={() => (shortcutsOpen.value = false)}>
       <ShortcutsList />
     </Sheet>
   );
