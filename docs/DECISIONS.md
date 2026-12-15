@@ -7,6 +7,7 @@
 - Quyết định: chỉ bằng CSS (khối cuối `src/core/ui/global.css`), không thêm dependency. Vật liệu kính (`backdrop-filter: blur saturate`, nền surface trong mờ, viền sáng) cho thanh dock, rail, sidebar, header, sheet, mini player, toast. Dock mobile là viên nang nổi, mục đang chọn có nền "pill"; rail/sidebar nổi, bo 24 px. Nút bấm dạng capsule, nút chính có vệt sáng + bóng; nút icon tròn; segmented capsule; switch 50×30. Icon nét 1.8 (giống SF Symbols).
 - Trình duyệt không có `backdrop-filter` hoặc người dùng bật `prefers-reduced-transparency` → nền đặc, giữ đủ tương phản. Sheet giữ nền 95% để chữ phía sau không lộ.
 - Hệ quả: mock UI cập nhật tương ứng; màu, token chủ đề và 3 chủ đề giữ nguyên.
+- Rà lần 2: sidebar/rail nổi (mock + app), mọi nút chữ/icon trong mock thành capsule/tròn, mini player kính; app thêm thanh trượt kiểu macOS (núm trắng có bóng, rãnh tô màu nhấn qua biến `--range-fill`), ô icon nguồn bo squircle 28%, nút Aa không xuống dòng, thông báo không đè nút nổi.
 
 ## ADR-019 — Đổi tên thành "RSS Reader", logo RSS màu cam  (2026-12-15)
 - Bối cảnh: chủ dự án muốn tên nói rõ app làm gì; logo cũ (teal, theo màu chủ đạo) không gợi ngay tới RSS.

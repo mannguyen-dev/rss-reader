@@ -3835,3 +3835,73 @@ mark {
 .sheet {
   background: color-mix(in srgb, var(--surface) 95%, transparent);
 }
+
+/* Rà lần 2 theo phong cách macOS mới (ADR-020). */
+/* Ô chữ cái/icon nguồn: bo squircle như icon app, có viền sáng mảnh. */
+.feed-avatar {
+  border-radius: 28%;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+/* Nút Aa trên thanh đọc bài không xuống dòng khi tên chủ đề dài. */
+.reader-aa {
+  white-space: nowrap;
+}
+/* Khung "Tải toàn bài" là thông báo của app, không theo font bài đọc. */
+.fulltext-box {
+  font-family: var(--font-ui);
+}
+/* Thanh trượt kiểu macOS: rãnh mảnh màu nhấn, núm tròn trắng có bóng. */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  accent-color: var(--accent);
+}
+input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(var(--accent), var(--accent)) 0 / var(--range-fill, 50%) 100% no-repeat, var(--line);
+}
+input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+}
+input[type='range']::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: #fff;
+  border: 0.5px solid rgb(0 0 0 / 0.12);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+input[type='range']::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 0.5px solid rgb(0 0 0 / 0.12);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+input[type='range']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+/* Trang có nút nổi (FAB): thông báo nằm trên nút để không che nhau. */
+body:has(.fab) .toaster {
+  bottom: calc(158px + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  body:has(.fab) .toaster {
+    bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}

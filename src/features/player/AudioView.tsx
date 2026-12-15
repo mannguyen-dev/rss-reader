@@ -9,6 +9,7 @@ import { SafeHtml } from '../../core/ui/SafeHtml';
 import { FeedAvatar } from '../feeds/parts';
 import { currentTime, cycleRate, cycleSleep, duration, playError, playItem, playing, rate, registerPageMedia, seekBy, seekTo, sleep, toggle, track } from './store';
 import { hideBroken } from '../../core/ui/img';
+import { rangeFill } from '../../core/ui/range';
 
 export function rateLabel(r: number): string {
   return `${new Intl.NumberFormat(lang.value, { maximumFractionDigits: 2 }).format(r)}×`;
@@ -48,6 +49,7 @@ export function AudioView({ item, feed }: { item: StreamItem; feed?: Feed }) {
       <div class="audio-seek">
         <input
           type="range" min={0} max={Math.max(1, Math.floor(total))} step={1} value={Math.floor(now)} aria-label={t('media.seek')}
+          style={rangeFill(Math.floor(now), 0, Math.max(1, Math.floor(total)))}
           aria-valuetext={`${formatClock(now)} / ${formatClock(total)}`}
           disabled={!active}
           onInput={(e) => seekTo(Number((e.target as HTMLInputElement).value))}

@@ -17,6 +17,7 @@ import { Switch } from '../../core/ui/parts';
 import { LegalLinks } from '../legal/LegalPage';
 import { syncShort } from '../account/status';
 import { errorReportsOn, monitoringAvailable, setErrorReports } from '../../core/monitoring';
+import { rangeFill } from '../../core/ui/range';
 
 const THEME_KEYS: readonly ThemeChoice[] = ['light', 'sepia', 'dark', 'auto'];
 const READER_THEMES: readonly ReaderTheme[] = ['auto', 'light', 'sepia', 'dark'];
@@ -136,6 +137,7 @@ export function SettingsPage() {
               <span aria-hidden="true" class="size-a">A</span>
               <input
                 id="font-size" type="range" min={FONT_SIZE_MIN} max={FONT_SIZE_MAX} step={1} value={p.fontSize}
+                style={rangeFill(p.fontSize, FONT_SIZE_MIN, FONT_SIZE_MAX)}
                 onInput={(e) => setPref('fontSize', Number((e.target as HTMLInputElement).value))}
               />
               <span aria-hidden="true" class="size-a size-a-big">A</span>

@@ -67,6 +67,7 @@ Phase 6 — Release v1.0.0 (G3 duyệt 2026-12-13) · Phase 7 Operate
 
 ## Session log
 <!-- Mới nhất ở trên. 3–5 dòng/phiên -->
+- 2026-12-15: Rà lần 2 phong cách macOS: mock (sidebar/rail nổi, nút capsule/tròn, mini player kính, 31 màn) rồi app (thanh trượt kiểu macOS, icon nguồn squircle, nút Aa một dòng, font khung "Tải toàn bài", toast không đè FAB). Lint/typecheck/unit 235/e2e 75 xanh.
 - 2026-12-15: Giao diện phong cách macOS mới (ADR-020): dock/rail/sidebar/sheet bằng kính mờ, dock nổi dạng viên nang, nút capsule, icon nét 1.8; mock UI cập nhật (gồm icon thương hiệu ở màn thêm nền tảng). Lint/typecheck/unit/e2e xanh.
 - 2026-12-15 — Thêm từ nền tảng: icon thương hiệu thật (Simple Icons, CC0, chép vào `features/social/icons.ts`), màu nền tảng theo thương hiệu (đậm vừa đủ 4.5:1). Thử thật qua proxy production: Mastodon, Bluesky, Medium, Substack, WordPress (kể cả thư mục con như wordpress.org/news), Blogger (kể cả tên miền riêng), Tumblr, GitHub, Hacker News, DEV đều OK. **Reddit (403/404/429) và YouTube (503) chặn IP máy chủ** — không vượt chặn; thêm thông báo lỗi riêng "trang đang chặn/giới hạn truy cập tự động" cho 403/429.
 - 2026-12-15 — Logo mới kiểu icon macOS (squircle, nền cam chuyển sắc, viền sáng như kính, glyph nổi có bóng) cho favicon, icon PWA, logo trong app, ảnh OG; `logo.ts` là nguồn duy nhất, test kiểm file SVG khớp. Màu lỗi đổi sang `#be123c` (sepia `#9f1239`, tối `#fda4af`). Màn đọc bài: "Mở bài gốc" sang trái, nút bài trước nằm cạnh "Bài tiếp" để khỏi nhầm với nút quay lại. Mock UI cập nhật theo (bỏ màu xanh lá còn sót).

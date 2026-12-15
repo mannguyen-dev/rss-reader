@@ -3,6 +3,7 @@ import { FONT_SIZE_MAX, FONT_SIZE_MIN, prefs, setPref, type AccentId, type Reade
 import { Icon } from '../../core/ui/Icon';
 import { Sheet } from '../../core/ui/Sheet';
 import { THEMES, accentById, onAccent } from '../../core/ui/tokens';
+import { rangeFill } from '../../core/ui/range';
 
 const THEME_ORDER: readonly ReaderTheme[] = ['auto', 'light', 'sepia', 'dark'];
 const FONTS: readonly ReaderFont[] = ['serif', 'sans'];
@@ -44,6 +45,7 @@ export function DisplaySheet({ onClose }: { onClose: () => void }) {
           </button>
           <input
             type="range" min={FONT_SIZE_MIN} max={FONT_SIZE_MAX} step={1} value={p.fontSize} aria-label={t('reader.fontSize')}
+            style={rangeFill(p.fontSize, FONT_SIZE_MIN, FONT_SIZE_MAX)}
             onInput={(e) => setPref('fontSize', Number((e.target as HTMLInputElement).value))}
           />
           <button type="button" class="btn btn-outline" aria-label={t('reader.larger')} disabled={p.fontSize >= FONT_SIZE_MAX} onClick={() => setPref('fontSize', p.fontSize + 1)}>
