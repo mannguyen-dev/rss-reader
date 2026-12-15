@@ -1,7 +1,7 @@
 // Nội dung trang Quyền riêng tư và Điều khoản (vi + en). Văn bản dài nên để thành dữ liệu theo ngôn ngữ,
 // không tách thành từng khoá i18n. Khi đổi cách app thu thập/lưu dữ liệu, phải sửa ở đây và đổi UPDATED.
 
-export const UPDATED = '2026-12-13';
+export const UPDATED = '2026-12-15';
 
 export type Block = { p: string } | { list: string[] };
 export interface Section {
@@ -19,7 +19,7 @@ type Lang = 'vi' | 'en';
 const privacyVi: LegalDoc = {
   title: 'Chính sách quyền riêng tư',
   intro:
-    'Rivo là ứng dụng đọc RSS ưu tiên lưu trên máy bạn. Bạn dùng được mà không cần tài khoản. Rivo không có quảng cáo, không bán dữ liệu, không dùng cookie theo dõi hay công cụ phân tích hành vi.',
+    'RSS Reader là ứng dụng đọc RSS ưu tiên lưu trên máy bạn. Bạn dùng được mà không cần tài khoản. RSS Reader không có quảng cáo, không bán dữ liệu, không dùng cookie theo dõi hay công cụ phân tích hành vi.',
   sections: [
     {
       title: '1. Dữ liệu lưu trên máy của bạn',
@@ -47,7 +47,7 @@ const privacyVi: LegalDoc = {
     {
       title: '3. Máy chủ tải tin (proxy)',
       blocks: [
-        { p: 'Nhiều trang không cho trình duyệt tải trực tiếp nguồn tin. Khi đó, Rivo gửi địa chỉ nguồn tin (hoặc trang bài viết, khi bạn tải toàn bài) qua máy chủ proxy của Rivo để tải hộ.' },
+        { p: 'Nhiều trang không cho trình duyệt tải trực tiếp nguồn tin. Khi đó, RSS Reader gửi địa chỉ nguồn tin (hoặc trang bài viết, khi bạn tải toàn bài) qua máy chủ proxy của RSS Reader để tải hộ.' },
         { p: 'Proxy chỉ chuyển tiếp, không lưu nội dung. Nhật ký kỹ thuật chỉ ghi tên miền được tải, mã kết quả và thời gian xử lý; không ghi địa chỉ IP hay đường dẫn đầy đủ. Địa chỉ IP chỉ được giữ tạm trong bộ nhớ để giới hạn tần suất truy cập.' }
       ]
     },
@@ -56,9 +56,9 @@ const privacyVi: LegalDoc = {
       blocks: [
         {
           list: [
-            'Các trang nguồn tin bạn thêm: trình duyệt tải nguồn tin, hình ảnh và biểu tượng trực tiếp từ trang đó, nên họ thấy địa chỉ IP của bạn. Rivo không gửi kèm trang bạn đang xem (referrer).',
+            'Các trang nguồn tin bạn thêm: trình duyệt tải nguồn tin, hình ảnh và biểu tượng trực tiếp từ trang đó, nên họ thấy địa chỉ IP của bạn. RSS Reader không gửi kèm trang bạn đang xem (referrer).',
             'YouTube (youtube-nocookie.com): chỉ khi bạn bấm phát video.',
-            'Cloudflare: đứng trước máy chủ của Rivo (tên miền, HTTPS, chống tấn công), xử lý địa chỉ IP và thông tin kỹ thuật của yêu cầu.',
+            'Cloudflare: đứng trước máy chủ của RSS Reader (tên miền, HTTPS, chống tấn công), xử lý địa chỉ IP và thông tin kỹ thuật của yêu cầu.',
             'hnrss.org: nếu bạn thêm các mục Hacker News dùng dịch vụ này.',
             'Sentry (sentry.io): khi app gặp lỗi, gửi thông tin kỹ thuật để sửa lỗi — loại lỗi, dòng mã, trình duyệt, hệ điều hành, trang trong app (không có query). Địa chỉ nguồn tin, nội dung bài, email và tài khoản bị loại bỏ trước khi gửi; Sentry được cấu hình không lưu địa chỉ IP. Tắt được trong Cài đặt → Dữ liệu → Gửi báo cáo lỗi.',
             'Google: chỉ khi bạn chọn đăng nhập bằng Google (nếu tính năng được bật).'
@@ -93,7 +93,7 @@ const privacyVi: LegalDoc = {
     },
     {
       title: '7. Trẻ em',
-      blocks: [{ p: 'Nếu bạn chưa đủ 16 tuổi, hãy dùng Rivo không cần tài khoản, hoặc tạo tài khoản khi có sự đồng ý của cha mẹ hoặc người giám hộ.' }]
+      blocks: [{ p: 'Nếu bạn chưa đủ 16 tuổi, hãy dùng RSS Reader không cần tài khoản, hoặc tạo tài khoản khi có sự đồng ý của cha mẹ hoặc người giám hộ.' }]
     },
     {
       title: '8. Thay đổi chính sách',
@@ -105,7 +105,7 @@ const privacyVi: LegalDoc = {
 const privacyEn: LegalDoc = {
   title: 'Privacy Policy',
   intro:
-    'Rivo is a local-first RSS reader. You can use it without an account. Rivo has no ads, does not sell data, and uses no tracking cookies or behavioural analytics.',
+    'RSS Reader is a local-first feed reader. You can use it without an account. RSS Reader has no ads, does not sell data, and uses no tracking cookies or behavioural analytics.',
   sections: [
     {
       title: '1. Data stored on your device',
@@ -133,7 +133,7 @@ const privacyEn: LegalDoc = {
     {
       title: '3. Fetch proxy',
       blocks: [
-        { p: 'Many sites do not let browsers load their feeds directly. In that case Rivo sends the feed address (or the article page, when you load the full article) through Rivo’s proxy server to fetch it for you.' },
+        { p: 'Many sites do not let browsers load their feeds directly. In that case RSS Reader sends the feed address (or the article page, when you load the full article) through RSS Reader’s proxy server to fetch it for you.' },
         { p: 'The proxy only relays and stores no content. Its technical log records the domain fetched, the result code and the processing time — not your IP address or the full URL. Your IP address is held briefly in memory for rate limiting only.' }
       ]
     },
@@ -142,9 +142,9 @@ const privacyEn: LegalDoc = {
       blocks: [
         {
           list: [
-            'Sites whose feeds you add: your browser loads feeds, images and icons directly from them, so they see your IP address. Rivo does not send the page you are on (referrer).',
+            'Sites whose feeds you add: your browser loads feeds, images and icons directly from them, so they see your IP address. RSS Reader does not send the page you are on (referrer).',
             'YouTube (youtube-nocookie.com): only when you press play on a video.',
-            'Cloudflare: sits in front of Rivo’s servers (domain, HTTPS, attack protection) and processes IP addresses and technical request data.',
+            'Cloudflare: sits in front of RSS Reader’s servers (domain, HTTPS, attack protection) and processes IP addresses and technical request data.',
             'hnrss.org: if you add Hacker News sections served by it.',
             'Sentry (sentry.io): when the app hits an error, it sends technical details so the bug can be fixed — error type, code line, browser, operating system, app page (without query). Feed addresses, article content, email and account details are removed before sending, and Sentry is set not to store IP addresses. You can turn this off in Settings → Data → Send error reports.',
             'Google: only if you choose to sign in with Google (when that option is enabled).'
@@ -179,7 +179,7 @@ const privacyEn: LegalDoc = {
     },
     {
       title: '7. Children',
-      blocks: [{ p: 'If you are under 16, use Rivo without an account, or create one with a parent’s or guardian’s consent.' }]
+      blocks: [{ p: 'If you are under 16, use RSS Reader without an account, or create one with a parent’s or guardian’s consent.' }]
     },
     {
       title: '8. Changes',
@@ -190,18 +190,18 @@ const privacyEn: LegalDoc = {
 
 const termsVi: LegalDoc = {
   title: 'Điều khoản sử dụng',
-  intro: 'Khi dùng Rivo, bạn đồng ý với các điều khoản dưới đây. Tài khoản là không bắt buộc; các điều khoản về tài khoản chỉ áp dụng khi bạn tạo tài khoản.',
+  intro: 'Khi dùng RSS Reader, bạn đồng ý với các điều khoản dưới đây. Tài khoản là không bắt buộc; các điều khoản về tài khoản chỉ áp dụng khi bạn tạo tài khoản.',
   sections: [
     {
       title: '1. Dịch vụ',
-      blocks: [{ p: 'Rivo là ứng dụng đọc tin miễn phí, được cung cấp "nguyên trạng". Chúng tôi có thể thay đổi, tạm ngừng hoặc ngừng một phần hay toàn bộ dịch vụ; với thay đổi lớn sẽ cố gắng báo trước trong ứng dụng.' }]
+      blocks: [{ p: 'RSS Reader là ứng dụng đọc tin miễn phí, được cung cấp "nguyên trạng". Chúng tôi có thể thay đổi, tạm ngừng hoặc ngừng một phần hay toàn bộ dịch vụ; với thay đổi lớn sẽ cố gắng báo trước trong ứng dụng.' }]
     },
     {
       title: '2. Nội dung từ các nguồn tin',
       blocks: [
         {
           list: [
-            'Bài viết, hình ảnh, video và podcast thuộc về bên đăng tải. Rivo chỉ hiển thị lại nội dung từ các nguồn bạn chọn, không kiểm duyệt và không chịu trách nhiệm về nội dung đó.',
+            'Bài viết, hình ảnh, video và podcast thuộc về bên đăng tải. RSS Reader chỉ hiển thị lại nội dung từ các nguồn bạn chọn, không kiểm duyệt và không chịu trách nhiệm về nội dung đó.',
             'Tính năng tải toàn bài và đọc offline chỉ dành cho việc đọc cá nhân. Bạn tự chịu trách nhiệm tuân thủ điều khoản của trang nguồn.'
           ]
         }
@@ -224,7 +224,7 @@ const termsVi: LegalDoc = {
         { p: 'Bạn không được:' },
         {
           list: [
-            'Dùng máy chủ tải tin của Rivo như một proxy đa năng, để tải dồn dập hoặc tải nội dung không phải tin tức.',
+            'Dùng máy chủ tải tin của RSS Reader như một proxy đa năng, để tải dồn dập hoặc tải nội dung không phải tin tức.',
             'Tìm cách vượt giới hạn tần suất, tấn công, dò quét hoặc làm gián đoạn dịch vụ.',
             'Truy cập hoặc tìm cách truy cập dữ liệu của người khác.'
           ]
@@ -244,7 +244,7 @@ const termsVi: LegalDoc = {
     },
     {
       title: '7. Thay đổi điều khoản',
-      blocks: [{ p: 'Khi điều khoản thay đổi, ngày cập nhật ở đầu trang sẽ đổi theo. Tiếp tục dùng Rivo sau thay đổi nghĩa là bạn đồng ý với điều khoản mới.' }]
+      blocks: [{ p: 'Khi điều khoản thay đổi, ngày cập nhật ở đầu trang sẽ đổi theo. Tiếp tục dùng RSS Reader sau thay đổi nghĩa là bạn đồng ý với điều khoản mới.' }]
     },
     {
       title: '8. Luật áp dụng',
@@ -255,18 +255,18 @@ const termsVi: LegalDoc = {
 
 const termsEn: LegalDoc = {
   title: 'Terms of Use',
-  intro: 'By using Rivo you agree to these terms. An account is optional; the account terms apply only if you create one.',
+  intro: 'By using RSS Reader you agree to these terms. An account is optional; the account terms apply only if you create one.',
   sections: [
     {
       title: '1. The service',
-      blocks: [{ p: 'Rivo is a free reading app provided “as is”. We may change, suspend or discontinue part or all of the service; we will try to announce major changes in the app beforehand.' }]
+      blocks: [{ p: 'RSS Reader is a free reading app provided “as is”. We may change, suspend or discontinue part or all of the service; we will try to announce major changes in the app beforehand.' }]
     },
     {
       title: '2. Content from feeds',
       blocks: [
         {
           list: [
-            'Articles, images, videos and podcasts belong to their publishers. Rivo only displays content from sources you choose; it does not moderate that content and is not responsible for it.',
+            'Articles, images, videos and podcasts belong to their publishers. RSS Reader only displays content from sources you choose; it does not moderate that content and is not responsible for it.',
             'Full-article loading and offline reading are for personal reading only. You are responsible for following the source sites’ terms.'
           ]
         }
@@ -289,7 +289,7 @@ const termsEn: LegalDoc = {
         { p: 'You must not:' },
         {
           list: [
-            'Use Rivo’s fetch proxy as a general-purpose proxy, for bulk downloading, or for anything other than news content.',
+            'Use RSS Reader’s fetch proxy as a general-purpose proxy, for bulk downloading, or for anything other than news content.',
             'Try to bypass rate limits, attack, scan or disrupt the service.',
             'Access, or try to access, other people’s data.'
           ]
@@ -309,7 +309,7 @@ const termsEn: LegalDoc = {
     },
     {
       title: '7. Changes to these terms',
-      blocks: [{ p: 'When these terms change, the date at the top changes too. Continuing to use Rivo after a change means you accept the new terms.' }]
+      blocks: [{ p: 'When these terms change, the date at the top changes too. Continuing to use RSS Reader after a change means you accept the new terms.' }]
     },
     {
       title: '8. Governing law',

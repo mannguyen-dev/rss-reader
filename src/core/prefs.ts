@@ -4,7 +4,7 @@ import { signal, effect } from '@preact/signals';
 // IndexedDB (store settings) là nguồn sự thật để đồng bộ tài khoản — xem prefsSync.ts, ADR-010.
 export type Lang = 'vi' | 'en';
 export type ThemeChoice = 'light' | 'sepia' | 'dark' | 'auto';
-export type AccentId = 'teal' | 'blue' | 'indigo' | 'purple' | 'pink' | 'orange' | 'green' | 'graphite';
+export type AccentId = 'orange' | 'teal' | 'blue' | 'indigo' | 'purple' | 'pink' | 'green' | 'graphite';
 
 /** Chủ đề riêng cho màn đọc; 'auto' = theo chủ đề app. */
 export type ReaderTheme = 'auto' | 'light' | 'sepia' | 'dark';
@@ -37,9 +37,9 @@ const LANGS: readonly Lang[] = ['vi', 'en'];
 const THEMES: readonly ThemeChoice[] = ['light', 'sepia', 'dark', 'auto'];
 const READER_THEMES: readonly ReaderTheme[] = ['auto', 'light', 'sepia', 'dark'];
 const READER_FONTS: readonly ReaderFont[] = ['serif', 'sans'];
-const ACCENT_IDS: readonly AccentId[] = ['teal', 'blue', 'indigo', 'purple', 'pink', 'orange', 'green', 'graphite'];
+const ACCENT_IDS: readonly AccentId[] = ['orange', 'teal', 'blue', 'indigo', 'purple', 'pink', 'green', 'graphite'];
 
-export const DEFAULT_PREFS: Prefs = { lang: 'vi', theme: 'auto', accent: 'teal', readerTheme: 'auto', readerFont: 'serif', fontSize: 17, autoRefresh: true, keepDays: 30, feedIcons: true };
+export const DEFAULT_PREFS: Prefs = { lang: 'vi', theme: 'auto', accent: 'orange', readerTheme: 'auto', readerFont: 'serif', fontSize: 17, autoRefresh: true, keepDays: 30, feedIcons: true };
 
 function pick<T>(list: readonly T[], v: unknown, fallback: T): T {
   return list.includes(v as T) ? (v as T) : fallback;

@@ -75,8 +75,15 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent | null {
   return event;
 }
 
+// Production chạy trên cả domain mới lẫn domain cũ (giữ để người dùng cũ không mất dữ liệu cục bộ, ADR-019).
+const PRODUCTION_HOSTS = new Set(['rss-reader.mndev.io', 'rivo.mndev.io']);
+
+export function environmentFor(hostname: string): string {
+  return PRODUCTION_HOSTS.has(hostname) ? 'production' : hostname === 'localhost' ? 'development' : 'preview';
+}
+
 function environment(): string {
-  return location.hostname === 'rivo.mndev.io' ? 'production' : location.hostname === 'localhost' ? 'development' : 'preview';
+  return environmentFor(location.hostname);
 }
 
 let started = false;

@@ -3,7 +3,7 @@
 > File này được AI đọc đầu mỗi phiên. Giữ ngắn (< 150 dòng), chỉ ghi điều AI cần để làm đúng.
 
 ## Project
-- Tên: **Rivo** — "Mọi nguồn tin, một dòng đọc" / "Every feed, one stream"
+- Tên: **RSS Reader** (trước đây Rivo, ADR-019; định danh nội bộ vẫn là `rivo`) — "Mọi nguồn tin, một dòng đọc" / "Every feed, one stream"
 - Một câu mô tả: PWA đọc RSS local-first, đọc được offline, song ngữ Việt/Anh, đồng bộ nhiều máy nếu đăng nhập (không bắt buộc).
 - Nền tảng: web (PWA) cho mobile, tablet, desktop
 - Stack: Vite + Preact + TypeScript strict + @preact/signals + preact-iso · IndexedDB (idb) · DOMPurify · vite-plugin-pwa · CORS proxy Node (Coolify) · PocketBase (Coolify). Chi tiết: `docs/ARCHITECTURE.md`
@@ -31,7 +31,7 @@ Trả lời người dùng bằng tiếng Việt, ngắn gọn, ưu tiên bảng
 - Build: `pnpm build` · Xem bản build: `pnpm preview`
 - Proxy (từ S3): `pnpm --dir proxy test` · `node proxy/server.mjs`
 - PocketBase (từ S11): `PB_BIN=<pocketbase> node --test pocketbase/test/rules.test.mjs pocketbase/test/backups.test.mjs` (build: `go install ganigeorgiev.com/pocketbase/pocketbase/examples/base@v0.43.1`)
-- Icon PWA: sửa `public/icons/favicon.svg` rồi `node scripts/gen-icons.mjs` · Ảnh OG: sửa `scripts/og.html` rồi `node scripts/gen-og.mjs`
+- Icon/logo: sửa `src/core/ui/logo.ts` → `node --experimental-strip-types scripts/gen-logo-svg.mjs` → `node scripts/gen-icons.mjs` · Ảnh OG: sửa `scripts/og.html` rồi `node scripts/gen-og.mjs`
 
 ## Definition of Done (mọi task)
 - [ ] Acceptance criteria đạt, có test tương ứng

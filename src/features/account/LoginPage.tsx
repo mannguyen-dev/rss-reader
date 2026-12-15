@@ -9,8 +9,9 @@ import { account, accountEnabled, authError, googleAvailable, login, loginGoogle
 type Mode = 'login' | 'register';
 
 export function LoginPage() {
-  const { route } = useLocation();
-  const [mode, setMode] = useState<Mode>('login');
+  const { route, query } = useLocation();
+  // Màn mời tạo tài khoản ở bước bắt đầu mở thẳng tab Tạo tài khoản (?mode=register).
+  const [mode, setMode] = useState<Mode>(query.mode === 'register' ? 'register' : 'login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

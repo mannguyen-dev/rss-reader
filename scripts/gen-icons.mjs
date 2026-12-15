@@ -1,4 +1,5 @@
-// Tạo icon PNG cho manifest từ SVG. Chạy lại khi đổi logo: node scripts/gen-icons.mjs
+// Tạo icon PNG cho manifest từ SVG. Khi đổi logo: sửa src/core/ui/logo.ts, sinh lại 2 file SVG
+// (node --experimental-strip-types scripts/gen-logo-svg.mjs), rồi chạy: node scripts/gen-icons.mjs
 import { chromium } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 

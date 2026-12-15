@@ -1,4 +1,4 @@
-# Frontend Rivo: build bằng Node, phục vụ bằng nginx. Dùng cho Coolify.
+# Frontend RSS Reader: build bằng Node, phục vụ bằng nginx. Dùng cho Coolify.
 FROM node:22-alpine AS build
 WORKDIR /app
 RUN corepack enable

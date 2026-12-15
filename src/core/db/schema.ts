@@ -17,7 +17,7 @@ export interface Folder {
 }
 
 /** Lỗi tải nguồn, dùng để hiện màn lỗi nguồn và giãn lịch thử lại. */
-export type FeedErrorCode = 'network' | 'timeout' | 'http' | 'gone' | 'too-large' | 'not-feed' | 'parse' | 'proxy';
+export type FeedErrorCode = 'network' | 'timeout' | 'http' | 'gone' | 'too-large' | 'not-feed' | 'parse' | 'proxy' | 'blocked';
 
 export interface Feed {
   id: string;
