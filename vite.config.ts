@@ -21,15 +21,15 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['icons/favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Rivo',
-        short_name: 'Rivo',
+        name: 'RSS Reader',
+        short_name: 'RSS Reader',
         description: 'Mọi nguồn tin, một dòng đọc — RSS reader',
         lang: 'vi',
         start_url: '/',
         scope: '/',
         display: 'standalone',
         background_color: '#f5f4f0',
-        theme_color: '#0f766e',
+        theme_color: '#ea580c',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

@@ -55,7 +55,7 @@ test('có manifest PWA và mở được khi offline', async ({ page, context, b
   const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
   expect(manifestHref).toBeTruthy();
   const manifest = await (await page.request.get(manifestHref as string)).json();
-  expect(manifest.name).toBe('Rivo');
+  expect(manifest.name).toBe('RSS Reader');
   expect(manifest.icons.some((i: { purpose?: string }) => i.purpose === 'maskable')).toBe(true);
 
   // Chờ service worker kích hoạt và kiểm soát trang, rồi tải lại khi mất mạng.

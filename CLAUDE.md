@@ -3,7 +3,7 @@
 > File này được AI đọc đầu mỗi phiên. Giữ ngắn (< 150 dòng), chỉ ghi điều AI cần để làm đúng.
 
 ## Project
-- Tên: **Rivo** — "Mọi nguồn tin, một dòng đọc" / "Every feed, one stream"
+- Tên: **RSS Reader** (trước đây Rivo, ADR-019; định danh nội bộ vẫn là `rivo`) — "Mọi nguồn tin, một dòng đọc" / "Every feed, one stream"
 - Một câu mô tả: PWA đọc RSS local-first, đọc được offline, song ngữ Việt/Anh, đồng bộ nhiều máy nếu đăng nhập (không bắt buộc).
 - Nền tảng: web (PWA) cho mobile, tablet, desktop
 - Stack: Vite + Preact + TypeScript strict + @preact/signals + preact-iso · IndexedDB (idb) · DOMPurify · vite-plugin-pwa · CORS proxy Node (Coolify) · PocketBase (Coolify). Chi tiết: `docs/ARCHITECTURE.md`

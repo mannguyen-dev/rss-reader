@@ -60,7 +60,7 @@ export function startInstall(): void {
   isIos.value = /iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
   canInstall.value = isIos.value;
   window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault(); // tự hiện lời mời theo thời điểm của Rivo
+    e.preventDefault(); // tự hiện lời mời theo thời điểm của RSS Reader
     deferred = e as InstallEvent;
     canInstall.value = true;
   });

@@ -32,7 +32,7 @@ function Sidebar({ path }: { path: string }) {
     <aside class="sidebar" aria-label={t('nav.main')}>
       <a class="brand" href="/">
         <Logo size={28} />
-        <span>Rivo</span>
+        <span>RSS Reader</span>
       </a>
       <nav class="side-list">
         {STREAMS.map((s, i) => (
@@ -76,7 +76,7 @@ function Rail({ path }: { path: string }) {
   const active = activeStream(path);
   return (
     <nav class="rail" aria-label={t('nav.main')}>
-      <a class="rail-logo" href="/" aria-label="Rivo">
+      <a class="rail-logo" href="/" aria-label="RSS Reader">
         <Logo size={34} />
       </a>
       {STREAMS.map((s) => (

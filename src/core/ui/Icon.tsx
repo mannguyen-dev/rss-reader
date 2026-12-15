@@ -1,4 +1,4 @@
-import { LOGO_INNER, LOGO_OUTER, LOGO_OUTER_OPACITY } from './logo';
+import { LOGO_DOT, LOGO_INNER, LOGO_OUTER, LOGO_STROKE, LOGO_TILE } from './logo';
 // Bộ icon nét (stroke), cùng hình với mock UI.
 const PATHS = {
   list: 'M4 6h16M4 12h16M4 18h10',
@@ -56,11 +56,10 @@ export function Icon({ name, size = 22, stroke = 2 }: { name: IconName; size?: n
 export function Logo({ size = 32 }: { size?: number }) {
   return (
     <svg aria-hidden="true" width={size} height={size} viewBox="0 0 100 100">
-      {/* Ô theo màu chủ đạo (biến do core/ui/theme.ts ghi). */}
-      <rect width="100" height="100" rx="22" fill="var(--logo-tile, #0f766e)" />
-      <path d={LOGO_OUTER} fill="none" stroke="#ffffff" stroke-opacity={LOGO_OUTER_OPACITY} stroke-width="9" stroke-linecap="round" />
-      <path d={LOGO_INNER} fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" />
-      <circle cx="34" cy="70" r="8" fill="#ffffff" />
+      <rect width="100" height="100" rx="22" fill={LOGO_TILE} />
+      <path d={LOGO_OUTER} fill="none" stroke="#ffffff" stroke-width={LOGO_STROKE} stroke-linecap="round" />
+      <path d={LOGO_INNER} fill="none" stroke="#ffffff" stroke-width={LOGO_STROKE} stroke-linecap="round" />
+      <circle cx={LOGO_DOT.cx} cy={LOGO_DOT.cy} r={LOGO_DOT.r} fill="#ffffff" />
     </svg>
   );
 }

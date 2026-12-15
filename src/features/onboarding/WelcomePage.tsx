@@ -70,7 +70,7 @@ export function WelcomePage() {
       <div class="welcome-main">
         <div class="welcome-top">
           <Logo size={36} />
-          <span class="welcome-brand">Rivo</span>
+          <span class="welcome-brand">RSS Reader</span>
           <div role="radiogroup" aria-label={t('lang.label')} class="segmented segmented-small">
             {(['vi', 'en'] as Lang[]).map((l) => (
               <button key={l} type="button" role="radio" aria-checked={prefs.value.lang === l} onClick={() => setPref('lang', l)}>

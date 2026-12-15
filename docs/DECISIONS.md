@@ -2,6 +2,12 @@
 
 <!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
 
+## ADR-019 — Đổi tên thành "RSS Reader", logo RSS màu cam  (2026-12-15)
+- Bối cảnh: chủ dự án muốn tên nói rõ app làm gì; logo cũ (teal, theo màu chủ đạo) không gợi ngay tới RSS.
+- Quyết định: tên hiển thị "RSS Reader" (manifest, tiêu đề trang, Open Graph, chuỗi i18n, Chính sách/Điều khoản), giữ khẩu hiệu "Mọi nguồn tin, một dòng đọc". Logo là biểu tượng RSS cổ điển trắng trên ô cam `#ea580c`, cố định ở mọi nơi (favicon tab, icon PWA, logo trong app), không đổi theo màu chủ đạo nữa. Màu chủ đạo của giao diện không đổi.
+- Không đổi định danh nội bộ để không mất dữ liệu hay phá tương thích: tên IndexedDB, khoá localStorage `rivo.*`, header `X-Rivo-Error`, tên migration PocketBase, tên app trong Coolify, release Sentry `rivo@…`.
+- Hệ quả: người đã cài PWA thấy tên/icon mới khi trình duyệt cập nhật manifest (có thể trễ vài ngày, hoặc cài lại). Thay ADR-001 về tên và màu logo.
+
 ## ADR-018 — Theo dõi lỗi bằng Sentry (`@sentry/browser` 11.27.0, `@sentry/vite-plugin` 11.27.0)  (2026-12-13)
 - Bối cảnh: production cần biết khi app lỗi trên máy người dùng; tự viết client gửi envelope Sentry dễ sai và khó bảo trì.
 - Quyết định: chỉ bật khi có `VITE_SENTRY_DSN` lúc build; SDK tải lười, chỉ import `init` + `breadcrumbsIntegration` (~29 KB gzip, không vào bundle chính). Không tracing, không replay, `dataCollection` tắt user/cookie/header/body/query; bỏ breadcrumb fetch/xhr/console; `beforeSend` thay URL bằng tên miền, bỏ query trang app. Người dùng tắt được trong Cài đặt → Dữ liệu (riêng từng máy). Source map chỉ tạo khi có `SENTRY_AUTH_TOKEN` + `SENTRY_ORG` + `SENTRY_PROJECT` lúc build, upload rồi xoá khỏi `dist`. Chưa gắn Sentry cho proxy và PocketBase (lỗi ở đó xem log Coolify).

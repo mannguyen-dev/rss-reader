@@ -51,7 +51,7 @@ function outline(f: Feed, indent: string): string {
 }
 
 export function buildOpml(feeds: Feed[], folders: Folder[], now = new Date()): string {
-  const lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<opml version="2.0">', '  <head>', '    <title>Rivo</title>',
+  const lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<opml version="2.0">', '  <head>', '    <title>RSS Reader</title>',
     `    <dateCreated>${now.toUTCString()}</dateCreated>`, '  </head>', '  <body>'];
   for (const folder of folders) {
     const inside = feeds.filter((f) => f.folderId === folder.id);
