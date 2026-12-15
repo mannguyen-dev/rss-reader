@@ -7,7 +7,7 @@ import { Icon } from './Icon';
  * Bảng trượt từ dưới lên (mobile) / hộp thoại giữa màn (desktop), dựa trên <dialog> có sẵn:
  * trình duyệt lo bẫy focus, phím Esc và nền mờ.
  */
-export function Sheet({ title, onClose, children, label }: { title?: string; label?: string; onClose: () => void; children: ComponentChildren }) {
+export function Sheet({ title, onClose, children, label, wide }: { title?: string; label?: string; onClose: () => void; children: ComponentChildren; /** Rộng hơn trên tablet/desktop (bảng nhiều cột). */ wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -17,7 +17,7 @@ export function Sheet({ title, onClose, children, label }: { title?: string; lab
   return (
     <dialog
       ref={ref}
-      class="sheet"
+      class={wide ? 'sheet sheet-wide' : 'sheet'}
       aria-label={label ?? title}
       onCancel={(e) => {
         e.preventDefault();
