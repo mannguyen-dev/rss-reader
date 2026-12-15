@@ -362,6 +362,8 @@ export const en: Messages = {
   'media.remember': 'Position is remembered · Keeps playing across screens',
   'media.error': 'Could not play this file. Try the original.',
   'media.videoTitle': 'Video player: {title}',
+  'media.videoPlayer': 'Video player',
+  'media.closeVideo': 'Close video',
   'social.viewComments': 'View comments',
   'social.openOn': 'Open on {platform}',
   'social.byPlatform': 'Filter by platform',

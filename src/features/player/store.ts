@@ -139,6 +139,14 @@ export function registerPageMedia(fn: () => void): () => void {
   };
 }
 
+// Trình phát nền khác (video đang phát ở thẻ nổi) tự đăng ký vào đây, để store này không phải import nó.
+const backgroundMedia: Array<() => boolean> = [];
+
+/** Đăng ký hàm phát/tạm dừng của một trình phát nền; hàm trả về false khi không có gì để phát. */
+export function registerBackgroundMedia(fn: () => boolean): void {
+  if (!backgroundMedia.includes(fn)) backgroundMedia.push(fn);
+}
+
 /** Phím tắt phát/tạm dừng. Trả về false nếu không có gì để phát. */
 export function togglePlayback(): boolean {
   const own = pageMedia[pageMedia.length - 1];
@@ -146,6 +154,7 @@ export function togglePlayback(): boolean {
     own();
     return true;
   }
+  if (backgroundMedia.some((fn) => fn())) return true;
   if (!track.value) return false;
   void toggle();
   return true;

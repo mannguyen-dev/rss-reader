@@ -60,7 +60,7 @@ test('video YouTube: chỉ nhúng khi bấm phát, có chương, nhúng qua yout
   await expect(page.locator('iframe')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Chương' })).toBeVisible();
   await page.getByRole('button', { name: /Tới 1:30 · Tạo manifest/ }).click();
-  const frame = page.locator('.video-frame iframe');
+  const frame = page.locator('.video-host iframe');
   await expect(frame).toHaveAttribute('src', /^https:\/\/www\.youtube-nocookie\.com\/embed\/abcdefghij1\?.*start=90/);
   // Đường dự phòng khi YouTube chặn trình phát nhúng.
   await expect(page.getByRole('link', { name: 'Mở trên YouTube' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abcdefghij1&t=90s');
@@ -70,7 +70,54 @@ test('video YouTube: chỉ nhúng khi bấm phát, có chương, nhúng qua yout
   await page.locator('.more-media').getByRole('link', { name: /Video 2/ }).click();
   await expect(page.getByRole('button', { name: 'Phát: Video 2' })).toBeVisible();
   await page.keyboard.press('p');
-  await expect(page.locator('.video-frame iframe')).toHaveAttribute('src', /embed\/abcdefghij2\?/);
+  await expect(page.locator('.video-host iframe')).toHaveAttribute('src', /embed\/abcdefghij2\?/);
+});
+
+test('video phát nền: rời màn video vẫn xem tiếp ở thẻ nổi, không tải lại, quay về thì về đúng ô', async ({ page }) => {
+  await setup(page, 'https://feeds.example.com/yt.xml', YT);
+  await page.locator('.card-wrap').first().locator('a.a-card').click();
+  await page.getByRole('button', { name: 'Phát: Video 1' }).click();
+  const host = page.locator('.video-host');
+  const frame = host.locator('iframe');
+  await expect(frame).toHaveAttribute('src', /embed\/abcdefghij1\?/);
+  // Ở màn của video: khung phủ đúng ô video.
+  await expect(host).toHaveClass(/is-docked/);
+  const slot = await page.locator('.video-frame').boundingBox();
+  const docked = await host.boundingBox();
+  expect(Math.abs(slot!.x - docked!.x)).toBeLessThan(2);
+  expect(Math.abs(slot!.y - docked!.y)).toBeLessThan(2);
+  expect(Math.abs(slot!.width - docked!.width)).toBeLessThan(2);
+  await frame.evaluate((el) => el.setAttribute('data-mark', 'same'));
+
+  // Rời sang danh sách: thành thẻ nổi, vẫn là khung cũ (không tải lại video).
+  await page.goBack();
+  await expect(page).toHaveURL(/\/s\/media$/);
+  const float = page.locator('.video-host.video-float');
+  await expect(float).toBeVisible();
+  await expect(float.locator('iframe')).toHaveAttribute('data-mark', 'same');
+  await expect(float.getByRole('link', { name: /Video 1/ })).toBeVisible();
+  const box = (await float.boundingBox())!;
+  const vp = page.viewportSize()!;
+  expect(box.y + box.height).toBeLessThanOrEqual(vp.height);
+  expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
+  // Khung video đủ lớn theo yêu cầu của YouTube (≥ 200 px).
+  expect((await float.locator('.video-host-frame').boundingBox())!.height).toBeGreaterThanOrEqual(199);
+  // Không đè thanh điều hướng dưới (điện thoại).
+  const nav = page.locator('.bottom-nav');
+  if (await nav.isVisible()) expect(box.y + box.height).toBeLessThanOrEqual((await nav.boundingBox())!.y + 1);
+
+  // Bấm vào thẻ: về màn video, khung lại phủ ô video, vẫn không tải lại.
+  await float.getByRole('link', { name: /Video 1/ }).click();
+  await expect(host).toHaveClass(/is-docked/);
+  await expect(frame).toHaveAttribute('data-mark', 'same');
+  await expect(page.getByRole('button', { name: 'Phát: Video 1' })).toHaveCount(0);
+
+  // Rời lần nữa rồi đóng: khung bị gỡ, ô video về ảnh bìa.
+  await page.goBack();
+  await page.locator('.video-float').getByRole('button', { name: 'Đóng video' }).click();
+  await expect(page.locator('.video-host')).toHaveCount(0);
+  await page.locator('.card-wrap').first().locator('a.a-card').click();
+  await expect(page.getByRole('button', { name: 'Phát: Video 1' })).toBeVisible();
 });
 
 test('podcast: phát, tua, tốc độ, mini player khi rời màn, nhớ vị trí', async ({ page }) => {

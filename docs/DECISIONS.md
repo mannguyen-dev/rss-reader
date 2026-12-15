@@ -2,6 +2,11 @@
 
 <!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
 
+## ADR-022 — Video phát nền bằng một khung phát dùng chung  (2026-12-15)
+- Bối cảnh: video (iframe YouTube / `<video>`) nằm trong màn bài nên rời màn là bị gỡ, phải xem lại; podcast thì phát nền được nhờ `<audio>` toàn cục.
+- Quyết định: khung phát sống ở `VideoHost` trong khung app, không bao giờ chuyển cha (chuyển iframe là tải lại). Màn video chỉ có ô giữ chỗ; khung được đặt `fixed` phủ đúng ô (cắt phần bị thanh trên/thanh chân che). Rời màn thì thành thẻ nổi (khung ≥ 200 px cao theo yêu cầu kích thước tối thiểu của YouTube; không phát kiểu ẩn hình/chỉ tiếng). Video và podcast loại trừ nhau. Không thêm thư viện.
+- Giới hạn: tắt màn hình/chuyển tab thì trình duyệt (nhất là trên điện thoại) thường dừng video nhúng; đó là chính sách của trình duyệt/YouTube, app không vượt qua.
+
 ## ADR-021 — Đồng bộ tóm tắt của bài đã lưu  (2026-12-15)
 - Bối cảnh: chỉ trạng thái "đã lưu" được đồng bộ. Mỗi máy tự tải feed, feed chỉ giữ vài chục bài mới nhất, nên bài lưu trên máy A thường không có trên máy B: tab Đã lưu của B không hiện bài (chỉ số đếm tăng).
 - Quyết định: khi đẩy trạng thái của bài đang lưu, gửi kèm trường JSON `article` trong `item_states`: feedId, tiêu đề, link, tác giả, ngày đăng, ảnh, tóm tắt ≤ 300 ký tự, media (giới hạn 8 KB phía server). Không gửi toàn văn. Bỏ lưu thì gửi `article: null`. Máy nhận chưa có bài thì dựng bài từ tóm tắt (kiểm tra lại link http(s), tóm tắt là văn bản thuần, qua DOMPurify); mở bài thì tải toàn văn từ trang gốc như "Tải toàn bài".

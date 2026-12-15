@@ -31,6 +31,7 @@ Là người đọc, tôi muốn xem video YouTube và nghe podcast ngay trong a
 - Given bài từ YouTube When mở Then hiện trình phát nhúng (youtube-nocookie) và danh sách chương nếu có.
 - Given bài có `enclosure` audio When mở Then hiện trình phát có tua ±15/30 giây, tốc độ phát, hẹn giờ tắt. Vị trí nghe được nhớ lại.
 - Given đang nghe When chuyển màn hình Then thanh phát nhỏ (mini player) vẫn hiển thị.
+- Given đang xem video When rời màn video Then video phát tiếp trong thẻ nổi (khung ≥ 200 px cao, phát/dừng, đóng); quay lại màn video thì về đúng ô, không tải lại. Một lúc chỉ một nguồn tiếng (video ↔ podcast).
 
 ### US-4: Đọc offline
 Là người đọc, tôi muốn đọc bài đã tải khi mất mạng, để đọc được trên tàu xe.
