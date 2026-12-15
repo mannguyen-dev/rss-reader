@@ -3655,7 +3655,8 @@ mark {
 
 /* Rail (tablet) và sidebar (desktop): tấm kính nổi, cách mép như sidebar của macOS. */
 @media (min-width: 768px) {
-  .shell {
+  /* Chỉ shell có thanh điều hướng; trang trần (chào mừng, đăng nhập…) giữ một cột. */
+  .shell:not(.shell-bare) {
     grid-template-columns: 92px 1fr;
   }
   .rail {
@@ -3681,7 +3682,7 @@ mark {
   }
 }
 @media (min-width: 1200px) {
-  .shell {
+  .shell:not(.shell-bare) {
     grid-template-columns: 260px 1fr;
   }
   .sidebar {
