@@ -4,7 +4,10 @@ name: CI
 on:
   push:
     branches: [main]
+  # PR vào release chỉ đến từ main, commit đã được kiểm tra khi push lên main: không mở lượt CI thứ hai
+  # (trước đây lượt đó vẫn hiện trong PR dưới dạng "skipped", trông như CI chạy trùng).
   pull_request:
+    branches-ignore: [release]
 
 # Commit mới trên cùng PR thì huỷ lượt cũ đang chạy; trên main thì để chạy hết.
 concurrency:
@@ -16,8 +19,6 @@ permissions:
 
 jobs:
   check:
-    # PR từ main (vd. main → release): commit đã được kiểm tra khi push lên main, không chạy lại.
-    if: github.event_name != 'pull_request' || github.head_ref != 'main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,8 +42,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   pocketbase:
-    # PR từ main (vd. main → release): commit đã được kiểm tra khi push lên main, không chạy lại.
-    if: github.event_name != 'pull_request' || github.head_ref != 'main'
     # Test API rules (chặn IDOR) trên PocketBase thật, build từ Go module proxy như Dockerfile.
     runs-on: ubuntu-latest
     steps:
