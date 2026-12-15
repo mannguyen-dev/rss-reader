@@ -83,12 +83,18 @@ export function buildPlatformUrl(platform: Platform, raw: string, opts: BuildOpt
       return DOMAIN.test(v) ? { url: `https://${v.toLowerCase()}/feed` } : undefined;
     }
     case 'wordpress': {
-      const host = LABEL.test(v) ? `${v.toLowerCase()}.wordpress.com` : v.toLowerCase();
-      return DOMAIN.test(host) ? { url: `https://${host}/feed/` } : undefined;
+      // Blog có thể nằm trong thư mục con của site (vd wordpress.org/news): giữ lại đường dẫn.
+      const [rawHost = '', ...rest] = v.split('/');
+      const path = rest.filter(Boolean).join('/');
+      if (path && !/^[\w\-./%~]{1,150}$/.test(path)) return undefined;
+      const host = LABEL.test(rawHost) && !path ? `${rawHost.toLowerCase()}.wordpress.com` : rawHost.toLowerCase();
+      return DOMAIN.test(host) ? { url: `https://${host}/${path ? `${path}/` : ''}feed/` } : undefined;
     }
     case 'blogger': {
       const name = v.replace(/\.blogspot\.com$/i, '').toLowerCase();
-      return LABEL.test(name) ? { url: `https://${name}.blogspot.com/feeds/posts/default` } : undefined;
+      if (LABEL.test(name)) return { url: `https://${name}.blogspot.com/feeds/posts/default` };
+      // Blog Blogger dùng tên miền riêng: feed nằm ở cùng đường dẫn.
+      return DOMAIN.test(name) ? { url: `https://${name}/feeds/posts/default` } : undefined;
     }
     case 'tumblr': {
       const name = v.replace(/\.tumblr\.com$/i, '').replace(/^tumblr\.com\//i, '').toLowerCase();

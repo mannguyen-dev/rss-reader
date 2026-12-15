@@ -17,6 +17,10 @@ describe('buildPlatformUrl', () => {
     expect(u('wordpress', 'blog.example.com')).toBe('https://blog.example.com/feed/');
     expect(u('wordpress', 'nhatky')).toBe('https://nhatky.wordpress.com/feed/');
     expect(u('blogger', 'nhatky')).toBe('https://nhatky.blogspot.com/feeds/posts/default');
+    expect(u('wordpress', 'wordpress.org/news')).toBe('https://wordpress.org/news/feed/');
+    expect(u('wordpress', 'https://example.com/blog/')).toBe('https://example.com/blog/feed/');
+    expect(u('wordpress', 'example.com/<x>')).toBeUndefined();
+    expect(u('blogger', 'blog.example.vn')).toBe('https://blog.example.vn/feeds/posts/default');
     expect(u('tumblr', 'sotay')).toBe('https://sotay.tumblr.com/rss');
     expect(u('github', 'preactjs/preact')).toBe('https://github.com/preactjs/preact/releases.atom');
     expect(u('github', 'https://github.com/preactjs')).toBe('https://github.com/preactjs.atom');

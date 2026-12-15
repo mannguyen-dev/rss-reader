@@ -129,6 +129,7 @@ export const en: Messages = {
   'error.too-large': 'Feed is too large (over 25 MB).',
   'error.not-feed': 'No RSS/Atom feed found on this page.',
   'error.parse': 'The feed is malformed and cannot be read.',
+  'error.blocked': 'The site is blocking or rate-limiting automated access. Try again in a few minutes.',
   'error.proxy': 'RSS Reader’s relay server is having problems.',
   'feed.errorTitle': 'Could not load this source',
   'feed.error': 'Error',

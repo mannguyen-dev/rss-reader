@@ -128,6 +128,7 @@ export const vi = {
   'error.too-large': 'Feed quá lớn (trên 25 MB).',
   'error.not-feed': 'Không tìm thấy feed RSS/Atom trên trang này.',
   'error.parse': 'Feed sai định dạng, không đọc được.',
+  'error.blocked': 'Trang đang chặn hoặc giới hạn truy cập tự động. Hãy thử lại sau ít phút.',
   'error.proxy': 'Máy chủ trung gian của RSS Reader đang lỗi.',
   'feed.errorTitle': 'Không tải được nguồn tin',
   'feed.error': 'Lỗi',

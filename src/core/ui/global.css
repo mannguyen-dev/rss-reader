@@ -9,19 +9,19 @@
   --tap: 44px;
   --tint: color-mix(in srgb, var(--accent) 12%, var(--surface));
   --tint-line: color-mix(in srgb, var(--accent) 30%, var(--surface));
-  /* Màu nhận diện nền tảng (nền ảnh đại diện, chữ trắng đủ tương phản ở mọi chủ đề). */
-  --p-reddit: #c2410c;
-  --p-youtube: #dc2626;
-  --p-mastodon: #4f46e5;
-  --p-bluesky: #0369a1;
-  --p-medium: #111827;
-  --p-substack: #c2410c;
-  --p-wordpress: #115e59;
-  --p-blogger: #c2410c;
-  --p-tumblr: #134e4a;
-  --p-github: #1f2937;
-  --p-hackernews: #c2410c;
-  --p-dev: #111827;
+  /* Màu nhận diện nền tảng: màu thương hiệu, làm đậm vừa đủ để chữ trắng đạt 4.5:1 (nền ảnh đại diện, ô chọn nền tảng). */
+  --p-reddit: #db3b00;
+  --p-youtube: #ed0000;
+  --p-mastodon: #6061ff;
+  --p-bluesky: #0173ea;
+  --p-medium: #000000;
+  --p-substack: #d14700;
+  --p-wordpress: #21759b;
+  --p-blogger: #df3500;
+  --p-tumblr: #36465d;
+  --p-github: #181717;
+  --p-hackernews: #c95100;
+  --p-dev: #0a0a0a;
 }
 *,
 *::before,
