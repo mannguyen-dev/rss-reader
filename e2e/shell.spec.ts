@@ -80,3 +80,15 @@ test('không có lỗi console (kể cả vi phạm CSP) khi duyệt các màn',
   }
   expect(errors).toEqual([]);
 });
+
+// Trang không có thanh điều hướng phải chiếm cả màn hình ở mọi cỡ (lỗi cũ: bị nhét vào cột rail/sidebar).
+for (const width of [900, 1440]) {
+  test(`trang trần dùng toàn bộ chiều rộng ở ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/welcome', '/login']) {
+      await page.goto(path);
+      const box = await page.locator('main').first().boundingBox();
+      expect(box?.width ?? 0, path).toBeGreaterThan(width * 0.9);
+    }
+  });
+}

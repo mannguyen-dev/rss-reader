@@ -169,7 +169,7 @@ export function WelcomePage() {
           <div class="stack-xs" role="tabpanel">
             {SUGGESTIONS[cat].map((s) => (
               <button key={s.url} type="button" role="checkbox" aria-checked={picked.has(s.url)} class="choice" onClick={() => toggle(s.url)}>
-                <FeedAvatar feed={{ title: s.name, url: s.url }} size={36} />
+                <FeedAvatar feed={{ title: s.name, url: s.url, iconUrl: s.icon }} size={36} />
                 <span class="choice-text">
                   <span class="choice-title">{s.name}</span>
                   <span class="choice-meta">{t(`welcome.kind.${s.kind}` as MessageKey)}</span>
