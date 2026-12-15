@@ -181,15 +181,20 @@ test('màn đọc khi có trình phát: thanh chân ở đáy màn, trình phát
   const foot = (await page.locator('.reader-foot').boundingBox())!;
   const box = (await mini.boundingBox())!;
   expect(Math.round(foot.y + foot.height)).toBeGreaterThanOrEqual(vh - 1);
-  // Trình phát nằm trong thanh chân (không đè lên chữ hay nút).
-  expect(box.y).toBeGreaterThanOrEqual(foot.y);
   const next = (await page.getByRole('button', { name: 'Bài tiếp' }).boundingBox())!;
-  if (page.viewportSize()!.width >= 768) {
-    // Desktop: một hàng dẹp, trình phát bên trái các nút.
+  if (page.viewportSize()!.width >= 1200) {
+    // Desktop: trình phát ở sidebar (thẻ "Đang phát"), thanh chân màn đọc không có trình phát.
+    const side = (await page.locator('.sidebar').boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(side.x + side.width);
+    await expect(page.locator('.reader-foot .mini-player')).toBeHidden();
+  } else if (page.viewportSize()!.width >= 768) {
+    // Tablet: trình phát trong thanh chân, một hàng dẹp bên trái các nút.
+    expect(box.y).toBeGreaterThanOrEqual(foot.y);
     expect(box.x + box.width).toBeLessThanOrEqual(next.x);
     expect(foot.height).toBeLessThanOrEqual(60);
   } else {
-    // Điện thoại: trình phát ở dưới các nút.
+    // Điện thoại: trình phát trong thanh chân, dưới các nút.
+    expect(box.y).toBeGreaterThanOrEqual(foot.y);
     expect(box.y).toBeGreaterThanOrEqual(next.y + next.height);
   }
   await expect(page.getByRole('region', { name: 'Trình phát nhỏ' })).toHaveCount(1);

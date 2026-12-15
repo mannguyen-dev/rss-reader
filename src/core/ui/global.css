@@ -4021,7 +4021,11 @@ body:has(.fab) .toaster {
   .shell:has(.mini-side) .mini-float {
     display: none;
   }
-  .shell:has(.mini-side) .content {
+  .shell:has(.mini-side):not(:has(.reader-layout)) .content {
     padding-bottom: 24px;
+  }
+  /* Màn đọc: trình phát chỉ ở sidebar, thanh chân chỉ còn trạng thái và các nút. */
+  .shell:has(.mini-side) .mini-docked {
+    display: none;
   }
 }
