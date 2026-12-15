@@ -1,7 +1,7 @@
 import type { Db } from '../db/db';
 import type { SyncCollection } from '../db/schema';
 import { getMeta, outboxListeners, peekOutbox, removeOutbox, setMeta } from '../db/repo';
-import { applyRemote, countOutbox, type ApplyResult } from '../db/syncRepo';
+import { applyRemote, backfillSavedSnapshots, countOutbox, withSavedSnapshot, type ApplyResult } from '../db/syncRepo';
 import { SYNC_COLLECTIONS, coalesce, fromRemote, toRemote, type LocalFromRemote, type RemoteRecord, type RemoteWrite } from './remote';
 
 // Đồng bộ: kéo (theo con trỏ `updated` của server) rồi đẩy (outbox, gộp theo bản ghi, theo lô).
@@ -100,7 +100,7 @@ export class SyncEngine {
       const ready: { write: RemoteWrite; seqs: number[] }[] = [];
       const skip: number[] = [];
       for (const g of groups) {
-        const write = await toRemote(this.client.userId, g.latest);
+        const write = await toRemote(this.client.userId, await withSavedSnapshot(this.db, g.latest));
         if (write) ready.push({ write, seqs: g.seqs });
         else skip.push(...g.seqs);
       }
@@ -188,6 +188,8 @@ export class SyncEngine {
   /** Lượt đầu, nghe realtime, hẹn giờ khi có thay đổi trên máy, khi có mạng lại và khi quay lại app. */
   async start(): Promise<void> {
     this.stopped = false;
+    // Bài lưu trước khi có tóm tắt đồng bộ (ADR-021): gửi bù một lần.
+    await backfillSavedSnapshots(this.db).catch(() => 0);
     this.setStatus({ lastSyncedAt: await getMeta<number>(this.db, LAST_SYNC_KEY), pending: await countOutbox(this.db) });
     outboxListeners.add(this.listener);
     if (typeof window !== 'undefined') {

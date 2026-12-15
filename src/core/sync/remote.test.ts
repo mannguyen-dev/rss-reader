@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { batchErrorStatus, coalesce, deviceName, fromRemote, remoteId, toRemote } from './remote';
+import { batchErrorStatus, coalesce, deviceName, fromRemote, remoteId, snapshotToArticle, toRemote } from './remote';
 import type { OutboxEntry } from '../db/schema';
 
 const entry = (over: Partial<OutboxEntry>): OutboxEntry => ({
@@ -96,5 +96,30 @@ describe('batchErrorStatus', () => {
     expect(batchErrorStatus({ status: 401 })).toBe(401);
     expect(batchErrorStatus(new TypeError('Failed to fetch'))).toBeUndefined();
     expect(batchErrorStatus(null)).toBeUndefined();
+  });
+});
+
+describe('snapshotToArticle', () => {
+  const base = { feedId: 'f1', title: 'T', summary: 'S', publishedAt: 5 };
+  it('dựng bài từ tóm tắt hợp lệ', () => {
+    expect(snapshotToArticle('ab', { ...base, url: 'https://a.com/p' })).toMatchObject({ id: 'ab', feedId: 'f1', title: 'T', url: 'https://a.com/p', publishedAt: 5 });
+  });
+  it('bỏ link/ảnh/media không phải http(s), bỏ tóm tắt thiếu tiêu đề hoặc feedId lạ', () => {
+    const a = snapshotToArticle('ab', { ...base, url: 'javascript:alert(1)', thumbUrl: 'data:x', media: { type: 'audio', url: 'file:///x' } })!;
+    expect(a.url).toBeUndefined();
+    expect(a.thumbUrl).toBeUndefined();
+    expect(a.media).toBeUndefined();
+    expect(snapshotToArticle('ab', { ...base, title: '' })).toBeUndefined();
+    expect(snapshotToArticle('ab', { ...base, feedId: '../x' })).toBeUndefined();
+    expect(snapshotToArticle('ab', 'chuỗi')).toBeUndefined();
+  });
+  it('tóm tắt là văn bản thuần: không thành HTML', () => {
+    const a = snapshotToArticle('ab', { ...base, summary: '<img src=x onerror=alert(1)>' })!;
+    expect(a.contentHtml).not.toContain('<img');
+  });
+  it('fromRemote: chỉ dựng bài khi còn đang lưu', () => {
+    const r = { id: 'x', owner: 'u', updated: '', articleId: 'ab12', saved: false, article: base };
+    expect(fromRemote('item_states', r)).not.toHaveProperty('article');
+    expect(fromRemote('item_states', { ...r, saved: true })).toHaveProperty('article.title', 'T');
   });
 });

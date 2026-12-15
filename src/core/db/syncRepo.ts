@@ -1,7 +1,7 @@
 import type { Db } from './db';
 import type { Feed, ItemState, OutboxEntry, SyncCollection } from './schema';
-import { clock, feedPayload } from './repo';
-import type { LocalFromRemote } from '../sync/remote';
+import { clock, feedPayload, getMeta } from './repo';
+import { articleSnapshot, type LocalFromRemote } from '../sync/remote';
 
 // Ghi dữ liệu nhận từ server vào máy. Khác repo.ts: KHÔNG tạo mục outbox (tránh đẩy ngược lại),
 // trừ khi gộp lần đầu tạo ra giá trị mới cần gửi lên.
@@ -108,6 +108,13 @@ export async function applyRemote(db: Db, items: LocalFromRemote[], opts: { unio
       case 'item_states': {
         const store = tx.objectStore('states');
         const local = await store.get(it.key);
+        // Bài đã lưu ở máy khác mà máy này không có (feed đã đẩy bài ra): dựng từ tóm tắt. Không áp khi máy này
+        // vừa bỏ lưu (mới hơn). Áp cả khi trạng thái hoà, vì tóm tắt có thể được gửi bù sau trạng thái.
+        const stillSaved = !local || local.saved || local.updatedAt <= it.updatedAt;
+        if (it.article && stillSaved && !(await tx.objectStore('articles').get(it.key))) {
+          await tx.objectStore('articles').put(it.article);
+          res.changed++;
+        }
         if (opts.union && local) {
           await store.put(unionState(local, it.value));
         } else {
@@ -264,4 +271,33 @@ export async function backupJson(db: Db): Promise<string> {
     db.getAll('folders'), db.getAll('feeds'), db.getAll('states'), db.getAll('watermarks'), db.getAll('settings')
   ]);
   return JSON.stringify({ app: 'rivo', version: 1, exportedAt: new Date(clock.now()).toISOString(), folders, feeds, states, watermarks, settings }, null, 1);
+}
+
+/** Đính tóm tắt bài vào mục outbox của bài đã lưu (nếu máy có bài), để máy khác dựng lại được thẻ bài. */
+export async function withSavedSnapshot(db: Db, e: OutboxEntry): Promise<OutboxEntry> {
+  if (e.collection !== 'item_states' || e.payload.saved !== true || e.payload.article) return e;
+  const a = await db.get('articles', e.recordId);
+  return a ? { ...e, payload: { ...e.payload, article: articleSnapshot(a) } } : e;
+}
+
+const SNAPSHOT_BACKFILL_KEY = 'sync.savedSnapshot.v1';
+
+/**
+ * Một lần sau khi cập nhật: xếp lại các bài đã lưu (máy có bài) vào outbox để server có tóm tắt.
+ * Giữ nguyên updatedAt: không đổi trạng thái, chỉ bổ sung tóm tắt.
+ */
+export async function backfillSavedSnapshots(db: Db): Promise<number> {
+  if (await getMeta(db, SNAPSHOT_BACKFILL_KEY)) return 0;
+  const tx = db.transaction(['states', 'articles', 'outbox', 'meta'], 'readwrite');
+  let n = 0;
+  for (const s of await tx.objectStore('states').index('by_saved').getAll()) {
+    if (!s.saved || !(await tx.objectStore('articles').get(s.articleId))) continue;
+    const payload: Record<string, unknown> = { ...s };
+    delete payload.articleId;
+    await tx.objectStore('outbox').add(outboxEntry('item_states', s.articleId, payload));
+    n++;
+  }
+  await tx.objectStore('meta').put({ key: SNAPSHOT_BACKFILL_KEY, value: clock.now() });
+  await tx.done;
+  return n;
 }

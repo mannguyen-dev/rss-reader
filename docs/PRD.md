@@ -48,7 +48,7 @@ Là người đọc, tôi muốn tìm trong bài đã tải và lưu bài để 
 Là người dùng nhiều thiết bị, tôi muốn đăng nhập để đồng bộ dữ liệu, nhưng vẫn dùng được khi không có tài khoản.
 - Given chưa đăng nhập Then mọi tính năng (trừ đồng bộ) vẫn hoạt động.
 - Given đăng nhập bằng email + mật khẩu hoặc Google When máy đã có dữ liệu Then hỏi Gộp cả hai (khuyên dùng) hay Dùng dữ liệu tài khoản, và sao lưu dữ liệu máy trước khi xử lý.
-- Given đã đăng nhập Then nguồn, thư mục, trạng thái đọc, bài lưu, vị trí nghe và cài đặt đồng bộ giữa các máy (không đồng bộ nội dung bài). Xung đột: bản ghi sửa sau thắng.
+- Given đã đăng nhập Then nguồn, thư mục, trạng thái đọc, bài lưu, vị trí nghe và cài đặt đồng bộ giữa các máy (không đồng bộ nội dung bài; riêng bài đã lưu đồng bộ kèm tóm tắt để máy khác hiện được bài — ADR-021). Xung đột: bản ghi sửa sau thắng.
 - Given màn Tài khoản Then xem được thiết bị đang đăng nhập, đăng xuất từng máy, xuất dữ liệu, xoá tài khoản.
 
 ### US-7: Cá nhân hoá và đa ngôn ngữ

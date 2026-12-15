@@ -85,7 +85,7 @@ Index: `articles.by_feed_published [feedId, publishedAt]`, `articles.by_publishe
 | `users` (auth) | email, name, avatar | mặc định của PocketBase; chỉ chính chủ đọc/sửa |
 | `folders` | owner → users, clientId, name, order, deleted | `owner = @request.auth.id` cho list/view/create/update/delete |
 | `feeds` | owner, clientId, url, title, folderClientId, deleted | như trên |
-| `item_states` | owner, articleId, read, saved, savedAt, hidden, position | như trên; unique (owner, articleId) |
+| `item_states` | owner, articleId, read, saved, savedAt, hidden, position, article (JSON tóm tắt bài đã lưu, ≤ 8 KB, ADR-021) | như trên; unique (owner, articleId) |
 | `watermarks` | owner, feedClientId, readBefore, deleted | như trên; unique (owner, feedClientId) |
 | `settings` | owner, key, value | như trên; unique (owner, key) |
 | `devices` | owner, clientId, name, platform, lastSeen | như trên |
