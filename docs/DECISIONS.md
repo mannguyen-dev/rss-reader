@@ -2,6 +2,12 @@
 
 <!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
 
+## ADR-020 — Giao diện theo phong cách macOS mới (Liquid Glass)  (2026-12-15)
+- Bối cảnh: logo đã theo icon macOS mới; chủ dự án muốn dock, panel, nút và icon trong app đồng bộ phong cách đó.
+- Quyết định: chỉ bằng CSS (khối cuối `src/core/ui/global.css`), không thêm dependency. Vật liệu kính (`backdrop-filter: blur saturate`, nền surface trong mờ, viền sáng) cho thanh dock, rail, sidebar, header, sheet, mini player, toast. Dock mobile là viên nang nổi, mục đang chọn có nền "pill"; rail/sidebar nổi, bo 24 px. Nút bấm dạng capsule, nút chính có vệt sáng + bóng; nút icon tròn; segmented capsule; switch 50×30. Icon nét 1.8 (giống SF Symbols).
+- Trình duyệt không có `backdrop-filter` hoặc người dùng bật `prefers-reduced-transparency` → nền đặc, giữ đủ tương phản. Sheet giữ nền 95% để chữ phía sau không lộ.
+- Hệ quả: mock UI cập nhật tương ứng; màu, token chủ đề và 3 chủ đề giữ nguyên.
+
 ## ADR-019 — Đổi tên thành "RSS Reader", logo RSS màu cam  (2026-12-15)
 - Bối cảnh: chủ dự án muốn tên nói rõ app làm gì; logo cũ (teal, theo màu chủ đạo) không gợi ngay tới RSS.
 - Quyết định: tên hiển thị "RSS Reader" (manifest, tiêu đề trang, Open Graph, chuỗi i18n, Chính sách/Điều khoản), giữ khẩu hiệu "Mọi nguồn tin, một dòng đọc". Logo là biểu tượng RSS cổ điển trắng trên khối squircle cam theo phong cách icon macOS mới (Liquid Glass: nền chuyển sắc `#fb923c` → `#c2410c`, vệt sáng, viền sáng, glyph có bóng đổ; nguồn duy nhất `src/core/ui/logo.ts`, file SVG sinh bằng `scripts/gen-logo-svg.mjs`), cố định ở mọi nơi (favicon tab, icon PWA, logo trong app), không đổi theo màu chủ đạo nữa. Màu chủ đạo mặc định đổi sang cam `#b8460f` (đậm hơn logo để chữ trắng trên nút đạt 4.5:1); ai đã chọn màu khác vẫn giữ. Màu báo lỗi đổi sang đỏ hồng (`#be123c` sáng, `#9f1239` sepia, `#fda4af` tối) để tách hẳn khỏi màu cam.
