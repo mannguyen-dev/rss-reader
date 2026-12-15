@@ -4,8 +4,9 @@
 
 ## ADR-019 — Đổi tên thành "RSS Reader", logo RSS màu cam  (2026-12-15)
 - Bối cảnh: chủ dự án muốn tên nói rõ app làm gì; logo cũ (teal, theo màu chủ đạo) không gợi ngay tới RSS.
-- Quyết định: tên hiển thị "RSS Reader" (manifest, tiêu đề trang, Open Graph, chuỗi i18n, Chính sách/Điều khoản), giữ khẩu hiệu "Mọi nguồn tin, một dòng đọc". Logo là biểu tượng RSS cổ điển trắng trên ô cam `#ea580c`, cố định ở mọi nơi (favicon tab, icon PWA, logo trong app), không đổi theo màu chủ đạo nữa. Màu chủ đạo của giao diện không đổi.
+- Quyết định: tên hiển thị "RSS Reader" (manifest, tiêu đề trang, Open Graph, chuỗi i18n, Chính sách/Điều khoản), giữ khẩu hiệu "Mọi nguồn tin, một dòng đọc". Logo là biểu tượng RSS cổ điển trắng trên ô cam `#ea580c`, cố định ở mọi nơi (favicon tab, icon PWA, logo trong app), không đổi theo màu chủ đạo nữa. Màu chủ đạo mặc định đổi sang cam `#b8460f` (đậm hơn logo để chữ trắng trên nút đạt 4.5:1); ai đã chọn màu khác vẫn giữ.
 - Không đổi định danh nội bộ để không mất dữ liệu hay phá tương thích: tên IndexedDB, khoá localStorage `rivo.*`, header `X-Rivo-Error`, tên migration PocketBase, tên app trong Coolify, release Sentry `rivo@…`.
+- Domain: thêm `rss-reader.mndev.io` làm domain chính (canonical, OG), **giữ** `rivo.mndev.io` phục vụ song song, không redirect: dữ liệu cục bộ (IndexedDB, localStorage) gắn theo domain, redirect sẽ làm người chưa đăng nhập không thấy dữ liệu cũ. Sentry coi cả hai là production.
 - Hệ quả: người đã cài PWA thấy tên/icon mới khi trình duyệt cập nhật manifest (có thể trễ vài ngày, hoặc cài lại). Thay ADR-001 về tên và màu logo.
 
 ## ADR-018 — Theo dõi lỗi bằng Sentry (`@sentry/browser` 11.27.0, `@sentry/vite-plugin` 11.27.0)  (2026-12-13)

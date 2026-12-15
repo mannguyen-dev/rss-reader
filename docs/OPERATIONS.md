@@ -3,11 +3,12 @@
 ## Dịch vụ (Coolify, project Rivo)
 | Vai trò | Production | Preview (đã tắt 2026-12-14) | Thư mục build | Health |
 |---|---|---|---|---|
-| App (nginx, bản build tĩnh) | `rivo` · https://rivo.mndev.io | `rivo-preview` · https://rivo-preview.mndev.io | `/` (`Dockerfile`) | `/` |
+| App (nginx, bản build tĩnh) | `rivo` · https://rss-reader.mndev.io (chính) + https://rivo.mndev.io (giữ cho người dùng cũ) | `rivo-preview` · https://rivo-preview.mndev.io | `/` (`Dockerfile`) | `/` |
 | CORS proxy Node | `rivo-proxy` · https://rivo-fetch.mndev.io | `rivo-proxy-preview` · https://rivo-proxy.mndev.io | `/proxy` | `/health` |
 | PocketBase 0.43.1 | `rivo-pb` · https://rivo-api.mndev.io (volume `rivo-pb-prod-data`) | `rivo-pb-preview` · https://rivo-pb.mndev.io (volume `rivo-pb-data`) | `/pocketbase` | `/api/health` |
 
 - **Preview đã tắt (2026-12-14)** để tiết kiệm RAM server: 3 app preview ở trạng thái Stopped (giữ cấu hình và volume, bật lại bằng Start trong Coolify hoặc `POST /api/v1/applications/{uuid}/start`). Production không phụ thuộc gì vào preview (tên miền, dữ liệu riêng).
+- **Hai domain cho app production** (ADR-019): `rss-reader.mndev.io` là domain chính (canonical, OG), `rivo.mndev.io` vẫn phục vụ cùng bản build, không redirect, vì IndexedDB/localStorage gắn theo domain: redirect sẽ làm người dùng chưa đăng nhập "mất" dữ liệu cục bộ. Cả hai domain phải có trong fqdn của `rivo`, `PROXY_ALLOWED_ORIGINS` và `PB_ORIGINS`. Muốn chuyển dữ liệu sang domain mới: đăng nhập ở domain cũ (đồng bộ lên), rồi đăng nhập ở domain mới.
 - Nhánh deploy: **production ← `release`** (preview ← `main` khi được bật lại). Quy trình: nhánh tính năng → PR vào `main` (CI: lint, typecheck, unit, proxy, PocketBase, e2e) → PR `main` → `release` → deploy production → kiểm tra ngay trên production (health, đăng nhập, tải bài) → tag `vX.Y.Z` trên `release`.
 - Không còn bước thử trên preview: thay đổi PocketBase (migration, hook) hoặc hạ tầng thì bật tạm preview lên thử trước. Lỗi sau deploy: deploy lại commit trước của `release` trong Coolify (rollback).
 - Production và preview **dữ liệu PocketBase tách riêng**. Tài khoản preview không chuyển sang production; dữ liệu trên máy người dùng được gộp lên ở lần đăng nhập đầu.

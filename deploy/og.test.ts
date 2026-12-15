@@ -9,7 +9,7 @@ describe('Open Graph', () => {
   it('index.html có đủ thẻ og/twitter', () => {
     expect(meta('og:title')).toContain('RSS Reader');
     expect(meta('og:description')?.length).toBeGreaterThan(40);
-    expect(meta('og:image')).toBe('https://rivo.mndev.io/og.png');
+    expect(meta('og:image')).toBe('https://rss-reader.mndev.io/og.png');
     expect(meta('twitter:card')).toBe('summary_large_image');
   });
 

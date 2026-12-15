@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { ErrorEvent } from '@sentry/browser';
-import { errorReportsOn, parseDsn, scrubEvent, scrubText, setErrorReports } from './monitoring';
+import { environmentFor, errorReportsOn, parseDsn, scrubEvent, scrubText, setErrorReports } from './monitoring';
 
 describe('monitoring', () => {
   beforeEach(() => {
@@ -52,5 +52,11 @@ describe('monitoring', () => {
     expect(scrubEvent({ type: undefined } as ErrorEvent)).toBeNull();
     setErrorReports(true);
     expect(localStorage.getItem('rivo.errorReports')).toBeNull();
+  });
+  it('cả domain mới và domain cũ đều là production', () => {
+    expect(environmentFor('rss-reader.mndev.io')).toBe('production');
+    expect(environmentFor('rivo.mndev.io')).toBe('production');
+    expect(environmentFor('localhost')).toBe('development');
+    expect(environmentFor('rivo-preview.mndev.io')).toBe('preview');
   });
 });
