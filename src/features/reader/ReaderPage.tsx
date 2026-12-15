@@ -364,7 +364,7 @@ export function ReaderPage() {
 
         {ready && article && (
           <footer class="reader-foot">
-            <MiniPlayer path={`/a/${id}`} docked />
+            <MiniPlayer path={`/a/${id}`} variant="docked" />
             <span class="reader-status">
               {!article.media && t('reader.progress', { p: pct, m: left })}
               {nb.index >= 0 && `${article.media ? '' : ' · '}${t('reader.position', { i: nb.index + 1, n: nb.total })}`}

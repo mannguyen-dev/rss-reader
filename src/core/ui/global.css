@@ -3707,6 +3707,10 @@ mark {
   .mini-player {
     bottom: 16px;
   }
+  /* Tablet: trình phát nổi nằm góc phải, không đè rail bên trái. */
+  .mini-player.mini-float {
+    left: auto;
+  }
 }
 @media (min-width: 1200px) {
   .shell:not(.shell-bare):not(.focus-mode) {
@@ -3929,5 +3933,95 @@ body:has(.fab) .toaster {
 @media (min-width: 768px) {
   body:has(.fab) .toaster {
     bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Thẻ "Đang phát" trong sidebar desktop: nằm trong luồng của sidebar, ngay trên dòng đồng bộ,
+   nên không còn nổi đè lên nút Thêm nguồn tin / Cài đặt. Màn hẹp hơn dùng trình phát nổi. */
+.mini-player.mini-side {
+  display: none;
+}
+@media (min-width: 1200px) {
+  .mini-player.mini-side {
+    position: relative;
+    inset: auto;
+    width: auto;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin: 4px 0 6px;
+    padding: 8px 8px 4px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, var(--text) 5%, transparent);
+    box-shadow: inset 0 1px 0 var(--glass-edge);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    overflow: visible;
+  }
+  .mini-side .mini-info img,
+  .mini-side .mini-art {
+    width: 40px;
+    height: 40px;
+    border-radius: 28%;
+  }
+  .mini-side .choice-title {
+    font-size: 13px;
+  }
+  /* Một dòng: thời gian lên trước để không bị cắt mất. */
+  .mini-side .choice-meta {
+    display: flex;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .mini-side .mini-clock {
+    order: -2;
+    flex: none;
+  }
+  .mini-side .mini-sep {
+    order: -1;
+    white-space: pre;
+  }
+  .mini-side .mini-feed {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mini-side .mini-progress {
+    position: static;
+    order: 1;
+    height: 3px;
+    margin: 0 2px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .mini-controls {
+    order: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mini-skip {
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .mini-play {
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .mini-play:hover {
+    background: var(--accent);
+    filter: brightness(1.06);
+  }
+  /* Có thẻ trong sidebar thì không cần trình phát nổi, cũng không cần chừa đệm dưới cho nó. */
+  .shell:has(.mini-side) .mini-float {
+    display: none;
+  }
+  .shell:has(.mini-side) .content {
+    padding-bottom: 24px;
   }
 }
