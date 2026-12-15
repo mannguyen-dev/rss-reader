@@ -2,6 +2,17 @@
 
 <!-- Mỗi quyết định 3–5 dòng. Mới nhất ở trên. -->
 
+## ADR-022 — Video phát nền bằng một khung phát dùng chung  (2026-12-15)
+- Bối cảnh: video (iframe YouTube / `<video>`) nằm trong màn bài nên rời màn là bị gỡ, phải xem lại; podcast thì phát nền được nhờ `<audio>` toàn cục.
+- Quyết định: khung phát sống ở `VideoHost` trong khung app, không bao giờ chuyển cha (chuyển iframe là tải lại). Màn video chỉ có ô giữ chỗ; khung được đặt `fixed` phủ đúng ô (cắt phần bị thanh trên/thanh chân che). Rời màn thì thành thẻ nổi (khung ≥ 200 px cao theo yêu cầu kích thước tối thiểu của YouTube; không phát kiểu ẩn hình/chỉ tiếng). Video và podcast loại trừ nhau. Không thêm thư viện.
+- Giới hạn: tắt màn hình/chuyển tab thì trình duyệt (nhất là trên điện thoại) thường dừng video nhúng; đó là chính sách của trình duyệt/YouTube, app không vượt qua.
+
+## ADR-021 — Đồng bộ tóm tắt của bài đã lưu  (2026-12-15)
+- Bối cảnh: chỉ trạng thái "đã lưu" được đồng bộ. Mỗi máy tự tải feed, feed chỉ giữ vài chục bài mới nhất, nên bài lưu trên máy A thường không có trên máy B: tab Đã lưu của B không hiện bài (chỉ số đếm tăng).
+- Quyết định: khi đẩy trạng thái của bài đang lưu, gửi kèm trường JSON `article` trong `item_states`: feedId, tiêu đề, link, tác giả, ngày đăng, ảnh, tóm tắt ≤ 300 ký tự, media (giới hạn 8 KB phía server). Không gửi toàn văn. Bỏ lưu thì gửi `article: null`. Máy nhận chưa có bài thì dựng bài từ tóm tắt (kiểm tra lại link http(s), tóm tắt là văn bản thuần, qua DOMPurify); mở bài thì tải toàn văn từ trang gốc như "Tải toàn bài".
+- Bài đã lưu trước bản này: mỗi máy gửi bù tóm tắt một lần khi bắt đầu đồng bộ (giữ nguyên updatedAt).
+- Hệ quả: thay đổi nhỏ so với ADR "không đồng bộ nội dung bài": chỉ đồng bộ phần tóm tắt của bài đã lưu. Migration PocketBase chỉ thêm trường.
+
 ## ADR-020 — Giao diện theo phong cách macOS mới (Liquid Glass)  (2026-12-15)
 - Bối cảnh: logo đã theo icon macOS mới; chủ dự án muốn dock, panel, nút và icon trong app đồng bộ phong cách đó.
 - Quyết định: chỉ bằng CSS (khối cuối `src/core/ui/global.css`), không thêm dependency. Vật liệu kính (`backdrop-filter: blur saturate`, nền surface trong mờ, viền sáng) cho thanh dock, rail, sidebar, header, sheet, mini player, toast. Dock mobile là viên nang nổi, mục đang chọn có nền "pill"; rail/sidebar nổi, bo 24 px. Nút bấm dạng capsule, nút chính có vệt sáng + bóng; nút icon tròn; segmented capsule; switch 50×30. Icon nét 1.8 (giống SF Symbols).

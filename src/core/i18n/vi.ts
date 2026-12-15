@@ -361,6 +361,8 @@ export const vi = {
   'media.remember': 'Tự nhớ vị trí nghe · Phát tiếp khi chuyển màn',
   'media.error': 'Không phát được tệp này. Thử mở bài gốc.',
   'media.videoTitle': 'Trình phát video: {title}',
+  'media.videoPlayer': 'Trình phát video',
+  'media.closeVideo': 'Đóng video',
   'social.viewComments': 'Xem bình luận',
   'social.openOn': 'Mở trên {platform}',
   'social.byPlatform': 'Lọc theo nền tảng',

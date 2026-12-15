@@ -4021,7 +4021,101 @@ body:has(.fab) .toaster {
   .shell:has(.mini-side) .mini-float {
     display: none;
   }
-  .shell:has(.mini-side) .content {
+  .shell:has(.mini-side):not(:has(.reader-layout)) .content {
     padding-bottom: 24px;
+  }
+  /* Màn đọc: trình phát chỉ ở sidebar, thanh chân chỉ còn trạng thái và các nút. */
+  .shell:has(.mini-side) .mini-docked {
+    display: none;
+  }
+}
+
+/* Video phát nền (VideoHost): một khung phát cho cả app. Ở màn của video thì phủ đúng ô video
+   (vị trí do JS đặt); rời màn thì thành thẻ nổi — điện thoại: trên thanh dưới; rộng hơn: góc phải dưới. */
+.video-host {
+  position: fixed;
+  z-index: 3;
+  background: #000;
+}
+.video-host-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.video-host-frame iframe,
+.video-host-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #000;
+}
+.video-host.video-float {
+  left: 12px;
+  right: 12px;
+  bottom: calc(82px + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: 22px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 10px 32px rgb(0 0 0 / 0.24);
+}
+/* YouTube cần khung phát tối thiểu 200 px chiều cao. */
+.video-float .video-host-frame {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  min-height: 200px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+}
+.video-float-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 2px 0 8px;
+}
+.video-float-bar .choice-meta {
+  font-variant-numeric: tabular-nums;
+}
+.video-float .mini-play {
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.video-float .mini-play:hover {
+  background: var(--accent);
+  filter: brightness(1.06);
+}
+/* Chừa chỗ cuối danh sách để cuộn được tới bài cuối, không bị thẻ che. */
+.shell:has(.video-float):not(:has(.reader-layout)) .content {
+  padding-bottom: 340px;
+}
+/* Điện thoại, màn đọc bài khác: thẻ nằm trên thanh chân màn đọc (không có thanh dưới). */
+.shell:has(.reader-foot) .video-host.video-float {
+  bottom: calc(var(--reader-foot-h, 120px) + 8px);
+}
+@media (min-width: 768px) {
+  .video-host.video-float {
+    left: auto;
+    right: 20px;
+    bottom: 20px;
+    width: 368px;
+  }
+  .shell:has(.reader-foot) .video-host.video-float {
+    bottom: calc(var(--reader-foot-h, 56px) + 12px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .video-host.video-float {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

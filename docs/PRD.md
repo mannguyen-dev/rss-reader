@@ -31,6 +31,7 @@ Là người đọc, tôi muốn xem video YouTube và nghe podcast ngay trong a
 - Given bài từ YouTube When mở Then hiện trình phát nhúng (youtube-nocookie) và danh sách chương nếu có.
 - Given bài có `enclosure` audio When mở Then hiện trình phát có tua ±15/30 giây, tốc độ phát, hẹn giờ tắt. Vị trí nghe được nhớ lại.
 - Given đang nghe When chuyển màn hình Then thanh phát nhỏ (mini player) vẫn hiển thị.
+- Given đang xem video When rời màn video Then video phát tiếp trong thẻ nổi (khung ≥ 200 px cao, phát/dừng, đóng); quay lại màn video thì về đúng ô, không tải lại. Một lúc chỉ một nguồn tiếng (video ↔ podcast).
 
 ### US-4: Đọc offline
 Là người đọc, tôi muốn đọc bài đã tải khi mất mạng, để đọc được trên tàu xe.
@@ -48,7 +49,7 @@ Là người đọc, tôi muốn tìm trong bài đã tải và lưu bài để 
 Là người dùng nhiều thiết bị, tôi muốn đăng nhập để đồng bộ dữ liệu, nhưng vẫn dùng được khi không có tài khoản.
 - Given chưa đăng nhập Then mọi tính năng (trừ đồng bộ) vẫn hoạt động.
 - Given đăng nhập bằng email + mật khẩu hoặc Google When máy đã có dữ liệu Then hỏi Gộp cả hai (khuyên dùng) hay Dùng dữ liệu tài khoản, và sao lưu dữ liệu máy trước khi xử lý.
-- Given đã đăng nhập Then nguồn, thư mục, trạng thái đọc, bài lưu, vị trí nghe và cài đặt đồng bộ giữa các máy (không đồng bộ nội dung bài). Xung đột: bản ghi sửa sau thắng.
+- Given đã đăng nhập Then nguồn, thư mục, trạng thái đọc, bài lưu, vị trí nghe và cài đặt đồng bộ giữa các máy (không đồng bộ nội dung bài; riêng bài đã lưu đồng bộ kèm tóm tắt để máy khác hiện được bài — ADR-021). Xung đột: bản ghi sửa sau thắng.
 - Given màn Tài khoản Then xem được thiết bị đang đăng nhập, đăng xuất từng máy, xuất dữ liệu, xoá tài khoản.
 
 ### US-7: Cá nhân hoá và đa ngôn ngữ

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { openRivoDb, type Db } from '../db/db';
-import type { Feed, SyncCollection } from '../db/schema';
+import type { Article, Feed, SyncCollection } from '../db/schema';
 import * as repo from '../db/repo';
 import { SyncEngine, resetCursors, type SyncClient, type SyncStatus } from './engine';
 import type { RemoteRecord, RemoteWrite } from './remote';
@@ -29,7 +29,8 @@ class FakeServer {
         if (writes.some((w) => w.body.owner !== userId || w.body.name === 'BAD')) throw Object.assign(new Error('bad'), { status: 400 });
         for (const w of writes) {
           const updated = `2026-01-01 00:00:${String(++this.tick).padStart(6, '0')}`;
-          const r = { ...w.body, id: w.id, owner: userId, updated, collection: w.collection } as RemoteRecord & { collection: SyncCollection };
+          // Như PocketBase: upsert bản ghi đã có chỉ đổi các trường được gửi.
+          const r = { ...this.records.get(w.id), ...w.body, id: w.id, owner: userId, updated, collection: w.collection } as RemoteRecord & { collection: SyncCollection };
           this.records.set(w.id, r);
           for (const fn of this.listeners) fn(w.collection, r);
         }
@@ -62,7 +63,88 @@ afterEach(() => {
   for (const db of dbs.splice(0)) db.close();
 });
 
+const article = (over: Partial<Article> = {}): Article => ({
+  id: 'abc9', feedId: 'f1', guid: 'g9', url: 'https://example.com/p/9', title: 'Bài đã lưu', publishedAt: 500,
+  summary: 'Tóm tắt <ngắn>', contentHtml: '<p>Toàn văn</p>', thumbUrl: 'https://example.com/i.jpg', fetchedAt: 1,
+  media: { type: 'audio', url: 'https://example.com/a.mp3', duration: 120 }, ...over
+});
+
 describe('SyncEngine', () => {
+  it('bài đã lưu hiện trên máy khác dù máy đó không tải được bài (feed đã đẩy bài ra)', async () => {
+    const server = new FakeServer();
+    const [a, b] = [await open(), await open()];
+    await repo.saveFeed(a, feed());
+    await repo.putArticles(a, [article()]);
+    await repo.setSaved(a, 'abc9', true);
+    await new SyncEngine(a, server.client('u1')).syncNow();
+    const rec = [...server.records.values()].find((r) => r.collection === 'item_states')!;
+    // Không gửi toàn văn.
+    expect(JSON.stringify(rec.article)).not.toContain('Toàn văn');
+
+    await new SyncEngine(b, server.client('u1')).syncNow();
+    const saved = await repo.listSaved(b);
+    expect(saved.map((x) => x.article.title)).toEqual(['Bài đã lưu']);
+    const got = saved[0]!.article;
+    expect(got).toMatchObject({ url: 'https://example.com/p/9', feedId: 'f1', thumbUrl: 'https://example.com/i.jpg', media: { type: 'audio', url: 'https://example.com/a.mp3' } });
+    // Tóm tắt là văn bản: ký tự HTML bị thoát, không thành thẻ.
+    expect(got.contentHtml).not.toContain('<ngắn>');
+    expect(got.contentHtml).toContain('&lt;ngắn&gt;');
+  });
+
+  it('đánh dấu đã đọc sau khi lưu không xoá tóm tắt trên server; bỏ lưu thì xoá', async () => {
+    const server = new FakeServer();
+    const a = await open();
+    const ea = new SyncEngine(a, server.client('u1'));
+    await repo.putArticles(a, [article()]);
+    await repo.setSaved(a, 'abc9', true);
+    await ea.syncNow();
+    await a.delete('articles', 'abc9');
+    await repo.setRead(a, 'abc9', true);
+    await ea.syncNow();
+    const rec = () => [...server.records.values()].find((r) => r.collection === 'item_states')!;
+    expect((rec().article as { title?: string }).title).toBe('Bài đã lưu');
+    await repo.setSaved(a, 'abc9', false);
+    await ea.syncNow();
+    expect(rec().article).toBeNull();
+  });
+
+  it('gửi bù tóm tắt cho bài đã lưu từ trước, chỉ một lần', async () => {
+    const server = new FakeServer();
+    const [a, b] = [await open(), await open()];
+    await repo.putArticles(a, [article()]);
+    await repo.setSaved(a, 'abc9', true);
+    // Bản cũ: trạng thái đã lên server nhưng không có tóm tắt.
+    const old = new SyncEngine(a, server.client('u1'));
+    await old.push();
+    for (const r of server.records.values()) delete r.article;
+    await repo.setMeta(a, 'sync.savedSnapshot.v1', undefined);
+    await new SyncEngine(b, server.client('u1')).syncNow();
+    expect(await repo.listSaved(b)).toEqual([]);
+
+    const ea = new SyncEngine(a, server.client('u1'));
+    await ea.start();
+    ea.stop();
+    const eb = new SyncEngine(b, server.client('u1'));
+    await eb.syncNow();
+    expect((await repo.listSaved(b)).map((x) => x.article.title)).toEqual(['Bài đã lưu']);
+    const calls = server.calls;
+    await ea.start();
+    ea.stop();
+    expect(server.calls).toBe(calls);
+  });
+
+  it('máy vừa bỏ lưu (mới hơn) không nhận lại bài từ tóm tắt cũ', async () => {
+    const server = new FakeServer();
+    const [a, b] = [await open(), await open()];
+    await repo.putArticles(a, [article()]);
+    await repo.setSaved(a, 'abc9', true);
+    await new SyncEngine(a, server.client('u1')).syncNow();
+    await repo.setSaved(b, 'abc9', false);
+    await new SyncEngine(b, server.client('u1')).pull();
+    expect(await b.get('articles', 'abc9')).toBeUndefined();
+  });
+
+
   it('hai máy hội tụ: nguồn, thư mục, trạng thái đọc, xoá', async () => {
     const server = new FakeServer();
     const [a, b] = [await open(), await open()];

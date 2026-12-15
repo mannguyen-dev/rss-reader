@@ -7,6 +7,7 @@ import { MOBILE_NAV, STREAMS, activeMobileTab, activeStream } from './nav';
 import { Toaster } from './Toaster';
 import { InstallSheet } from '../features/install/InstallSheet';
 import { MiniPlayer } from '../features/player/MiniPlayer';
+import { VideoHost } from '../features/player/VideoHost';
 import { feeds, folders, stats } from '../features/feeds/store';
 import { resolveStream, streamUnread } from '../features/articles/streams';
 import { syncShort } from '../features/account/status';
@@ -51,8 +52,8 @@ function Sidebar({ path }: { path: string }) {
         <a href="/feeds">{t('nav.manage')}</a>
       </div>
       <SideFeeds path={path} />
-      {/* Màn đọc tự đặt trình phát trong thanh chân của nó. */}
-      {!path.startsWith('/a/') && <MiniPlayer path={path} variant="side" />}
+      {/* Desktop: thẻ "Đang phát" ở mọi màn, kể cả màn đọc (thanh chân màn đọc khi đó ẩn trình phát của nó). */}
+      <MiniPlayer path={path} variant="side" />
       <div class="side-foot">
         <div class="side-foot-top">
           <span class="sync">{syncShort.value}</span>
@@ -152,6 +153,8 @@ export function AppShell({ children }: { children: ComponentChildren }) {
       <main class="content">{children}</main>
       {/* Màn đọc tự đặt trình phát trong thanh chân của nó. */}
       {!path.startsWith('/a/') && <MiniPlayer path={path} />}
+      {/* Video đang phát: phủ lên ô video của màn bài, hoặc thành thẻ nổi khi rời màn đó. */}
+      <VideoHost />
       <BottomNav path={path} />
       <Toaster />
       <InstallSheet />

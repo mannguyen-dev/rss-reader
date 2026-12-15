@@ -139,12 +139,23 @@ describe('PocketBase API rules', { skip: !BIN && 'cần PB_BIN' }, () => {
       ['feeds', { url: 'https://example.com', clientId: '../x' }],
       ['item_states', { articleId: 'NOT HEX' }],
       ['settings', { key: 'a b', value: 1 }],
-      ['settings', { key: 'big', value: 'x'.repeat(30000) }]
+      ['settings', { key: 'big', value: 'x'.repeat(30000) }],
+      // Tóm tắt bài đã lưu có giới hạn kích thước: không dùng làm chỗ chứa toàn văn.
+      ['item_states', { articleId: 'ef56', saved: true, article: { title: 'T', summary: 'x'.repeat(9000) } }]
     ];
     for (const [c, body] of bad) {
       const r = await api(`/api/collections/${c}/records`, { token: tokens.a, method: 'POST', body: { owner: ids.a, ...body } });
       assert.equal(r.status, 400, `${c} ${JSON.stringify(body).slice(0, 60)}`);
     }
+  });
+
+  it('trạng thái bài lưu kèm tóm tắt bài (ADR-021), sửa trường khác không mất tóm tắt', async () => {
+    const article = { feedId: 'f1', title: 'Bài', summary: 'Tóm tắt', publishedAt: 5, url: 'https://example.com/p' };
+    const made = await api('/api/collections/item_states/records', { token: tokens.a, method: 'POST', body: { owner: ids.a, articleId: 'aa99', saved: true, article } });
+    assert.equal(made.status, 200);
+    const upd = await api(`/api/collections/item_states/records/${made.json.id}`, { token: tokens.a, method: 'PATCH', body: { read: true } });
+    assert.equal(upd.status, 200);
+    assert.deepEqual(upd.json.article, article);
   });
 
   it('người dùng chỉ thấy chính mình', async () => {

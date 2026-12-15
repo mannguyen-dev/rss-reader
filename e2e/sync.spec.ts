@@ -3,6 +3,8 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 // Đồng bộ với PocketBase thật (e2e/pb-server.mjs). Chỉ chạy khi có PB_BIN; một project là đủ.
 test.skip(!process.env.PB_BIN, 'cần PB_BIN để chạy PocketBase');
 test.use({ serviceWorkers: 'block' });
+// Chung một PocketBase và một IP: chạy lần lượt để không chạm giới hạn đăng nhập của server.
+test.describe.configure({ mode: 'serial' });
 
 const rss = (title: string, host: string) => `<?xml version="1.0"?><rss version="2.0"><channel><title>${title}</title><link>https://${host}/</link>
 ${[1, 2, 3].map((i) => `<item><title>${title} ${i}</title><link>https://${host}/${i}</link><guid>${host}-${i}</guid>
@@ -137,4 +139,40 @@ test('đăng ký, đồng bộ sang máy khác, gộp lần đầu, đăng xuấ
   await expect(a.locator('.feeds-list').getByText('Blog', { exact: true })).toBeVisible();
   await signIn(a, email, password);
   await expect(a.getByRole('alert')).toHaveText('Email hoặc mật khẩu không đúng.');
+});
+
+test('bài đã lưu hiện trên máy khác dù feed đã đẩy bài ra (đồng bộ tóm tắt, ADR-021)', async ({ browser }, info) => {
+  test.skip(info.project.name !== 'desktop', 'một project là đủ');
+  test.setTimeout(90_000);
+  const email = `e2e-saved-${Date.now()}@example.com`;
+  const password = 'mat-khau-e2e-123';
+
+  const a = await device(browser);
+  await addFeed(a, 'https://blog.example.com/feed.xml');
+  await a.goto('/');
+  const save = a.locator('.card-wrap').filter({ hasText: 'Blog 2' }).locator('.act-save');
+  await save.press('Enter');
+  await expect(save).toHaveAttribute('aria-pressed', 'true');
+  await a.getByRole('complementary').getByRole('link', { name: 'Đã lưu' }).click();
+  await expect(a.getByText('Blog 2').first()).toBeVisible();
+  await openLogin(a);
+  await a.getByRole('tab', { name: 'Đăng ký' }).click();
+  await a.getByLabel('Email').fill(email);
+  await a.getByLabel('Mật khẩu', { exact: true }).fill(password);
+  await a.getByRole('button', { name: 'Tạo tài khoản' }).click();
+  await expect(a.getByRole('main').getByText('Đã đồng bộ', { exact: true })).toBeVisible({ timeout: 15_000 });
+
+  // Máy B: feed giờ chỉ còn bài mới, "Blog 2" đã bị đẩy ra.
+  const b = await device(browser);
+  await b.route('https://blog.example.com/feed.xml', (r) =>
+    r.fulfill({ body: rss('Mới', 'blog.example.com').replaceAll('blog.example.com-', 'new-'), contentType: 'application/rss+xml', headers: { 'access-control-allow-origin': '*' } })
+  );
+  await signIn(b, email, password);
+  await expect(b).toHaveURL(/\/account/);
+  await b.goto('/saved');
+  const card = b.locator('.card-wrap').filter({ hasText: 'Blog 2' });
+  await expect(card).toBeVisible({ timeout: 15_000 });
+  await card.locator('a.a-card').click();
+  await expect(b.locator('.reader-title')).toHaveText('Blog 2');
+  await expect(b.getByRole('link', { name: /Mở bài gốc/ })).toHaveAttribute('href', 'https://blog.example.com/2');
 });

@@ -1,4 +1,5 @@
-import type { Feed, Folder, FullTextMode, ItemState, OutboxEntry, Setting, SyncCollection, Watermark } from '../db/schema';
+import type { Article, Feed, Folder, FullTextMode, ItemState, Media, OutboxEntry, Setting, SyncCollection, Watermark } from '../db/schema';
+import { safeUrl, sanitizeHtml } from '../feed/sanitize';
 
 // Ánh xạ giữa bản ghi trên máy (IndexedDB) và bản ghi PocketBase (pocketbase/pb_migrations).
 // Id trên server suy ra từ (chủ sở hữu, collection, khoá) nên đẩy lên bằng upsert, không cần tra trước.
@@ -32,6 +33,67 @@ const num = (v: unknown): number | undefined => (typeof v === 'number' && Number
 const str = (v: unknown, max: number): string => (typeof v === 'string' ? v.slice(0, max) : '');
 const fullTextMode = (v: unknown): FullTextMode | undefined => (v === 'open' || v === 'prefetch' ? v : undefined);
 const int = (v: unknown): number => Math.max(0, Math.round(num(v) ?? 0));
+const HTTP = ['http:', 'https:'];
+
+/**
+ * Tóm tắt bài đã lưu, gửi kèm trạng thái để máy khác dựng được thẻ bài dù feed đã đẩy bài ra (ADR-021).
+ * Không có toàn văn: máy nhận tải từ trang gốc khi mở bài.
+ */
+export interface SavedSnapshot {
+  feedId: string;
+  title: string;
+  url?: string;
+  author?: string;
+  publishedAt: number;
+  summary: string;
+  thumbUrl?: string;
+  media?: Media;
+}
+
+const SNAP_SUMMARY = 300;
+
+export function articleSnapshot(a: Article): SavedSnapshot {
+  return {
+    feedId: a.feedId, title: a.title.slice(0, 300), publishedAt: a.publishedAt, summary: a.summary.slice(0, SNAP_SUMMARY),
+    ...(a.url ? { url: a.url } : {}), ...(a.author ? { author: a.author.slice(0, 200) } : {}),
+    ...(a.thumbUrl ? { thumbUrl: a.thumbUrl } : {}), ...(a.media ? { media: a.media } : {})
+  };
+}
+
+const httpUrl = (v: unknown): string | undefined => (typeof v === 'string' ? safeUrl(v.slice(0, 2048), undefined, HTTP) : undefined);
+
+function readMedia(v: unknown): Media | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const m = v as Record<string, unknown>;
+  const type = m.type === 'video' || m.type === 'audio' ? m.type : undefined;
+  const url = httpUrl(m.url);
+  if (!type || !url) return undefined;
+  const yt = typeof m.youtubeId === 'string' && /^[A-Za-z0-9_-]{6,20}$/.test(m.youtubeId) ? m.youtubeId : undefined;
+  const mime = typeof m.mime === 'string' && /^[\w.+-]+\/[\w.+-]+$/.test(m.mime) ? m.mime.slice(0, 100) : undefined;
+  const duration = num(m.duration);
+  return { type, url, ...(mime ? { mime } : {}), ...(duration && duration > 0 ? { duration } : {}), ...(yt ? { youtubeId: yt } : {}) };
+}
+
+const escapeHtml = (t: string) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** Tóm tắt từ server → bài trên máy. Dữ liệu từ server cũng là dữ liệu ngoài: kiểm tra và làm sạch lại. */
+export function snapshotToArticle(id: string, v: unknown): Article | undefined {
+  if (!v || typeof v !== 'object') return undefined;
+  const s = v as Record<string, unknown>;
+  const feedId = str(s.feedId, 64);
+  const title = str(s.title, 300).trim();
+  if (!/^[A-Za-z0-9_-]+$/.test(feedId) || !title) return undefined;
+  const summary = str(s.summary, SNAP_SUMMARY);
+  const url = httpUrl(s.url);
+  const thumbUrl = httpUrl(s.thumbUrl);
+  const media = readMedia(s.media);
+  const author = str(s.author, 200);
+  return {
+    id, feedId, guid: id, title, summary, publishedAt: int(s.publishedAt), fetchedAt: 0,
+    contentHtml: summary ? sanitizeHtml(`<p>${escapeHtml(summary)}</p>`) : '',
+    ...(url ? { url } : {}), ...(author ? { author } : {}), ...(thumbUrl ? { thumbUrl } : {}), ...(media ? { media } : {})
+  };
+}
 
 /** Mục outbox → nội dung gửi lên. Trả về undefined nếu mục không đủ dữ liệu để tạo bản ghi (bỏ qua). */
 export async function toRemote(owner: string, e: Pick<OutboxEntry, 'collection' | 'recordId' | 'payload' | 'op'>): Promise<RemoteWrite | undefined> {
@@ -56,7 +118,9 @@ export async function toRemote(owner: string, e: Pick<OutboxEntry, 'collection' 
         collection: 'item_states', id,
         body: {
           ...base, articleId: e.recordId, read: p.read === true, saved: p.saved === true, savedAt: int(p.savedAt),
-          hidden: p.hidden === true, position: Math.max(0, num(p.position) ?? 0)
+          hidden: p.hidden === true, position: Math.max(0, num(p.position) ?? 0),
+          // Bỏ lưu thì xoá tóm tắt; đã lưu mà máy không có bài (không có `article`) thì để nguyên bản trên server.
+          ...(p.saved !== true ? { article: null } : p.article ? { article: p.article } : {})
         }
       };
     case 'watermarks':
@@ -70,7 +134,7 @@ export async function toRemote(owner: string, e: Pick<OutboxEntry, 'collection' 
 export type LocalFromRemote =
   | { collection: 'folders'; key: string; updatedAt: number; deleted: boolean; value: Pick<Folder, 'id' | 'name' | 'order'> }
   | { collection: 'feeds'; key: string; updatedAt: number; deleted: boolean; value: Pick<Feed, 'id' | 'url' | 'title'> & { folderId?: string; fullText?: FullTextMode; muted?: boolean } }
-  | { collection: 'item_states'; key: string; updatedAt: number; deleted: false; value: ItemState }
+  | { collection: 'item_states'; key: string; updatedAt: number; deleted: false; value: ItemState; article?: Article }
   | { collection: 'watermarks'; key: string; updatedAt: number; deleted: boolean; value: Watermark }
   | { collection: 'settings'; key: string; updatedAt: number; deleted: false; value: Setting };
 
@@ -104,7 +168,8 @@ export function fromRemote(collection: SyncCollection, r: RemoteRecord): LocalFr
         ...(saved ? { savedAt: int(r.savedAt) || updatedAt } : {}),
         ...((num(r.position) ?? 0) > 0 ? { position: num(r.position)! } : {})
       };
-      return { collection, key, updatedAt, deleted: false, value };
+      const article = saved && /^[a-f0-9]+$/.test(key) ? snapshotToArticle(key, r.article) : undefined;
+      return { collection, key, updatedAt, deleted: false, value, ...(article ? { article } : {}) };
     }
     case 'watermarks':
       return { collection, key, updatedAt, deleted, value: { feedId: key, readBefore: int(r.readBefore), updatedAt } };
